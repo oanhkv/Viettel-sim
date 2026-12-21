@@ -8,8 +8,10 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -22,6 +24,34 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** @var array<int, string>|null */
+    private ?array $resolvedPermissions = null;
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class)->withPivot('assigned_by')->withTimestamps();
+    }
+
+    public function membership(): HasOne
+    {
+        return $this->hasOne(CustomerMembership::class);
+    }
+
+    public function notificationPreference(): HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
+    }
+
+    public function supportConversations(): HasMany
+    {
+        return $this->hasMany(SupportConversation::class);
+    }
+
+    public function assignedSupportConversations(): HasMany
+    {
+        return $this->hasMany(SupportConversation::class, 'assigned_to');
+    }
 
     public function addresses(): HasMany
     {
@@ -50,7 +80,45 @@ class User extends Authenticatable
 
     public function canAccessAdmin(): bool
     {
-        return $this->role->canAccessAdmin() && $this->status === UserStatus::Active;
+        return $this->status === UserStatus::Active
+            && (
+                $this->role->canAccessAdmin()
+                || $this->roles()->where('slug', '!=', 'customer')->where('is_active', true)->exists()
+            );
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        if ($this->role->value === UserRole::Admin->value && in_array('super_admin', $roles, true)) {
+            return true;
+        }
+
+        return $this->roles()->whereIn('slug', $roles)->where('is_active', true)->exists();
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        $this->resolvedPermissions ??= $this->roles()
+            ->where('is_active', true)
+            ->with('permissions:id,slug')
+            ->get()
+            ->flatMap->permissions
+            ->pluck('slug')
+            ->unique()
+            ->values()
+            ->all();
+
+        return in_array($permission, $this->resolvedPermissions, true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::Admin
+            || $this->roles()->where('slug', 'super_admin')->where('is_active', true)->exists();
     }
 
     protected function casts(): array

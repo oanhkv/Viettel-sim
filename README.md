@@ -1,64 +1,100 @@
 # Viettel SIM Store
 
-Hệ thống thương mại điện tử kinh doanh SIM số Viettel được xây dựng bằng **Laravel 13**, mô hình **MVC**, Blade, Tailwind CSS và REST API. Dự án có đầy đủ website khách hàng, trung tâm quản trị, quản lý kho theo từng SIM, dữ liệu mẫu và tích hợp thanh toán VNPAY/MoMo.
+Website thương mại điện tử kinh doanh SIM số Viettel, xây dựng bằng **PHP 8.3+ / Laravel 13** theo kiến trúc **MVC**, Blade, Tailwind CSS và REST API. Hệ thống gồm website bán hàng, trung tâm quản trị, RBAC đa vai trò, quản lý kho theo từng SIM, CMS, tin tức, khuyến mại, hội viên/VIP, thông báo, chăm sóc khách hàng và thanh toán VNPAY/MoMo.
 
-> Đây là sản phẩm phục vụ đồ án phân tích, thiết kế và xây dựng hệ thống. Tên thương hiệu, dữ liệu và thông tin liên hệ trong môi trường demo chỉ mang tính minh họa.
+> Dự án phục vụ đồ án phân tích, thiết kế và xây dựng hệ thống. Thương hiệu, dữ liệu, đường dẫn mạng xã hội và thông tin liên hệ trong bản demo chỉ mang tính minh họa.
 
-## 1. Chức năng nổi bật
-
-### Website khách hàng
-
-- Trang chủ thương mại điện tử, danh mục và SIM nổi bật.
-- Kho SIM có tìm kiếm, lọc đầu số, loại SIM, dạng số, khoảng giá và sắp xếp.
-- Chi tiết SIM, gói cước, dung lượng, phí tháng, SIM liên quan.
-- Giỏ hàng lưu theo phiên làm việc.
-- Checkout cho khách vãng lai hoặc thành viên.
-- Mã giảm giá, tính phí vận chuyển và kiểm tra dữ liệu đầu vào.
-- COD, VNPAY, MoMo; có chế độ mô phỏng để thuyết trình không cần tài khoản cổng thanh toán.
-- Đăng ký, đăng nhập, tài khoản cá nhân và lịch sử đơn hàng.
-
-### Trung tâm quản trị
-
-- Dashboard doanh thu, đơn chờ xử lý, SIM sẵn sàng và tồn kho theo điểm.
-- CRUD SIM, giá bán, ICCID, gói cước, trạng thái và kho lưu trữ.
-- Quản lý đơn hàng và quy trình xử lý.
-- Khi hủy đơn, SIM đang giữ được tự động trả về kho và ghi nhật ký tồn kho.
-- Quản lý khách hàng, nhân sự, vai trò và trạng thái tài khoản.
-- Quản lý kho và người phụ trách.
-- Cấu hình thông tin hệ thống.
-- Nhật ký thao tác cho các thay đổi quan trọng.
-
-### API v1
-
-- `GET /api/v1/categories`
-- `GET /api/v1/sims`
-- `GET /api/v1/sims/{phone_number}`
-- `POST /api/v1/orders`
-
-API sử dụng Laravel Resource, validation riêng, HTTP status chuẩn và rate limit.
-
-## 2. Công nghệ
+## 1. Kiến trúc và công nghệ
 
 | Thành phần | Công nghệ |
 |---|---|
 | Backend | PHP 8.3+, Laravel 13 |
-| Kiến trúc | MVC, Action, Service, Eloquent ORM |
-| Frontend | Blade, Tailwind CSS 4, Vite |
-| CSDL | SQLite mặc định; tương thích MySQL 8 |
-| API | REST API v1, JSON Resource |
-| Thanh toán | VNPAY HMAC-SHA512, MoMo HMAC-SHA256 |
-| Kiểm thử | PHPUnit 12 |
-| Bảo mật | CSRF, session, hash mật khẩu, validation, rate limit, RBAC |
+| Kiến trúc | MVC + Action + Service + Eloquent ORM |
+| Frontend | Blade, Tailwind CSS 4, Vite, responsive UI |
+| CSDL | SQLite cho demo; MySQL 8/MariaDB và XAMPP tương thích |
+| API | REST API v1, Form Request, JSON Resource, rate limiting |
+| Phân quyền | RBAC nhiều-nhiều: User ↔ Role ↔ Permission |
+| Thanh toán | COD, VNPAY HMAC-SHA512, MoMo HMAC-SHA256, chế độ demo |
+| Thông báo | Laravel Database Notifications, tùy chọn in-app/email/SMS/Zalo |
+| Kiểm thử | PHPUnit 12, Feature/Unit tests |
+| Bảo mật | CSRF, password hash, validation, signed URL, transaction, row lock, RBAC |
 
-## 3. Cài đặt nhanh
+Dự án **đúng mô hình MVC của Laravel**:
+
+- **Model**: `app/Models` quản lý dữ liệu, quan hệ và quy tắc truy vấn.
+- **View**: `resources/views` chứa giao diện Blade cho khách hàng và quản trị.
+- **Controller**: `app/Http/Controllers` tiếp nhận request, điều phối nghiệp vụ và trả response.
+- Nghiệp vụ phức tạp được tách sang `app/Actions` và `app/Services` để controller gọn, dễ kiểm thử và bảo trì.
+
+## 2. Chức năng website khách hàng
+
+- Trang chủ thương mại điện tử với banner, thanh thông báo, danh mục, SIM nổi bật, bộ sưu tập Lộc Phát/Thần Tài/Tứ Quý/Dễ Nhớ, tin tức và khuyến mại.
+- Kho SIM: tìm kiếm số, lọc đầu số, loại SIM, dạng số, khoảng giá, danh mục và sắp xếp.
+- Chi tiết SIM: giá, giá gốc, gói cước, data, thoại, phí tháng, dạng số và SIM liên quan.
+- Giỏ hàng lưu theo phiên; kiểm tra trạng thái SIM trước khi đặt.
+- Checkout cho khách vãng lai hoặc thành viên; coupon, phí giao hàng, ghi chú.
+- Thanh toán COD, VNPAY, MoMo; có màn hình mô phỏng để thuyết trình không cần tài khoản cổng thanh toán.
+- Đăng ký, đăng nhập, tài khoản, lịch sử và chi tiết đơn hàng.
+- Trung tâm thông báo: xem, đánh dấu đã đọc, cấu hình kênh nhận.
+- Trang thành viên: hạng hiện tại, điểm, quyền lợi, tiến độ nâng hạng và lịch sử điểm.
+- Tin tức, chương trình khuyến mại và landing content do admin quản trị.
+- Gửi yêu cầu hỗ trợ; thành viên xem hội thoại và phản hồi trực tiếp.
+- Nút liên hệ Zalo OA/Messenger lấy từ cấu hình hệ thống.
+
+## 3. Chức năng trung tâm quản trị
+
+- Dashboard doanh thu, đơn chờ xử lý, SIM sẵn sàng và thống kê kho.
+- Quản lý SIM: số thuê bao, SKU, ICCID, đầu số, dạng số, loại SIM, gói cước, giá vốn/giá bán, kho và trạng thái.
+- Quản lý kho, người phụ trách và lịch sử nhập/xuất/giữ/trả SIM.
+- Quản lý đơn hàng, thanh toán và vòng đời xử lý; hủy đơn tự động trả SIM về kho.
+- Quản lý khách hàng, nhân sự, trạng thái và gán nhiều vai trò.
+- Ma trận vai trò/quyền; menu và route chỉ hiển thị/cho phép module được cấp quyền.
+- Quản lý tin tức, SEO bài viết và trạng thái xuất bản.
+- Quản lý chương trình khuyến mại, thời gian, đối tượng, coupon và hạng hội viên áp dụng.
+- CMS “Bố cục bán hàng”: thêm/sửa/xóa/sắp xếp section bằng trường dữ liệu an toàn.
+- Quản lý hạng hội viên, hệ số tích điểm, giảm giá, miễn vận chuyển và điều chỉnh điểm.
+- Hộp thư CSKH: phân công nhân viên, ưu tiên, trạng thái, phản hồi và ghi chú nội bộ.
+- Cấu hình branding, thương mại, loyalty, thông báo, SEO/analytics, tích hợp, mạng xã hội và bảo mật.
+- Nhật ký thao tác cho các thay đổi quan trọng.
+
+## 4. RBAC đa vai trò
+
+Hệ thống có **28 quyền** thuộc 14 nhóm module. Một tài khoản có thể mang nhiều vai trò; quyền hiệu lực là hợp của các vai trò đang hoạt động. Menu admin được sinh động theo quyền, còn middleware kiểm tra quyền ở máy chủ nên không thể truy cập trái phép bằng URL trực tiếp.
+
+| Vai trò mẫu | Phạm vi chính |
+|---|---|
+| Quản trị tối cao | Toàn quyền hệ thống |
+| Quản trị hệ thống | Người dùng, vai trò, cấu hình, nhật ký |
+| Quản lý kinh doanh | Đơn hàng, SIM, kho, khách hàng, khuyến mại, hội viên, báo cáo |
+| Quản lý bán hàng | Đơn hàng, SIM, nhân viên bán hàng, CSKH, hội viên |
+| Nhân viên bán hàng | Xem/cập nhật đơn, xem SIM, phản hồi khách hàng |
+| Quản lý kho | SIM, kho, xem đơn cần xuất |
+| Nhân viên kho | Xem/cập nhật SIM, xem kho và đơn |
+| Marketing | Tin tức, khuyến mại, CMS, xem sản phẩm |
+| Chăm sóc khách hàng | Khách hàng, đơn, hội thoại hỗ trợ, hội viên |
+| Kế toán | Đơn hàng, thanh toán và báo cáo |
+| Khách hàng | Website mua hàng và khu vực tài khoản |
+
+Admin có thể tạo thêm vai trò và chọn từng quyền mà không cần sửa mã nguồn.
+
+## 5. Hội viên và đặc quyền
+
+| Hạng | Điều kiện mẫu | Đặc quyền |
+|---|---:|---|
+| Thành viên | Mặc định | Tích 1 điểm/10.000₫, theo dõi đơn |
+| Bạc | 5 triệu, 2 đơn | Điểm x1,2, ưu đãi sinh nhật, hỗ trợ ưu tiên |
+| Vàng | 15 triệu, 5 đơn | Điểm x1,5, giảm thêm 5%, miễn vận chuyển |
+| VIP Kim cương | 40 triệu, 10 đơn | Điểm x2, giảm thêm 8%, giữ số ưu tiên, CSKH riêng |
+
+Điểm và doanh số chỉ ghi nhận khi đơn đã thanh toán/hoàn tất. Giao dịch loyalty chống cộng điểm trùng cho cùng một đơn.
+
+## 6. Cài đặt nhanh bằng SQLite
 
 ### Yêu cầu
 
-- PHP 8.3 trở lên và các extension thông dụng của Laravel.
+- PHP 8.3 trở lên và các extension Laravel thông dụng.
 - Composer 2.
 - Node.js 20 trở lên và npm.
-
-### Chạy với SQLite
 
 ```bash
 composer install
@@ -66,61 +102,73 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate:fresh --seed
-npm install --ignore-scripts
+npm install
 npm run build
 php artisan serve
 ```
 
-Truy cập `http://127.0.0.1:8000`.
+Mở `http://127.0.0.1:8000`.
 
-### Tài khoản mẫu
+## 7. Chạy bằng XAMPP/MySQL
 
-| Quyền | Email | Mật khẩu |
-|---|---|---|
-| Quản trị viên | `admin@viettel-sim.vn` | `Admin@123` |
-| Quản lý | `manager@viettel-sim.vn` | `Manager@123` |
+Có thể quản lý cơ sở dữ liệu hoàn toàn bằng **XAMPP/phpMyAdmin**.
 
-Seeder còn tạo nhân viên, 12 khách hàng, 30 SIM Viettel, 3 kho, đơn hàng, thanh toán, coupon và cấu hình mẫu.
-
-## 4. Chạy với MySQL
-
-Khởi động MySQL và Adminer bằng Docker:
-
-```bash
-docker compose up -d
-```
-
-Sau đó chỉnh `.env`:
+1. Cài XAMPP và bật Apache + MySQL.
+2. Truy cập phpMyAdmin, tạo database `viettel_sim_store`, collation `utf8mb4_unicode_ci`.
+3. Sao chép `.env.example` thành `.env`, sau đó cấu hình:
 
 ```dotenv
+APP_URL=http://localhost:8000
+
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_PORT=3307
+DB_PORT=3306
 DB_DATABASE=viettel_sim_store
-DB_USERNAME=viettel
-DB_PASSWORD=secret
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
-Chạy:
+4. Chạy:
 
 ```bash
+composer install
+php artisan key:generate
 php artisan config:clear
 php artisan migrate:fresh --seed
+npm install
+npm run build
+php artisan serve
 ```
 
-Adminer chạy tại `http://127.0.0.1:8080`, máy chủ CSDL trong Adminer là `mysql`.
+> XAMPP phải dùng PHP **8.3+**. Nếu XAMPP dùng PHP cũ hơn, hãy nâng cấp XAMPP hoặc chạy Artisan bằng PHP 8.3+ bên ngoài; MySQL/phpMyAdmin của XAMPP vẫn sử dụng bình thường.
 
-## 5. Thanh toán
+## 8. Tài khoản và dữ liệu mẫu
 
-Mặc định:
+| Tài khoản | Email | Mật khẩu |
+|---|---|---|
+| Quản trị tối cao | `admin@viettel-sim.vn` | `Admin@123` |
+| Quản lý kinh doanh | `manager@viettel-sim.vn` | `Manager@123` |
+| Nhân viên bán hàng | `sales@viettel-sim.vn` | `Staff@123` |
+| Nhân viên kho | `warehouse@viettel-sim.vn` | `Staff@123` |
+| Marketing | `marketing@viettel-sim.vn` | `Staff@123` |
+| Chăm sóc khách hàng | `support@viettel-sim.vn` | `Staff@123` |
+| Khách hàng mẫu | `customer@viettel-sim.vn` | `Customer@123` |
+
+Seeder tạo 18 người dùng, 11 vai trò, 28 quyền, 30 SIM, 5 danh mục, 3 kho, đơn hàng, thanh toán, coupon, 4 bài viết, 3 khuyến mại, 4 hạng hội viên, CMS, hội thoại CSKH và cấu hình mẫu.
+
+Mã giảm giá mẫu: `VIETTEL100`, `SO10`.
+
+## 9. Thanh toán VNPAY/MoMo
+
+Mặc định `.env`:
 
 ```dotenv
 PAYMENT_DEMO_MODE=true
 ```
 
-Chế độ này mở màn hình mô phỏng VNPAY/MoMo và vẫn chạy đầy đủ quy trình tạo payment, xác nhận giao dịch, cập nhật đơn hàng và xuất kho.
+Chế độ demo vẫn chạy đủ quy trình: tạo payment, xác nhận, cập nhật đơn, xuất kho, thông báo và tích điểm.
 
-Để dùng sandbox thật:
+Khi dùng sandbox/production thật:
 
 ```dotenv
 PAYMENT_DEMO_MODE=false
@@ -135,74 +183,63 @@ MOMO_SECRET_KEY=
 MOMO_ENDPOINT=https://test-payment.momo.vn/v2/gateway/api/create
 ```
 
-Khi dùng cổng thật, `APP_URL` phải là URL HTTPS công khai để cổng thanh toán gọi được return URL/IPN.
+`APP_URL` phải là HTTPS công khai để cổng thanh toán gọi return URL/IPN. Khóa bí mật chỉ đặt trong `.env`, không lưu database hoặc commit Git.
 
-## 6. Ví dụ API
+## 10. REST API v1
 
-### Tìm SIM
+- `GET /api/v1/categories`
+- `GET /api/v1/sims`
+- `GET /api/v1/sims/{phone_number}`
+- `POST /api/v1/orders`
 
 ```http
 GET /api/v1/sims?search=6868&prefix=098&type=prepaid&min_price=500000&max_price=5000000
 Accept: application/json
 ```
 
-### Tạo đơn
+Chi tiết: [`docs/API.md`](docs/API.md).
 
-```http
-POST /api/v1/orders
-Accept: application/json
-Content-Type: application/json
-
-{
-  "sim_ids": [10],
-  "customer_name": "Nguyễn Văn An",
-  "customer_email": "an@example.com",
-  "customer_phone": "0987654321",
-  "province": "TP. Hồ Chí Minh",
-  "district": "Quận 1",
-  "ward": "Phường Bến Nghé",
-  "address_line": "123 Nguyễn Huệ",
-  "coupon_code": "VIETTEL100",
-  "payment_method": "vnpay"
-}
-```
-
-## 7. Kiểm thử và chuẩn hóa mã nguồn
+## 11. Kiểm thử và chất lượng
 
 ```bash
-vendor/bin/pint --format agent
+vendor/bin/pint --test
 php artisan test --compact
-composer audit
+composer audit --no-interaction
 npm audit
+npm run build
 ```
 
-Các test bao phủ catalog, checkout, phân quyền admin, CRUD SIM, API, chữ ký VNPAY/MoMo, callback thanh toán và nghiệp vụ trả SIM về kho khi hủy đơn.
+Bộ test hiện có **28 test / 99 assertions**, bao phủ catalog, checkout, API, RBAC, CMS, thông báo, loyalty, CSKH, VNPAY/MoMo và nghiệp vụ trả SIM về kho.
 
-## 8. Cấu trúc quan trọng
+## 12. Cấu trúc thư mục
 
 ```text
 app/
-├── Actions/                  # Tạo đơn, hoàn tất thanh toán, đổi trạng thái
-├── Enums/                    # Trạng thái và vai trò có kiểu dữ liệu rõ ràng
+├── Actions/                         # Tạo đơn, hoàn tất thanh toán, đổi trạng thái
+├── Enums/                           # Trạng thái và kiểu nghiệp vụ
 ├── Http/
-│   ├── Controllers/          # Web, Admin và API v1
-│   ├── Middleware/           # Kiểm tra vai trò
-│   ├── Requests/             # Validation
-│   └── Resources/            # JSON API response
-├── Models/                   # Eloquent model và quan hệ
-└── Services/
-    ├── CartService.php
-    └── Payments/             # VNPAY, MoMo, PaymentManager
+│   ├── Controllers/Admin/           # Trung tâm quản trị
+│   ├── Controllers/Api/V1/          # REST API
+│   ├── Middleware/                  # RBAC và bảo vệ route
+│   ├── Requests/                    # Validation
+│   └── Resources/                   # JSON Resource
+├── Models/                          # Eloquent model và quan hệ
+├── Notifications/                   # Thông báo đơn hàng/CSKH
+└── Services/                        # Cart, loyalty, permission, payment
 database/
-├── migrations/
 ├── factories/
+├── migrations/
 └── seeders/
 resources/views/
-├── admin/
-├── account/
-├── catalog/
-├── checkout/
-└── layouts/
+├── account/                         # Tài khoản, hội viên, thông báo, hỗ trợ
+├── admin/                           # Các module quản trị
+├── catalog/ checkout/ cart/         # Luồng mua hàng
+├── news/ promotions/ support/       # Nội dung và CSKH
+└── layouts/                         # Layout user/admin
+routes/
+├── web.php
+└── api.php
+tests/Feature/                       # Kiểm thử nghiệp vụ và phân quyền
 ```
 
-Tài liệu phân tích chi tiết, use case, kiến trúc, ERD và mô tả bảng nằm tại [`docs/PHAN_TICH_THIET_KE.md`](docs/PHAN_TICH_THIET_KE.md). Tài liệu API nằm tại [`docs/API.md`](docs/API.md).
+Tài liệu phân tích, use case, kiến trúc, ERD và quy tắc nghiệp vụ: [`docs/PHAN_TICH_THIET_KE.md`](docs/PHAN_TICH_THIET_KE.md).

@@ -10,42 +10,35 @@ use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
-    private const ALLOWED_KEYS = [
-        'site_name', 'hotline', 'support_email', 'company_address',
-        'free_shipping_threshold', 'reservation_minutes', 'maintenance_notice',
+    public const GROUPS = [
+        'branding' => ['site_name', 'site_tagline', 'logo_url', 'favicon_url'],
+        'general' => ['hotline', 'support_email', 'company_address', 'working_hours', 'maintenance_notice'],
+        'commerce' => ['free_shipping_threshold', 'reservation_minutes', 'vat_percent', 'order_prefix'],
+        'membership' => ['points_per_10000', 'points_expiry_months', 'birthday_bonus_points'],
+        'notifications' => ['admin_order_email', 'notify_new_order', 'notify_support'],
+        'seo' => ['seo_title', 'seo_description', 'google_analytics_id', 'google_tag_manager_id'],
+        'integrations' => ['zalo_oa_url', 'facebook_page_url', 'messenger_url', 'telegram_url', 'webhook_url', 'sms_provider'],
+        'social' => ['youtube_url', 'tiktok_url', 'instagram_url'],
+        'security' => ['login_attempts', 'session_timeout_minutes'],
     ];
 
     public function index(): View
     {
-        return view('admin.settings.index', [
-            'settings' => Setting::whereIn('key', self::ALLOWED_KEYS)->get()->keyBy('key'),
-        ]);
+        return view('admin.settings.index', ['settings' => Setting::all()->keyBy('key'), 'groups' => self::GROUPS]);
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'settings' => ['required', 'array'],
-            'settings.site_name' => ['required', 'string', 'max:100'],
-            'settings.hotline' => ['required', 'string', 'max:20'],
-            'settings.support_email' => ['required', 'email', 'max:255'],
-            'settings.company_address' => ['required', 'string', 'max:255'],
-            'settings.free_shipping_threshold' => ['required', 'integer', 'min:0'],
-            'settings.reservation_minutes' => ['required', 'integer', 'min:5', 'max:120'],
-            'settings.maintenance_notice' => ['nullable', 'string', 'max:500'],
-        ]);
-
+        $allowed = collect(self::GROUPS)->flatten()->all();
+        $validated = $request->validate(['settings' => ['required', 'array'], 'settings.*' => ['nullable', 'string', 'max:2000']]);
         foreach ($validated['settings'] as $key => $value) {
-            if (! in_array($key, self::ALLOWED_KEYS, true)) {
+            if (! in_array($key, $allowed, true)) {
                 continue;
             }
-
-            Setting::updateOrCreate(
-                ['key' => $key],
-                ['group' => 'general', 'value' => (string) $value, 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => true],
-            );
+            $group = collect(self::GROUPS)->search(fn (array $keys) => in_array($key, $keys, true));
+            Setting::updateOrCreate(['key' => $key], ['group' => $group ?: 'general', 'value' => (string) ($value ?? ''), 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => ! in_array($key, ['webhook_url', 'admin_order_email'], true)]);
         }
 
-        return back()->with('success', 'Cấu hình hệ thống đã được lưu.');
+        return back()->with('success', 'Toàn bộ cấu hình hệ thống đã được lưu.');
     }
 }

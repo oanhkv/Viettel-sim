@@ -1,41 +1,76 @@
 # Tài liệu REST API v1
 
-Base URL: `/api/v1`  
-Định dạng dữ liệu: `application/json`
+Base URL: `/api/v1`
+Content type: `application/json`
+Rate limit: middleware `throttle:api`; endpoint tạo đơn dùng thêm `throttle:checkout`.
 
-## 1. Danh mục
+## 1. Quy ước response
+
+- Dữ liệu thành công được chuẩn hóa qua Laravel JSON Resource.
+- Lỗi validation trả HTTP `422` và object `errors` theo từng trường.
+- Số tiền là số nguyên VND, không dùng số thực ở client.
+- Ngày giờ trả theo ISO-8601.
+
+## 2. Danh mục
 
 ### `GET /categories`
 
-Trả về các danh mục đang hoạt động và số lượng SIM sẵn sàng bán.
+Trả về danh mục đang hoạt động và số lượng SIM sẵn sàng bán.
 
-## 2. Danh sách SIM
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "SIM số đẹp",
+      "slug": "sim-so-dep",
+      "description": "SIM phong thủy, số lặp và dãy số dễ nhớ.",
+      "available_sims_count": 12
+    }
+  ]
+}
+```
+
+## 3. Danh sách SIM
 
 ### `GET /sims`
 
-| Tham số | Kiểu | Ý nghĩa |
+| Tham số | Kiểu | Mô tả |
 |---|---|---|
 | `search` | string | Tìm trong số điện thoại |
-| `prefix` | string | Đầu số Viettel, ví dụ `098` |
+| `prefix` | string | Đầu số, ví dụ `098` |
 | `category` | string | Slug danh mục |
 | `type` | enum | `prepaid`, `postpaid`, `data`, `esim` |
 | `pattern` | string | Dạng số trong `number_patterns` |
 | `min_price` | integer | Giá tối thiểu |
 | `max_price` | integer | Giá tối đa |
 | `sort` | enum | `latest`, `price_asc`, `price_desc`, `number_asc` |
-| `per_page` | integer | Số phần tử mỗi trang |
+| `per_page` | integer | Số phần tử/trang, giới hạn phía server |
+| `page` | integer | Trang hiện tại |
 
 Chỉ trả về SIM `is_active = true` và `status = available`.
 
-## 3. Chi tiết SIM
+```http
+GET /api/v1/sims?search=6868&prefix=098&pattern=Lộc%20phát&sort=price_asc
+Accept: application/json
+```
+
+Response gồm `data`, `links` và `meta` phân trang.
+
+## 4. Chi tiết SIM
 
 ### `GET /sims/{phone_number}`
 
+Route model binding sử dụng số điện thoại.
+
 ```http
 GET /api/v1/sims/0981268686
+Accept: application/json
 ```
 
-## 4. Tạo đơn hàng
+Thông tin gồm danh mục, kho, giá, loại SIM, dạng số, gói cước, data, thoại, SMS, thời hạn cam kết và trạng thái.
+
+## 5. Tạo đơn hàng
 
 ### `POST /orders`
 
@@ -55,7 +90,17 @@ GET /api/v1/sims/0981268686
 }
 ```
 
-`payment_method` nhận `cod`, `vnpay` hoặc `momo`.
+| Trường | Bắt buộc | Quy tắc chính |
+|---|---|---|
+| `sim_ids` | Có | Mảng ID, tối thiểu 1 phần tử, không trùng |
+| `customer_name` | Có | Tên người nhận |
+| `customer_email` | Có | Email hợp lệ |
+| `customer_phone` | Có | Số điện thoại Việt Nam hợp lệ |
+| `province`, `district`, `ward` | Có | Địa chỉ giao hàng |
+| `address_line` | Có | Số nhà/đường |
+| `coupon_code` | Không | Coupon còn hiệu lực |
+| `payment_method` | Có | `cod`, `vnpay`, `momo` |
+| `customer_note` | Không | Ghi chú đơn hàng |
 
 Response thành công: HTTP `201 Created`.
 
@@ -78,25 +123,43 @@ Response thành công: HTTP `201 Created`.
 }
 ```
 
-## 5. Mã lỗi chính
+- COD có thể không có `payment_url`.
+- Với `PAYMENT_DEMO_MODE=true`, `payment_url` là signed URL nội bộ tới màn hình mô phỏng.
 
-| HTTP status | Trường hợp |
-|---|---|
-| `200` | Truy vấn thành công |
+## 6. Mã lỗi
+
+| HTTP | Trường hợp |
+|---:|---|
+| `200` | Truy vấn/callback thành công |
 | `201` | Tạo đơn thành công |
+| `403` | Không có quyền với route nội bộ |
 | `404` | Không tìm thấy tài nguyên |
-| `422` | Dữ liệu không hợp lệ hoặc SIM không còn sẵn sàng |
-| `429` | Vượt quá rate limit |
-| `500` | Lỗi hệ thống/cấu hình cổng thanh toán |
+| `422` | Dữ liệu không hợp lệ, coupon sai hoặc SIM không còn bán |
+| `429` | Vượt rate limit |
+| `500` | Lỗi hệ thống hoặc cấu hình cổng thanh toán |
 
-## 6. Nguyên tắc nghiệp vụ đặt hàng
+## 7. Tính toàn vẹn khi đặt hàng
 
-1. Khóa các bản ghi SIM bằng `lockForUpdate`.
-2. Kiểm tra tất cả SIM còn ở trạng thái `available`.
-3. Tính tổng tiền, coupon và phí giao hàng trên máy chủ.
-4. Tạo đơn và snapshot thông tin SIM trong `order_items`.
-5. Chuyển SIM sang `reserved`.
-6. Tạo payment nếu không phải COD.
-7. Commit toàn bộ trong một database transaction.
+1. Mở database transaction.
+2. Khóa các SIM bằng `lockForUpdate()`.
+3. Kiểm tra SIM còn `available` và đang hoạt động.
+4. Tính giá, coupon và phí vận chuyển ở máy chủ.
+5. Tạo `orders` và snapshot SIM trong `order_items`.
+6. Chuyển SIM sang `reserved` và ghi lịch sử kho.
+7. Tạo payment nếu không phải COD.
+8. Commit; nếu lỗi thì rollback toàn bộ.
 
-Nhờ vậy hai khách hàng không thể mua cùng một SIM trong cùng thời điểm.
+Thiết kế này ngăn hai khách hàng mua cùng một SIM trong cùng thời điểm.
+
+## 8. Callback thanh toán
+
+| Provider | Return URL | IPN URL |
+|---|---|---|
+| VNPAY | `/payments/vnpay/return` | `/payments/vnpay/ipn` |
+| MoMo | `/payments/momo/return` | `/payments/momo/ipn` |
+
+Server kiểm tra chữ ký, số tiền, mã giao dịch và tính idempotent trước khi ghi nhận. Khóa bí mật chỉ đặt trong `.env`.
+
+## 9. Mở rộng khuyến nghị
+
+Khi triển khai app mobile/đối tác, nên bổ sung Laravel Sanctum và endpoint version hóa cho đăng nhập, tài khoản, đơn hàng, thông báo và ticket CSKH. API công khai hiện tại chủ ý giới hạn ở catalog và tạo đơn để giảm bề mặt tấn công.

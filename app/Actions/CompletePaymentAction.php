@@ -9,18 +9,21 @@ use App\Enums\PaymentStatus;
 use App\Enums\SimStatus;
 use App\Models\InventoryTransaction;
 use App\Models\Payment;
+use App\Services\LoyaltyService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class CompletePaymentAction
 {
+    public function __construct(private readonly LoyaltyService $loyaltyService) {}
+
     public function handle(PaymentCallbackResult $result): Payment
     {
         if (! $result->signatureValid) {
             throw new RuntimeException('Chữ ký thanh toán không hợp lệ.');
         }
 
-        return DB::transaction(function () use ($result): Payment {
+        $payment = DB::transaction(function () use ($result): Payment {
             $payment = Payment::query()
                 ->with(['order.items.sim'])
                 ->where('request_id', $result->requestId)
@@ -95,5 +98,11 @@ class CompletePaymentAction
 
             return $payment->refresh();
         }, 3);
+
+        if ($payment->status === PaymentStatus::Paid) {
+            $this->loyaltyService->rewardPaidOrder($payment->order);
+        }
+
+        return $payment;
     }
 }

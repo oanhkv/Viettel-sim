@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $users = User::query()
+            ->with(['roles:id,name,slug'])
             ->withCount('orders')
             ->when($request->filled('q'), fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('name', 'like', '%'.$request->string('q')->toString().'%')
@@ -26,7 +28,10 @@ class UserController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', ['users' => $users, 'roles' => UserRole::cases(), 'statuses' => UserStatus::cases()]);
+        return view('admin.users.index', [
+            'users' => $users, 'roles' => UserRole::cases(), 'statuses' => UserStatus::cases(),
+            'rbacRoles' => Role::where('is_active', true)->orderBy('name')->get(),
+        ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -38,8 +43,13 @@ class UserController extends Controller
             'status' => ['required', Rule::enum(UserStatus::class)],
             'department' => ['nullable', 'string', 'max:100'],
             'position' => ['nullable', 'string', 'max:100'],
+            'role_ids' => ['nullable', 'array'],
+            'role_ids.*' => ['integer', 'exists:roles,id'],
         ]);
+        $roleIds = $validated['role_ids'] ?? [];
+        unset($validated['role_ids']);
         $user->update($validated);
+        $user->roles()->syncWithPivotValues($roleIds, ['assigned_by' => $request->user()->id]);
 
         return back()->with('success', 'Thông tin tài khoản đã được cập nhật.');
     }

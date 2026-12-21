@@ -12,9 +12,14 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-        $allowedRoles = array_map(fn (string $role): UserRole => UserRole::from($role), $roles);
+        $legacyRoles = collect($roles)
+            ->map(fn (string $role): ?UserRole => UserRole::tryFrom($role))
+            ->filter();
 
-        abort_unless($user !== null && in_array($user->role, $allowedRoles, true) && $user->canAccessAdmin(), 403);
+        $allowedByLegacyRole = $user !== null && $legacyRoles->contains($user->role);
+        $allowedByRbac = ! $allowedByLegacyRole && $user !== null && $user->hasRole(...$roles);
+
+        abort_unless($user !== null && ($allowedByLegacyRole || $allowedByRbac) && $user->canAccessAdmin(), 403);
 
         return $next($request);
     }

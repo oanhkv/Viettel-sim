@@ -14,7 +14,9 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Sim;
 use App\Models\User;
+use App\Notifications\NewOrderNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class CreateOrderAction
@@ -25,7 +27,7 @@ class CreateOrderAction
      */
     public function handle(array $data, array $simIds, ?User $user): Order
     {
-        return DB::transaction(function () use ($data, $simIds, $user): Order {
+        $order = DB::transaction(function () use ($data, $simIds, $user): Order {
             $sims = Sim::query()
                 ->with('category:id,name')
                 ->whereIn('id', $simIds)
@@ -115,6 +117,11 @@ class CreateOrderAction
 
             return $order->load(['items', 'payments']);
         }, 3);
+
+        $staff = User::query()->get()->filter(fn (User $staffUser): bool => $staffUser->hasPermission('orders.view'));
+        Notification::send($staff, new NewOrderNotification($order));
+
+        return $order;
     }
 
     private function findCoupon(?string $code, int $subtotal): ?Coupon

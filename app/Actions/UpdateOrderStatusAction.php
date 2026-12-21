@@ -4,16 +4,22 @@ namespace App\Actions;
 
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\SimStatus;
 use App\Models\InventoryTransaction;
 use App\Models\Order;
+use App\Notifications\OrderStatusChangedNotification;
+use App\Services\LoyaltyService;
 use Illuminate\Support\Facades\DB;
 
 class UpdateOrderStatusAction
 {
+    public function __construct(private readonly LoyaltyService $loyaltyService) {}
+
     public function handle(Order $order, OrderStatus $status, ?string $adminNote): Order
     {
-        return DB::transaction(function () use ($order, $status, $adminNote): Order {
+        $updatedOrder = DB::transaction(function () use ($order, $status, $adminNote): Order {
             $lockedOrder = Order::query()
                 ->with('items.sim')
                 ->lockForUpdate()
@@ -35,10 +41,24 @@ class UpdateOrderStatusAction
                 'cancel_reason' => $status === OrderStatus::Cancelled
                     ? ($adminNote ?: 'Đơn hàng được hủy bởi nhân viên quản trị.')
                     : $lockedOrder->cancel_reason,
+                'payment_status' => $status === OrderStatus::Completed && $lockedOrder->payment_method === PaymentMethod::Cod
+                    ? PaymentStatus::Paid
+                    : $lockedOrder->payment_status,
+                'paid_at' => $status === OrderStatus::Completed && $lockedOrder->payment_method === PaymentMethod::Cod
+                    ? ($lockedOrder->paid_at ?? now())
+                    : $lockedOrder->paid_at,
             ]);
 
             return $lockedOrder->refresh();
         }, 3);
+
+        if ($updatedOrder->payment_status === PaymentStatus::Paid) {
+            $this->loyaltyService->rewardPaidOrder($updatedOrder);
+        }
+
+        $updatedOrder->user?->notify(new OrderStatusChangedNotification($updatedOrder));
+
+        return $updatedOrder;
     }
 
     private function releaseReservedSims(Order $order): void

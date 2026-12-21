@@ -2,9 +2,15 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PageSectionController as AdminPageSectionController;
+use App\Http\Controllers\Admin\PostController as AdminPostController;
+use App\Http\Controllers\Admin\PromotionController as AdminPromotionController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SimController as AdminSimController;
+use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WarehouseController as AdminWarehouseController;
 use App\Http\Controllers\AuthController;
@@ -12,12 +18,22 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PromotionController;
+use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/sim', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/sim/{sim}', [CatalogController::class, 'show'])->name('catalog.show');
+Route::get('/tin-tuc', [NewsController::class, 'index'])->name('news.index');
+Route::get('/tin-tuc/{post}', [NewsController::class, 'show'])->name('news.show');
+Route::get('/khuyen-mai', [PromotionController::class, 'index'])->name('promotions.index');
+Route::get('/khuyen-mai/{promotion}', [PromotionController::class, 'show'])->name('promotions.show');
+Route::get('/ho-tro', [SupportController::class, 'create'])->name('support.create');
+Route::post('/ho-tro', [SupportController::class, 'store'])->middleware('throttle:checkout')->name('support.store');
 
 Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/gio-hang/{sim}', [CartController::class, 'store'])->name('cart.store');
@@ -45,22 +61,59 @@ Route::post('/payments/momo/ipn', [PaymentController::class, 'momoIpn'])->name('
 Route::middleware('auth')->prefix('tai-khoan')->name('account.')->group(function (): void {
     Route::get('/', [AccountController::class, 'index'])->name('index');
     Route::get('/don-hang/{order}', [AccountController::class, 'show'])->name('orders.show');
+    Route::get('/thanh-vien', [AccountController::class, 'membership'])->name('membership');
+    Route::get('/ho-tro', [SupportController::class, 'index'])->name('support.index');
+    Route::get('/ho-tro/{conversation}', [SupportController::class, 'show'])->name('support.show');
+    Route::post('/ho-tro/{conversation}', [SupportController::class, 'reply'])->name('support.reply');
+    Route::get('/thong-bao', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/thong-bao/{notification}', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::patch('/thong-bao', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::put('/thong-bao/tuy-chon', [NotificationController::class, 'preferences'])->name('notifications.preferences');
 });
 
-Route::middleware(['auth', 'role:admin,manager,sales,warehouse'])->prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/', AdminDashboardController::class)->name('dashboard');
-    Route::resource('sims', AdminSimController::class);
-    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
-    Route::put('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
-    Route::get('warehouses', [AdminWarehouseController::class, 'index'])->name('warehouses.index');
-    Route::post('warehouses', [AdminWarehouseController::class, 'store'])->name('warehouses.store');
-    Route::put('warehouses/{warehouse}', [AdminWarehouseController::class, 'update'])->name('warehouses.update');
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', AdminDashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
 
-    Route::middleware('role:admin,manager')->group(function (): void {
-        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-        Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-        Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
-        Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
-    });
+    Route::resource('sims', AdminSimController::class)
+        ->middlewareFor(['index', 'show'], 'permission:sims.view')
+        ->middlewareFor(['create', 'store'], 'permission:sims.create')
+        ->middlewareFor(['edit', 'update'], 'permission:sims.update')
+        ->middlewareFor('destroy', 'permission:sims.delete');
+
+    Route::get('orders', [AdminOrderController::class, 'index'])->middleware('permission:orders.view')->name('orders.index');
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->middleware('permission:orders.view')->name('orders.show');
+    Route::put('orders/{order}', [AdminOrderController::class, 'update'])->middleware('permission:orders.update')->name('orders.update');
+
+    Route::get('warehouses', [AdminWarehouseController::class, 'index'])->middleware('permission:warehouses.view')->name('warehouses.index');
+    Route::post('warehouses', [AdminWarehouseController::class, 'store'])->middleware('permission:warehouses.manage')->name('warehouses.store');
+    Route::put('warehouses/{warehouse}', [AdminWarehouseController::class, 'update'])->middleware('permission:warehouses.manage')->name('warehouses.update');
+
+    Route::get('users', [AdminUserController::class, 'index'])->middleware('permission:users.view')->name('users.index');
+    Route::put('users/{user}', [AdminUserController::class, 'update'])->middleware('permission:users.update')->name('users.update');
+
+    Route::resource('posts', AdminPostController::class)->except('show')
+        ->middlewareFor(['index'], 'permission:news.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:news.manage');
+    Route::resource('promotions', AdminPromotionController::class)->except('show')
+        ->middlewareFor(['index'], 'permission:promotions.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:promotions.manage');
+    Route::resource('page-sections', AdminPageSectionController::class)->except('show')
+        ->middlewareFor(['index'], 'permission:cms.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:cms.manage');
+
+    Route::get('memberships', [AdminMembershipController::class, 'index'])->middleware('permission:memberships.view')->name('memberships.index');
+    Route::put('memberships/tiers/{tier}', [AdminMembershipController::class, 'updateTier'])->middleware('permission:memberships.manage')->name('memberships.tiers.update');
+    Route::post('memberships/{membership}/points', [AdminMembershipController::class, 'adjustPoints'])->middleware('permission:memberships.manage')->name('memberships.points');
+
+    Route::get('support', [AdminSupportController::class, 'index'])->middleware('permission:support.view')->name('support.index');
+    Route::get('support/{conversation}', [AdminSupportController::class, 'show'])->middleware('permission:support.view')->name('support.show');
+    Route::put('support/{conversation}', [AdminSupportController::class, 'update'])->middleware('permission:support.manage')->name('support.update');
+    Route::post('support/{conversation}/reply', [AdminSupportController::class, 'reply'])->middleware('permission:support.reply')->name('support.reply');
+
+    Route::resource('roles', AdminRoleController::class)->except('show')
+        ->middlewareFor('index', 'permission:roles.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:roles.manage');
+
+    Route::get('settings', [AdminSettingController::class, 'index'])->middleware('permission:settings.view')->name('settings.index');
+    Route::put('settings', [AdminSettingController::class, 'update'])->middleware('permission:settings.manage')->name('settings.update');
 });

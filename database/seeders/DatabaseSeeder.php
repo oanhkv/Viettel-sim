@@ -12,11 +12,19 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\Category;
 use App\Models\Coupon;
+use App\Models\CustomerMembership;
 use App\Models\InventoryTransaction;
+use App\Models\MembershipTier;
 use App\Models\Order;
+use App\Models\PageSection;
 use App\Models\Payment;
+use App\Models\Permission;
+use App\Models\Post;
+use App\Models\Promotion;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Sim;
+use App\Models\SupportConversation;
 use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
@@ -38,8 +46,34 @@ class DatabaseSeeder extends Seeder
             'status' => UserStatus::Active, 'department' => 'Kinh doanh', 'position' => 'Trưởng phòng kinh doanh',
             'hired_at' => '2023-05-15',
         ]);
-        User::factory()->count(4)->employee()->create();
-        $customers = User::factory()->count(12)->create();
+        $employees = collect([
+            ['NV0003', 'Lê Minh Bán Hàng', 'sales@viettel-sim.vn', '0961000003', UserRole::Sales, 'Kinh doanh', 'Nhân viên bán hàng'],
+            ['NV0004', 'Phạm Thu Kho Vận', 'warehouse@viettel-sim.vn', '0961000004', UserRole::Warehouse, 'Kho vận', 'Nhân viên kho'],
+            ['NV0005', 'Võ Anh Marketing', 'marketing@viettel-sim.vn', '0961000005', UserRole::Sales, 'Marketing', 'Chuyên viên marketing'],
+            ['NV0006', 'Đỗ Hà Chăm Sóc', 'support@viettel-sim.vn', '0961000006', UserRole::Sales, 'Chăm sóc khách hàng', 'Chuyên viên CSKH'],
+        ])->map(fn (array $employee): User => User::create([
+            'code' => $employee[0],
+            'name' => $employee[1],
+            'email' => $employee[2],
+            'phone' => $employee[3],
+            'password' => 'Staff@123',
+            'role' => $employee[4],
+            'status' => UserStatus::Active,
+            'department' => $employee[5],
+            'position' => $employee[6],
+            'hired_at' => now()->subYear(),
+        ]));
+        $demoCustomer = User::create([
+            'code' => 'KH000001',
+            'name' => 'Nguyễn Khánh Hàng',
+            'email' => 'customer@viettel-sim.vn',
+            'phone' => '0961000010',
+            'password' => 'Customer@123',
+            'role' => UserRole::Customer,
+            'status' => UserStatus::Active,
+        ]);
+        $customers = User::factory()->count(11)->create()->prepend($demoCustomer);
+        $this->seedRolesAndPermissions($admin, $manager, $employees, $customers);
 
         $categories = collect([
             ['name' => 'SIM số đẹp', 'slug' => 'sim-so-dep', 'description' => 'SIM phong thủy, số lặp và dãy số dễ nhớ.', 'icon' => 'sparkles', 'sort_order' => 1],
@@ -141,6 +175,120 @@ class DatabaseSeeder extends Seeder
             if ($order->payment_method === PaymentMethod::Vnpay) {
                 Payment::create(['order_id' => $order->id, 'provider' => 'vnpay', 'request_id' => $order->order_code.'-SEED', 'transaction_id' => $paid ? 'VNP'.str_pad((string) $index, 8, '0', STR_PAD_LEFT) : null, 'amount' => $order->total, 'status' => $paid ? PaymentStatus::Paid : PaymentStatus::Pending, 'response_code' => $paid ? '00' : null, 'paid_at' => $paid ? $order->paid_at : null]);
             }
+        }
+
+        $this->seedExperienceData($admin, $employees, $customers);
+    }
+
+    private function seedRolesAndPermissions(User $admin, User $manager, $employees, $customers): void
+    {
+        $modules = [
+            'dashboard' => ['view'], 'orders' => ['view', 'update'], 'sims' => ['view', 'create', 'update', 'delete'],
+            'warehouses' => ['view', 'manage'], 'users' => ['view', 'update'], 'news' => ['view', 'manage'],
+            'promotions' => ['view', 'manage'], 'cms' => ['view', 'manage'], 'memberships' => ['view', 'manage'],
+            'support' => ['view', 'reply', 'manage'], 'roles' => ['view', 'manage'], 'settings' => ['view', 'manage'],
+            'reports' => ['view'], 'audit' => ['view'],
+        ];
+        $labels = ['view' => 'Xem', 'create' => 'Thêm', 'update' => 'Cập nhật', 'delete' => 'Xóa', 'manage' => 'Quản lý', 'reply' => 'Phản hồi'];
+        foreach ($modules as $module => $actions) {
+            foreach ($actions as $action) {
+                Permission::create(['name' => ($labels[$action] ?? ucfirst($action)).' '.ucfirst($module), 'slug' => $module.'.'.$action, 'module' => $module, 'description' => 'Quyền '.$action.' module '.$module]);
+            }
+        }
+
+        $roles = collect([
+            ['Quản trị tối cao', 'super_admin', 'Toàn quyền hệ thống'],
+            ['Quản trị hệ thống', 'system_admin', 'Cấu hình, người dùng, phân quyền và nhật ký'],
+            ['Quản lý kinh doanh', 'business_manager', 'Điều hành bán hàng và báo cáo'],
+            ['Quản lý bán hàng', 'sales_manager', 'Quản lý đơn hàng, SIM và nhân viên bán hàng'],
+            ['Nhân viên bán hàng', 'sales_staff', 'Tư vấn và xử lý đơn hàng'],
+            ['Quản lý kho', 'warehouse_manager', 'Điều hành kho và sản phẩm'],
+            ['Nhân viên kho', 'warehouse_staff', 'Cập nhật kho SIM'],
+            ['Marketing', 'marketing', 'Tin tức, khuyến mại và nội dung trang bán hàng'],
+            ['Chăm sóc khách hàng', 'customer_service', 'Hỗ trợ, khách hàng và thành viên'],
+            ['Kế toán', 'accountant', 'Đơn hàng, thanh toán và báo cáo'],
+            ['Khách hàng', 'customer', 'Tài khoản mua hàng'],
+        ])->mapWithKeys(function (array $row): array {
+            $role = Role::create(['name' => $row[0], 'slug' => $row[1], 'description' => $row[2], 'is_system' => true, 'is_active' => true]);
+
+            return [$role->slug => $role];
+        });
+
+        $rolePermissions = [
+            'system_admin' => ['dashboard', 'users', 'roles', 'settings', 'audit'],
+            'business_manager' => ['dashboard', 'orders', 'sims', 'warehouses', 'users', 'promotions', 'memberships', 'reports'],
+            'sales_manager' => ['dashboard', 'orders', 'sims', 'users', 'support', 'memberships'],
+            'sales_staff' => ['dashboard.view', 'orders.view', 'orders.update', 'sims.view', 'support.view', 'support.reply'],
+            'warehouse_manager' => ['dashboard.view', 'sims', 'warehouses', 'orders.view'],
+            'warehouse_staff' => ['dashboard.view', 'sims.view', 'sims.update', 'warehouses.view', 'orders.view'],
+            'marketing' => ['dashboard.view', 'news', 'promotions', 'cms', 'sims.view'],
+            'customer_service' => ['dashboard.view', 'users.view', 'orders.view', 'support', 'memberships.view', 'memberships.manage'],
+            'accountant' => ['dashboard.view', 'orders.view', 'orders.update', 'reports.view'],
+        ];
+        $allPermissions = Permission::all();
+        $roles['super_admin']->permissions()->sync($allPermissions->modelKeys());
+        foreach ($rolePermissions as $slug => $rules) {
+            $ids = $allPermissions->filter(function (Permission $permission) use ($rules): bool {
+                return collect($rules)->contains(fn (string $rule) => str_contains($rule, '.') ? $permission->slug === $rule : $permission->module === $rule);
+            })->modelKeys();
+            $roles[$slug]->permissions()->sync($ids);
+        }
+        $admin->roles()->attach($roles['super_admin'], ['assigned_by' => $admin->id]);
+        $manager->roles()->attach($roles['business_manager'], ['assigned_by' => $admin->id]);
+        $employeeRoles = ['sales_staff', 'warehouse_staff', 'marketing', 'customer_service'];
+        foreach ($employees as $index => $employee) {
+            $employee->roles()->attach($roles[$employeeRoles[$index]], ['assigned_by' => $admin->id]);
+        }
+        foreach ($customers as $customer) {
+            $customer->roles()->attach($roles['customer'], ['assigned_by' => $admin->id]);
+        }
+    }
+
+    private function seedExperienceData(User $admin, $employees, $customers): void
+    {
+        $tiers = collect([
+            ['Thành viên', 'member', 1, 0, 0, 1, 0, false, false, ['Tích 1 điểm mỗi 10.000₫', 'Theo dõi đơn hàng trực tuyến'], '#64748b'],
+            ['Bạc', 'silver', 2, 5000000, 2, 1.2, 2, false, true, ['Tích điểm x1,2', 'Ưu đãi sinh nhật', 'Hỗ trợ ưu tiên'], '#94a3b8'],
+            ['Vàng', 'gold', 3, 15000000, 5, 1.5, 5, true, true, ['Tích điểm x1,5', 'Giảm thêm 5%', 'Miễn phí vận chuyển'], '#ca8a04'],
+            ['VIP Kim cương', 'vip', 4, 40000000, 10, 2, 8, true, true, ['Tích điểm x2', 'Giảm thêm 8%', 'Giữ số ưu tiên', 'CSKH riêng'], '#7c3aed'],
+        ])->map(fn (array $row) => MembershipTier::create(['name' => $row[0], 'slug' => $row[1], 'rank' => $row[2], 'minimum_spend' => $row[3], 'minimum_orders' => $row[4], 'point_multiplier' => $row[5], 'discount_percent' => $row[6], 'free_shipping' => $row[7], 'priority_support' => $row[8], 'benefits' => $row[9], 'color' => $row[10], 'is_active' => true]));
+        foreach ($customers as $index => $customer) {
+            $spend = (int) $customer->orders()->where('payment_status', PaymentStatus::Paid)->sum('total');
+            $orders = $customer->orders()->where('payment_status', PaymentStatus::Paid)->count();
+            $tier = $tiers->filter(fn ($tier) => $tier->minimum_spend <= $spend && $tier->minimum_orders <= $orders)->sortByDesc('rank')->first() ?? $tiers->first();
+            CustomerMembership::create(['user_id' => $customer->id, 'membership_tier_id' => $tier->id, 'points' => (int) floor($spend / 10000), 'lifetime_spend' => $spend, 'yearly_spend' => $spend, 'total_orders' => $orders, 'joined_at' => now()->subMonths(rand(1, 18))]);
+            $customer->notificationPreference()->create(['in_app' => true, 'email' => true, 'sms' => false, 'zalo' => false, 'categories' => ['orders', 'promotions', 'support', 'system']]);
+        }
+
+        foreach ([
+            ['Bí quyết chọn SIM phong thủy hợp mệnh năm 2027', 'phong-thuy', 'Chọn dãy số cân bằng âm dương, ngũ hành và phù hợp mục tiêu công việc.', true],
+            ['Viettel mở rộng vùng phủ sóng 5G tốc độ cao', 'cong-nghe', 'Trải nghiệm kết nối thế hệ mới với các gói data linh hoạt.', true],
+            ['Hướng dẫn đăng ký SIM chính chủ an toàn', 'huong-dan', 'Các bước chuẩn bị giấy tờ và xác thực thuê bao nhanh chóng.', false],
+            ['Ý nghĩa các đuôi số Thần Tài, Lộc Phát, Ông Địa', 'sim-so-dep', 'Giải mã những bộ số được khách hàng yêu thích nhất.', true],
+        ] as $index => $post) {
+            Post::create(['author_id' => $admin->id, 'title' => $post[0], 'slug' => Str::slug($post[0]), 'category' => $post[1], 'excerpt' => $post[2], 'content' => $post[2]."\n\nViettel SIM Store cung cấp dữ liệu minh bạch, tư vấn theo nhu cầu và hỗ trợ đăng ký chính chủ trên toàn quốc.", 'status' => 'published', 'is_featured' => $post[3], 'views' => 120 + $index * 47, 'seo_title' => $post[0], 'seo_description' => $post[2], 'published_at' => now()->subDays($index * 4 + 1)]);
+        }
+        foreach ([
+            ['Tuần lễ SIM Lộc Phát', 'ƯU ĐÃI 10%', 'Giảm đến 10% cho bộ số đuôi 68, 86 và 6868.', 'percent', 10, 'LOCPhat10', 'pattern', 'Lộc phát', null],
+            ['Đặc quyền hội viên Vàng', 'VIP MEMBER', 'Giảm thêm 500.000₫ và miễn phí vận chuyển toàn quốc.', 'fixed', 500000, 'VIP500', 'all', null, 'gold'],
+            ['Combo SIM 5G siêu tốc', 'TẶNG DATA', 'Tặng thêm dung lượng tốc độ cao trong 3 tháng đầu.', 'gift', 0, null, 'sim_type', 'data', null],
+        ] as $index => $promo) {
+            Promotion::create(['title' => $promo[0], 'slug' => Str::slug($promo[0]), 'badge' => $promo[1], 'description' => $promo[2], 'discount_type' => $promo[3], 'discount_value' => $promo[4], 'coupon_code' => $promo[5], 'target_type' => $promo[6], 'target_value' => $promo[7], 'minimum_tier_slug' => $promo[8], 'rules' => ['details' => ['Áp dụng trong thời gian chương trình', 'Không quy đổi thành tiền mặt']], 'starts_at' => now()->subWeek(), 'ends_at' => now()->addMonths(2), 'is_featured' => true, 'is_active' => true, 'sort_order' => $index + 1]);
+        }
+        foreach ([
+            ['announcement', 'Thanh thông báo', 'Mua SIM online - giao tận nơi', 'Miễn phí giao hàng đơn từ 1 triệu', 1],
+            ['banner', 'Banner chiến dịch', 'Săn số đẹp - Đón tài lộc', 'Hàng nghìn số phong thủy tuyển chọn, giữ số tức thời.', 2],
+            ['features', 'Cam kết dịch vụ', 'An tâm chọn số cùng Viettel SIM Store', 'Chính chủ · Minh bạch · Bảo mật · Hỗ trợ tận tâm', 3],
+        ] as $section) {
+            PageSection::create(['page' => 'home', 'type' => $section[0], 'name' => $section[1], 'title' => $section[2], 'subtitle' => $section[3], 'content' => ['text' => $section[3]], 'audience' => 'all', 'sort_order' => $section[4], 'is_active' => true]);
+        }
+        $conversation = SupportConversation::create(['uuid' => Str::uuid(), 'user_id' => $customers->first()->id, 'assigned_to' => $employees->last()->id, 'subject' => 'Tư vấn chọn SIM Lộc Phát', 'customer_name' => $customers->first()->name, 'customer_email' => $customers->first()->email, 'customer_phone' => $customers->first()->phone, 'channel' => 'web', 'status' => 'open', 'priority' => 'high', 'last_message_at' => now()]);
+        $conversation->messages()->create(['user_id' => $customers->first()->id, 'sender_type' => 'customer', 'message' => 'Tôi muốn tìm số đuôi 6868 trong ngân sách dưới 5 triệu.']);
+        $conversation->messages()->create(['user_id' => $employees->last()->id, 'sender_type' => 'staff', 'message' => 'Chào anh/chị, em đã lọc một số lựa chọn phù hợp và sẽ gửi ngay trong ít phút.']);
+
+        $extraSettings = ['site_tagline' => 'Số đẹp nâng tầm kết nối', 'working_hours' => '08:00 - 22:00, Thứ 2 - Chủ nhật', 'points_per_10000' => '1', 'points_expiry_months' => '24', 'birthday_bonus_points' => '200', 'seo_title' => 'Viettel SIM Store - SIM số đẹp chính chủ', 'seo_description' => 'Kho SIM Viettel số đẹp, 5G, trả trước và trả sau.', 'zalo_oa_url' => 'https://zalo.me/18008098', 'facebook_page_url' => 'https://facebook.com/vietteltelecom', 'messenger_url' => 'https://m.me/vietteltelecom', 'sms_provider' => 'Viettel Brandname', 'login_attempts' => '5', 'session_timeout_minutes' => '120'];
+        foreach ($extraSettings as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['group' => 'general', 'value' => $value, 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => true]);
         }
     }
 }
