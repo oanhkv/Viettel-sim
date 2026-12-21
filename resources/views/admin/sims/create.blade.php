@@ -1,0 +1,2 @@
+@extends('layouts.admin') @section('title','Thêm SIM') @section('page-title','Thêm sản phẩm SIM')
+@section('content')<div class="mb-6"><h1 class="text-2xl font-black text-slate-950">Thêm SIM mới</h1><p class="mt-1 text-sm text-slate-500">Nhập thông tin số thuê bao và cấu hình bán hàng.</p></div><form method="POST" action="{{ route('admin.sims.store') }}">@csrf @include('admin.sims._form')</form>@endsection

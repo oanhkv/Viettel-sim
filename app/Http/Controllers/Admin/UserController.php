@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class UserController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $users = User::query()
+            ->withCount('orders')
+            ->when($request->filled('q'), fn ($query) => $query->where(fn ($inner) => $inner
+                ->where('name', 'like', '%'.$request->string('q')->toString().'%')
+                ->orWhere('email', 'like', '%'.$request->string('q')->toString().'%')
+                ->orWhere('phone', 'like', '%'.$request->string('q')->toString().'%')))
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->string('role')->toString()))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.users.index', ['users' => $users, 'roles' => UserRole::cases(), 'statuses' => UserStatus::cases()]);
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 422, 'Bạn không thể tự thay đổi quyền hoặc khóa tài khoản của mình.');
+
+        $validated = $request->validate([
+            'role' => ['required', Rule::enum(UserRole::class)],
+            'status' => ['required', Rule::enum(UserStatus::class)],
+            'department' => ['nullable', 'string', 'max:100'],
+            'position' => ['nullable', 'string', 'max:100'],
+        ]);
+        $user->update($validated);
+
+        return back()->with('success', 'Thông tin tài khoản đã được cập nhật.');
+    }
+}
