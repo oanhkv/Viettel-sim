@@ -26,4 +26,38 @@ class NewsPromotionTest extends TestCase
 
         $this->get(route('promotions.index'))->assertOk()->assertSee($active->title)->assertDontSee('Ưu đãi đã hết');
     }
+
+    public function test_news_can_be_searched_and_filtered_by_category(): void
+    {
+        $matching = Post::factory()->create([
+            'title' => 'Cẩm nang chọn SIM Lộc Phát',
+            'category' => 'phong-thuy',
+        ]);
+        Post::factory()->create([
+            'title' => 'Công nghệ eSIM mới',
+            'category' => 'cong-nghe',
+        ]);
+
+        $this->get(route('news.index', ['q' => 'Lộc Phát', 'category' => 'phong-thuy']))
+            ->assertOk()
+            ->assertSee($matching->title)
+            ->assertDontSee('Công nghệ eSIM mới');
+    }
+
+    public function test_promotions_can_be_filtered_by_discount_type(): void
+    {
+        $percentage = Promotion::factory()->create([
+            'title' => 'Giảm theo phần trăm',
+            'discount_type' => 'percent',
+        ]);
+        Promotion::factory()->create([
+            'title' => 'Quà tặng data',
+            'discount_type' => 'gift',
+        ]);
+
+        $this->get(route('promotions.index', ['type' => 'percent']))
+            ->assertOk()
+            ->assertSee($percentage->title)
+            ->assertDontSee('Quà tặng data');
+    }
 }
