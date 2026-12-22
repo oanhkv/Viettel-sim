@@ -22,7 +22,7 @@ class NewSupportMessageNotification extends Notification
     {
         $forStaff = $this->message->sender_type === 'customer';
 
-        return ['category' => 'support', 'icon' => '💬', 'title' => $forStaff ? 'Tin nhắn hỗ trợ mới' : 'Nhân viên đã phản hồi',
+        return ['audience' => $forStaff ? 'admin' : 'customer', 'category' => 'support', 'icon' => '💬', 'title' => $forStaff ? 'Tin nhắn hỗ trợ mới' : 'Nhân viên đã phản hồi',
             'message' => $this->conversation->subject.': '.str($this->message->message)->limit(100),
             'url' => $forStaff ? route('admin.support.show', $this->conversation) : route('account.support.show', $this->conversation)];
     }

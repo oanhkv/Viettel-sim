@@ -19,7 +19,7 @@ class OrderStatusChangedNotification extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['category' => 'orders', 'icon' => '📦', 'title' => 'Đơn '.$this->order->order_code.' đã cập nhật',
+        return ['audience' => 'customer', 'category' => 'orders', 'icon' => '📦', 'title' => 'Đơn '.$this->order->order_code.' đã cập nhật',
             'message' => 'Trạng thái mới: '.$this->order->status->label().'.', 'url' => route('account.orders.show', $this->order)];
     }
 }

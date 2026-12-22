@@ -68,12 +68,7 @@
                     @if(auth()->user()->canAccessAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="hidden rounded-full bg-slate-950 px-4 py-2.5 text-xs font-black text-white hover:bg-brand-600 xl:block">Quản trị</a>
                     @endif
-                    <a href="{{ route('account.notifications.index') }}" class="relative grid size-11 place-items-center rounded-full border border-slate-200 bg-white" aria-label="Thông báo">
-                        <x-icon name="bell" class="size-5" />
-                        @if(auth()->user()->unreadNotifications()->count())
-                            <span class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand-600 text-[10px] font-black text-white">{{ min(9, auth()->user()->unreadNotifications()->count()) }}</span>
-                        @endif
-                    </a>
+                    <x-notification-dropdown area="customer" :center="$customerNotificationCenter" />
                     <a href="{{ route('account.index') }}" class="hidden max-w-28 truncate rounded-full px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 sm:block">{{ auth()->user()->name }}</a>
                 @else
                     <a href="{{ route('login') }}" class="hidden px-3 py-2 text-sm font-bold text-slate-700 hover:text-brand-600 sm:block">Đăng nhập</a>
@@ -110,6 +105,10 @@
     </header>
 
     <main>@yield('content')</main>
+
+    @if($errors->any())
+        <script type="application/json" data-server-validation-errors>@json($errors->toArray())</script>
+    @endif
 
     <x-chat-widget />
 

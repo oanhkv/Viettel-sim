@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PageSectionController as AdminPageSectionController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
@@ -91,6 +92,9 @@ Route::middleware('auth')->prefix('tai-khoan')->name('account.')->group(function
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', AdminDashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
+    Route::get('notifications', [AdminNotificationController::class, 'index'])->middleware('permission:dashboard.view')->name('notifications.index');
+    Route::patch('notifications', [AdminNotificationController::class, 'readAll'])->middleware('permission:dashboard.view')->name('notifications.read-all');
+    Route::patch('notifications/{notification}', [AdminNotificationController::class, 'read'])->middleware('permission:dashboard.view')->name('notifications.read');
 
     Route::resource('sims', AdminSimController::class)
         ->middlewareFor(['index', 'show'], 'permission:sims.view')

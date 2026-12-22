@@ -25,10 +25,11 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Vui lòng nhập họ tên.',
+            'name.required' => 'Vui lòng nhập họ và tên.',
             'email.required' => 'Vui lòng nhập email.',
+            'email.email' => 'Địa chỉ email chưa đúng định dạng. Ví dụ: ten@example.com.',
             'email.unique' => 'Email này đã được sử dụng.',
-            'phone.regex' => 'Số điện thoại Việt Nam không hợp lệ.',
+            'phone.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.',
             'phone.unique' => 'Số điện thoại này đã được sử dụng.',
             'password.confirmed' => 'Xác nhận mật khẩu chưa khớp.',
         ];

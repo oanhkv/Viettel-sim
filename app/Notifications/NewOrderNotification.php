@@ -19,7 +19,7 @@ class NewOrderNotification extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['category' => 'orders', 'icon' => '🛒', 'title' => 'Đơn hàng mới '.$this->order->order_code,
+        return ['audience' => 'admin', 'category' => 'orders', 'icon' => '🛒', 'title' => 'Đơn hàng mới '.$this->order->order_code,
             'message' => $this->order->customer_name.' vừa đặt đơn '.number_format($this->order->total).'₫.',
             'url' => route('admin.orders.show', $this->order)];
     }

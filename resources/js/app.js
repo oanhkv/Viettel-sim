@@ -11,6 +11,247 @@ document.addEventListener('DOMContentLoaded', () => {
         window.setTimeout(() => element.remove(), 5000);
     });
 
+    const fieldLabels = {
+        name: 'họ và tên',
+        email: 'địa chỉ email',
+        phone: 'số điện thoại',
+        password: 'mật khẩu',
+        password_confirmation: 'xác nhận mật khẩu',
+        current_password: 'mật khẩu hiện tại',
+        recipient_name: 'tên người nhận',
+        customer_name: 'tên người nhận',
+        customer_email: 'email nhận thông báo',
+        customer_phone: 'số điện thoại người nhận',
+        province: 'tỉnh hoặc thành phố',
+        district: 'quận hoặc huyện',
+        ward: 'phường hoặc xã',
+        address_line: 'địa chỉ chi tiết',
+        subject: 'tiêu đề yêu cầu',
+        message: 'nội dung',
+        terms: 'điều khoản mua hàng',
+        payment_method: 'phương thức thanh toán',
+        category_id: 'danh mục SIM',
+        warehouse_id: 'kho lưu trữ',
+        sku: 'mã sản phẩm',
+        phone_number: 'số thuê bao',
+        sim_type: 'loại SIM',
+        status: 'trạng thái',
+        title: 'tiêu đề',
+        content: 'nội dung',
+        code: 'mã',
+        address: 'địa chỉ',
+        role: 'vai trò',
+        sort_order: 'thứ tự hiển thị',
+    };
+
+    const baseFieldName = (name = '') => name.replace(/\[.*$/, '').replace(/\..*$/, '');
+
+    const fieldLabel = (field) => {
+        const name = baseFieldName(field.name);
+        if (field.dataset.label) return field.dataset.label;
+        if (fieldLabels[name]) return fieldLabels[name];
+        if (field.id) {
+            const label = document.querySelector(`label[for="${CSS.escape(field.id)}"]`);
+            if (label) return label.textContent.replace('*', '').trim().toLocaleLowerCase('vi-VN');
+        }
+        return name.replaceAll('_', ' ') || 'trường này';
+    };
+
+    const ensureFieldId = (field) => {
+        if (!field.id) {
+            field.id = `field-${baseFieldName(field.name)}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+        return field.id;
+    };
+
+    const clearFieldError = (field) => {
+        const id = ensureFieldId(field);
+        document.querySelectorAll(`[data-validation-for="${CSS.escape(id)}"]`).forEach((error) => error.remove());
+        field.removeAttribute('aria-invalid');
+    };
+
+    const showFieldError = (field, message, source = 'client') => {
+        if (!field || !message) return;
+        const id = ensureFieldId(field);
+        const existing = document.querySelector(`[data-validation-for="${CSS.escape(id)}"]`);
+        if (existing) {
+            existing.querySelector('span:last-child').textContent = message;
+            return;
+        }
+        if (source === 'server' && field.nextElementSibling?.classList.contains('form-error')) {
+            field.setAttribute('aria-invalid', 'true');
+            return;
+        }
+
+        const error = document.createElement('div');
+        error.className = 'form-error';
+        error.dataset.validationFor = id;
+        error.dataset.validationSource = source;
+        error.setAttribute('role', 'alert');
+        error.innerHTML = '<span aria-hidden="true">!</span><span></span>';
+        error.querySelector('span:last-child').textContent = message;
+
+        const type = field.getAttribute('type');
+        const anchor = ['checkbox', 'radio'].includes(type) ? (field.closest('label') || field) : field;
+        anchor.insertAdjacentElement('afterend', error);
+        field.setAttribute('aria-invalid', 'true');
+    };
+
+    const requiredMessage = (field, label) => {
+        const type = field.getAttribute('type');
+        if (field.tagName === 'SELECT' || type === 'radio') return `Vui lòng chọn ${label}.`;
+        if (type === 'checkbox') return `Vui lòng xác nhận ${label}.`;
+        return `Vui lòng nhập ${label}.`;
+    };
+
+    const validationMessage = (field, form) => {
+        if (field.disabled || !field.name || ['hidden', 'submit', 'button', 'reset'].includes(field.type)) return '';
+
+        const label = fieldLabel(field);
+        const value = typeof field.value === 'string' ? field.value.trim() : field.value;
+        const type = field.getAttribute('type');
+        const name = baseFieldName(field.name);
+
+        if (field.required) {
+            if (type === 'radio') {
+                const radios = form.querySelectorAll(`input[type="radio"][name="${CSS.escape(field.name)}"]`);
+                if (![...radios].some((radio) => radio.checked)) return requiredMessage(field, label);
+            } else if (type === 'checkbox' && !field.checked) {
+                return requiredMessage(field, label);
+            } else if (!value) {
+                return requiredMessage(field, label);
+            }
+        }
+
+        if (!value && !field.required) return '';
+
+        if (name.endsWith('_confirmation')) {
+            const originalName = name.replace(/_confirmation$/, '');
+            const original = form.elements.namedItem(originalName);
+            if (original && value !== original.value) return `${label.charAt(0).toUpperCase()}${label.slice(1)} chưa khớp. Vui lòng nhập lại.`;
+        }
+
+        if (['phone', 'customer_phone'].includes(name) && !/^(0[3-9])[0-9]{8}$/.test(value)) {
+            return `${label.charAt(0).toUpperCase()}${label.slice(1)} phải gồm 10 chữ số và bắt đầu bằng số 0.`;
+        }
+
+        if (name === 'phone_number' && !/^(03[2-9]|086|09[6-8])[0-9]{7}$/.test(value)) {
+            return 'Số thuê bao Viettel phải gồm 10 chữ số và bắt đầu bằng 032–039, 086, 096, 097 hoặc 098.';
+        }
+
+        if (name === 'password' && field.autocomplete === 'new-password') {
+            if (value.length < 8) return 'Mật khẩu phải có ít nhất 8 ký tự.';
+            if (!/[A-Za-zÀ-ỹ]/u.test(value) || !/[0-9]/.test(value)) return 'Mật khẩu phải có ít nhất một chữ cái và một chữ số.';
+        }
+
+        if (field.validity.typeMismatch) {
+            if (type === 'email') return 'Địa chỉ email chưa đúng định dạng. Ví dụ: ten@example.com.';
+            if (type === 'url') return `${label.charAt(0).toUpperCase()}${label.slice(1)} phải là đường dẫn hợp lệ, bắt đầu bằng http:// hoặc https://.`;
+        }
+        if (field.validity.patternMismatch) return field.dataset.patternMessage || `Định dạng ${label} chưa chính xác.`;
+        if (field.validity.tooShort) return `${label.charAt(0).toUpperCase()}${label.slice(1)} phải có ít nhất ${field.minLength} ký tự.`;
+        if (field.validity.tooLong) return `${label.charAt(0).toUpperCase()}${label.slice(1)} không được vượt quá ${field.maxLength} ký tự.`;
+        if (field.validity.rangeUnderflow) return `${label.charAt(0).toUpperCase()}${label.slice(1)} phải từ ${field.min} trở lên.`;
+        if (field.validity.rangeOverflow) return `${label.charAt(0).toUpperCase()}${label.slice(1)} không được lớn hơn ${field.max}.`;
+        if (field.validity.badInput) return `${label.charAt(0).toUpperCase()}${label.slice(1)} phải là giá trị hợp lệ.`;
+        if (!field.validity.valid) return `Vui lòng kiểm tra lại ${label}.`;
+
+        return '';
+    };
+
+    const serverErrorsElement = document.querySelector('[data-server-validation-errors]');
+    if (serverErrorsElement) {
+        try {
+            const serverErrors = JSON.parse(serverErrorsElement.textContent || '{}');
+            Object.entries(serverErrors).forEach(([name, messages]) => {
+                const htmlName = name.split('.').reduce((result, part, index) => index ? `${result}[${part}]` : part, '');
+                let field = document.querySelector(`[name="${CSS.escape(htmlName)}"]`);
+                if (!field) {
+                    field = document.querySelector(`[name="${CSS.escape(baseFieldName(name))}[]"]`)
+                        || document.querySelector(`[name^="${CSS.escape(baseFieldName(name))}["]`);
+                }
+                if (field) showFieldError(field, Array.isArray(messages) ? messages[0] : messages, 'server');
+            });
+        } catch {
+            // Bản tóm tắt lỗi phía máy chủ vẫn được hiển thị nếu dữ liệu JSON không hợp lệ.
+        }
+    }
+
+    document.querySelectorAll('form:not([data-native-validation]):not([data-chat-form])').forEach((form) => {
+        form.noValidate = true;
+        const fields = [...form.elements].filter((field) => field instanceof HTMLInputElement
+            || field instanceof HTMLSelectElement
+            || field instanceof HTMLTextAreaElement);
+
+        fields.forEach((field) => {
+            ['input', 'change'].forEach((eventName) => field.addEventListener(eventName, () => clearFieldError(field)));
+        });
+
+        form.addEventListener('submit', (event) => {
+            let firstInvalid = null;
+            const checkedGroups = new Set();
+
+            fields.forEach((field) => {
+                clearFieldError(field);
+                if (field.type === 'radio') {
+                    if (checkedGroups.has(field.name)) return;
+                    checkedGroups.add(field.name);
+                }
+                const message = validationMessage(field, form);
+                if (!message) return;
+                showFieldError(field, message);
+                firstInvalid ||= field;
+            });
+
+            if (firstInvalid) {
+                event.preventDefault();
+                firstInvalid.focus({ preventScroll: true });
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-notification-dropdown]').forEach((dropdown) => {
+        const trigger = dropdown.querySelector('[data-notification-trigger]');
+        const panel = dropdown.querySelector('[data-notification-panel]');
+        const close = () => {
+            panel.classList.remove('is-open');
+            panel.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+        };
+        const open = () => {
+            document.querySelectorAll('[data-notification-panel].is-open').forEach((other) => {
+                if (other !== panel) other.classList.remove('is-open');
+            });
+            panel.classList.add('is-open');
+            panel.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+        };
+
+        trigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            panel.classList.contains('is-open') ? close() : open();
+        });
+        dropdown.querySelectorAll('[data-notification-tab]').forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const selected = tab.dataset.notificationTab;
+                dropdown.querySelectorAll('[data-notification-tab]').forEach((item) => {
+                    const active = item === tab;
+                    item.classList.toggle('is-active', active);
+                    item.setAttribute('aria-selected', String(active));
+                });
+                dropdown.querySelectorAll('[data-notification-pane]').forEach((pane) => {
+                    pane.classList.toggle('hidden', pane.dataset.notificationPane !== selected);
+                });
+            });
+        });
+        panel.addEventListener('click', (event) => event.stopPropagation());
+        document.addEventListener('click', close);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') close();
+        });
+    });
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {

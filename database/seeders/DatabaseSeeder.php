@@ -27,6 +27,8 @@ use App\Models\Sim;
 use App\Models\SupportConversation;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Notifications\NewOrderNotification;
+use App\Notifications\OrderStatusChangedNotification;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -195,6 +197,14 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedExperienceData($admin, $employees, $customers);
+
+        if ($latestOrder = Order::query()->latest('id')->first()) {
+            $admin->notify(new NewOrderNotification($latestOrder));
+        }
+
+        if ($customerOrder = $demoCustomer->orders()->latest('id')->first()) {
+            $demoCustomer->notify(new OrderStatusChangedNotification($customerOrder));
+        }
     }
 
     private function seedRolesAndPermissions(User $admin, User $manager, $employees, $customers): void

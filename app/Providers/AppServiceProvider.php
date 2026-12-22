@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\SupportMessage;
+use App\Services\NotificationCenterService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -46,10 +47,19 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        View::composer('layouts.app', function ($view): void {
+            $user = auth()->user();
+            $view->with('customerNotificationCenter', $user
+                ? app(NotificationCenterService::class)->dropdown($user, NotificationCenterService::CUSTOMER)
+                : ['unread' => collect(), 'read' => collect(), 'unread_count' => 0]);
+        });
+
         View::composer('layouts.admin', function ($view): void {
             $user = auth()->user();
             $view->with([
-                'unreadNotifications' => $user?->unreadNotifications()->count() ?? 0,
+                'adminNotificationCenter' => $user
+                    ? app(NotificationCenterService::class)->dropdown($user, NotificationCenterService::ADMIN)
+                    : ['unread' => collect(), 'read' => collect(), 'unread_count' => 0],
                 'supportUnread' => $user?->hasPermission('support.view')
                     ? SupportMessage::where('sender_type', 'customer')->whereNull('read_at')->count()
                     : 0,

@@ -32,7 +32,7 @@
                 </a>
             @endforeach
             <p class="mb-2 mt-7 px-3 text-[10px] font-bold tracking-widest text-slate-500 uppercase">Tài khoản</p>
-            <a href="{{ route('account.notifications.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold hover:bg-white/5 hover:text-white"><x-icon name="bell" class="size-5" /> Thông báo @if(($unreadNotifications ?? 0) > 0)<span class="ml-auto rounded-full bg-brand-600 px-2 py-0.5 text-[10px] text-white">{{ $unreadNotifications }}</span>@endif</a>
+            <a href="{{ route('admin.notifications.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold hover:bg-white/5 hover:text-white"><x-icon name="bell" class="size-5" /> Thông báo @if(($adminNotificationCenter['unread_count'] ?? 0) > 0)<span class="ml-auto rounded-full bg-brand-600 px-2 py-0.5 text-[10px] text-white">{{ $adminNotificationCenter['unread_count'] }}</span>@endif</a>
             <a href="{{ route('account.profile.edit') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold hover:bg-white/5 hover:text-white"><x-icon name="user" class="size-5" /> Hồ sơ cá nhân</a>
             <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold hover:bg-white/5 hover:text-white"><x-icon name="external" class="size-5" /> Xem trang bán hàng</a>
             <form action="{{ route('logout') }}" method="POST">@csrf<button class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-semibold hover:bg-white/5 hover:text-white"><x-icon name="logout" class="size-5" /> Đăng xuất</button></form>
@@ -44,7 +44,7 @@
             <div class="hidden lg:block"><p class="text-xs text-slate-400">Trung tâm vận hành</p><strong class="text-slate-900">@yield('page-title','Tổng quan')</strong></div>
             <div class="flex items-center gap-2 sm:gap-3">
                 <x-theme-toggle />
-                <a href="{{ route('account.notifications.index') }}" class="relative grid size-10 place-items-center rounded-xl bg-slate-100" aria-label="Thông báo"><x-icon name="bell" class="size-5" />@if(($unreadNotifications ?? 0) > 0)<span class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand-600 text-[10px] font-black text-white">{{ min(99,$unreadNotifications) }}</span>@endif</a>
+                <x-notification-dropdown area="admin" :center="$adminNotificationCenter" />
                 @if(auth()->user()->avatar)<img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="Ảnh đại diện" class="size-10 rounded-full object-cover">@else<span class="grid size-10 place-items-center rounded-full bg-brand-100 font-black text-brand-700">{{ Str::upper(Str::substr(auth()->user()->name,0,1)) }}</span>@endif
                 <div class="hidden text-sm sm:block"><strong class="block text-slate-900">{{ auth()->user()->name }}</strong><small class="text-slate-500">{{ auth()->user()->roles()->pluck('name')->join(', ') ?: auth()->user()->role->label() }}</small></div>
             </div>
@@ -52,5 +52,8 @@
         <main class="p-4 sm:p-7"><x-form-errors class="mb-6" />@yield('content')</main>
     </div>
 </div>
+@if($errors->any())
+    <script type="application/json" data-server-validation-errors>@json($errors->toArray())</script>
+@endif
 </body>
 </html>
