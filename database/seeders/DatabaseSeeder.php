@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
         $employees = collect([
             ['NV0003', 'Lê Minh Bán Hàng', 'sales@viettel-sim.vn', '0961000003', UserRole::Sales, 'Kinh doanh', 'Nhân viên bán hàng'],
             ['NV0004', 'Phạm Thu Kho Vận', 'warehouse@viettel-sim.vn', '0961000004', UserRole::Warehouse, 'Kho vận', 'Nhân viên kho'],
-            ['NV0005', 'Võ Anh Marketing', 'marketing@viettel-sim.vn', '0961000005', UserRole::Sales, 'Marketing', 'Chuyên viên marketing'],
+            ['NV0005', 'Võ Anh Tiếp Thị', 'marketing@viettel-sim.vn', '0961000005', UserRole::Sales, 'Tiếp thị', 'Chuyên viên tiếp thị'],
             ['NV0006', 'Đỗ Hà Chăm Sóc', 'support@viettel-sim.vn', '0961000006', UserRole::Sales, 'Chăm sóc khách hàng', 'Chuyên viên CSKH'],
         ])->map(fn (array $employee): User => User::create([
             'code' => $employee[0],
@@ -65,7 +65,7 @@ class DatabaseSeeder extends Seeder
         ]));
         $demoCustomer = User::create([
             'code' => 'KH000001',
-            'name' => 'Nguyễn Khánh Hàng',
+            'name' => 'Nguyễn Khánh Hằng',
             'email' => 'customer@viettel-sim.vn',
             'phone' => '0961000010',
             'password' => 'Customer@123',
@@ -77,14 +77,14 @@ class DatabaseSeeder extends Seeder
 
         $categories = collect([
             ['name' => 'SIM số đẹp', 'slug' => 'sim-so-dep', 'description' => 'SIM phong thủy, số lặp và dãy số dễ nhớ.', 'icon' => 'sparkles', 'sort_order' => 1],
-            ['name' => 'SIM trả trước', 'slug' => 'sim-tra-truoc', 'description' => 'Chủ động chi tiêu, nhiều gói data linh hoạt.', 'icon' => 'wallet', 'sort_order' => 2],
-            ['name' => 'SIM trả sau', 'slug' => 'sim-tra-sau', 'description' => 'Ưu đãi thoại và data dành cho khách hàng thường xuyên.', 'icon' => 'receipt', 'sort_order' => 3],
-            ['name' => 'SIM Data 5G', 'slug' => 'sim-data-5g', 'description' => 'Dung lượng tốc độ cao cho thiết bị kết nối.', 'icon' => 'signal', 'sort_order' => 4],
+            ['name' => 'SIM trả trước', 'slug' => 'sim-tra-truoc', 'description' => 'Chủ động chi tiêu, nhiều gói dung lượng linh hoạt.', 'icon' => 'wallet', 'sort_order' => 2],
+            ['name' => 'SIM trả sau', 'slug' => 'sim-tra-sau', 'description' => 'Ưu đãi thoại và dung lượng dành cho khách hàng thường xuyên.', 'icon' => 'receipt', 'sort_order' => 3],
+            ['name' => 'SIM dữ liệu 5G', 'slug' => 'sim-data-5g', 'description' => 'Dung lượng tốc độ cao cho thiết bị kết nối.', 'icon' => 'signal', 'sort_order' => 4],
             ['name' => 'eSIM Viettel', 'slug' => 'esim-viettel', 'description' => 'Kích hoạt nhanh, không cần SIM vật lý.', 'icon' => 'chip', 'sort_order' => 5],
         ])->map(fn (array $data): Category => Category::create([...$data, 'is_active' => true]));
 
         $warehouses = collect([
-            ['code' => 'KHO-HCM01', 'name' => 'Kho trung tâm TP.HCM', 'phone' => '02862556688', 'address' => '285 Cách Mạng Tháng Tám, Quận 10, TP.HCM', 'manager_id' => $manager->id],
+            ['code' => 'KHO-HCM01', 'name' => 'Kho trung tâm TP. Hồ Chí Minh', 'phone' => '02862556688', 'address' => '285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh', 'manager_id' => $manager->id],
             ['code' => 'KHO-HN01', 'name' => 'Kho trung tâm Hà Nội', 'phone' => '02462556688', 'address' => '1 Giang Văn Minh, Ba Đình, Hà Nội', 'manager_id' => $admin->id],
             ['code' => 'KHO-DN01', 'name' => 'Kho khu vực Đà Nẵng', 'phone' => '02366255668', 'address' => '95 Hùng Vương, Hải Châu, Đà Nẵng', 'manager_id' => $manager->id],
         ])->map(fn (array $data): Warehouse => Warehouse::create([...$data, 'is_active' => true]));
@@ -150,7 +150,7 @@ class DatabaseSeeder extends Seeder
         Coupon::create(['code' => 'VIETTEL100', 'name' => 'Giảm 100.000₫ đơn từ 1 triệu', 'discount_type' => 'fixed', 'discount_value' => 100000, 'minimum_order' => 1000000, 'maximum_discount' => 100000, 'usage_limit' => 200, 'used_count' => 8, 'starts_at' => now()->subMonth(), 'ends_at' => now()->addMonths(3), 'is_active' => true]);
         Coupon::create(['code' => 'SO10', 'name' => 'Giảm 10% SIM số đẹp', 'discount_type' => 'percent', 'discount_value' => 10, 'minimum_order' => 3000000, 'maximum_discount' => 500000, 'usage_limit' => 100, 'used_count' => 12, 'starts_at' => now()->subWeek(), 'ends_at' => now()->addMonth(), 'is_active' => true]);
 
-        foreach (['site_name' => 'Viettel SIM Store', 'hotline' => '1800 8098', 'support_email' => 'support@viettel-sim.vn', 'company_address' => '285 Cách Mạng Tháng Tám, Quận 10, TP.HCM', 'free_shipping_threshold' => '1000000', 'reservation_minutes' => '15', 'maintenance_notice' => ''] as $key => $value) {
+        foreach (['site_name' => 'Viettel SIM Store', 'hotline' => '1800 8098', 'support_email' => 'support@viettel-sim.vn', 'company_address' => '285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh', 'free_shipping_threshold' => '1000000', 'reservation_minutes' => '15', 'maintenance_notice' => ''] as $key => $value) {
             Setting::create(['group' => 'general', 'key' => $key, 'value' => $value, 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => true]);
         }
 
@@ -190,9 +190,30 @@ class DatabaseSeeder extends Seeder
             'reports' => ['view'], 'audit' => ['view'],
         ];
         $labels = ['view' => 'Xem', 'create' => 'Thêm', 'update' => 'Cập nhật', 'delete' => 'Xóa', 'manage' => 'Quản lý', 'reply' => 'Phản hồi'];
+        $moduleLabels = [
+            'dashboard' => 'tổng quan',
+            'orders' => 'đơn hàng',
+            'sims' => 'SIM',
+            'warehouses' => 'kho',
+            'users' => 'người dùng',
+            'news' => 'tin tức',
+            'promotions' => 'khuyến mại',
+            'cms' => 'bố cục trang',
+            'memberships' => 'thành viên',
+            'support' => 'hỗ trợ',
+            'roles' => 'vai trò',
+            'settings' => 'cấu hình',
+            'reports' => 'báo cáo',
+            'audit' => 'nhật ký hệ thống',
+        ];
         foreach ($modules as $module => $actions) {
             foreach ($actions as $action) {
-                Permission::create(['name' => ($labels[$action] ?? ucfirst($action)).' '.ucfirst($module), 'slug' => $module.'.'.$action, 'module' => $module, 'description' => 'Quyền '.$action.' module '.$module]);
+                Permission::create([
+                    'name' => ($labels[$action] ?? ucfirst($action)).' '.($moduleLabels[$module] ?? $module),
+                    'slug' => $module.'.'.$action,
+                    'module' => $module,
+                    'description' => 'Cho phép '.mb_strtolower($labels[$action] ?? $action).' '.($moduleLabels[$module] ?? $module).'.',
+                ]);
             }
         }
 
@@ -204,7 +225,7 @@ class DatabaseSeeder extends Seeder
             ['Nhân viên bán hàng', 'sales_staff', 'Tư vấn và xử lý đơn hàng'],
             ['Quản lý kho', 'warehouse_manager', 'Điều hành kho và sản phẩm'],
             ['Nhân viên kho', 'warehouse_staff', 'Cập nhật kho SIM'],
-            ['Marketing', 'marketing', 'Tin tức, khuyến mại và nội dung trang bán hàng'],
+            ['Tiếp thị', 'marketing', 'Tin tức, khuyến mại và nội dung trang bán hàng'],
             ['Chăm sóc khách hàng', 'customer_service', 'Hỗ trợ, khách hàng và thành viên'],
             ['Kế toán', 'accountant', 'Đơn hàng, thanh toán và báo cáo'],
             ['Khách hàng', 'customer', 'Tài khoản mua hàng'],
@@ -271,7 +292,7 @@ Một số điện thoại thường đồng hành với người dùng trong nh
 
 ## Bắt đầu từ nhu cầu sử dụng thay vì chạy theo một công thức
 
-Trước khi xét đến ngũ hành hay âm dương, hãy xác định số điện thoại sẽ phục vụ mục tiêu nào. Người làm kinh doanh thường ưu tiên số dễ đọc, dễ chia sẻ và có nhịp lặp rõ. Người dùng cá nhân có thể quan tâm đến ngày sinh, con số kỷ niệm hoặc một cấu trúc tạo cảm giác cân bằng. Với SIM phụ, SIM data hoặc thiết bị thông minh, gói cước và chi phí duy trì lại quan trọng hơn hình thức dãy số.
+Trước khi xét đến ngũ hành hay âm dương, hãy xác định số điện thoại sẽ phục vụ mục tiêu nào. Người làm kinh doanh thường ưu tiên số dễ đọc, dễ chia sẻ và có nhịp lặp rõ. Người dùng cá nhân có thể quan tâm đến ngày sinh, con số kỷ niệm hoặc một cấu trúc tạo cảm giác cân bằng. Với SIM phụ, SIM dữ liệu hoặc thiết bị thông minh, gói cước và chi phí duy trì lại quan trọng hơn hình thức dãy số.
 
 Một lựa chọn tốt là lựa chọn bạn có thể sử dụng lâu dài mà không tạo áp lực tài chính. Giá trị của số đẹp nằm ở độ nhận diện, tính thuận tiện và cảm giác tự tin khi giao tiếp. Nếu ngân sách bị đẩy lên quá cao chỉ vì một cách diễn giải, bạn nên lùi lại và so sánh thêm các phương án có cấu trúc gần tương đương.
 
@@ -294,7 +315,7 @@ Nếu bạn vẫn muốn tham khảo theo bản mệnh, hãy yêu cầu người
 
 Não bộ ghi nhớ tốt hơn khi thông tin có quy luật. Các nhóm như 68–68, 39–79, số tiến 1234, cặp lặp 12–12 hoặc cấu trúc đối xứng thường dễ đọc hơn một dãy ngẫu nhiên. Bạn có thể chia số thành ba nhịp: đầu số, ba số giữa và ba hoặc bốn số cuối. Hãy đọc thành tiếng vài lần, sau đó thử ghi lại mà không nhìn.
 
-### Checklist đánh giá nhanh trong năm phút
+### Danh sách kiểm tra nhanh trong năm phút
 
 - Đọc số cho người khác một lần và hỏi họ có ghi đúng không.
 - Kiểm tra tổng giá mua SIM và phí gói cước trong mười hai tháng.
@@ -316,12 +337,12 @@ Viettel SIM Store cho phép lọc theo dạng số, đầu số, ngân sách và
 CONTENT,
             ],
             [
-                'title' => '5G Viettel: cách chọn gói data đúng nhu cầu và tránh lãng phí',
+                'title' => '5G Viettel: cách chọn gói dung lượng đúng nhu cầu và tránh lãng phí',
                 'category' => '5g-viettel',
                 'excerpt' => 'Phân tích dung lượng, tốc độ, thiết bị và thói quen sử dụng để chọn gói 5G đủ dùng thay vì chỉ nhìn vào con số quảng cáo.',
                 'featured' => true,
                 'content' => <<<'CONTENT'
-5G mang lại tốc độ cao và độ trễ thấp, nhưng trải nghiệm thực tế còn phụ thuộc thiết bị, vị trí, vùng phủ sóng, ứng dụng và chính sách của từng gói cước. Chọn gói data phù hợp vì thế không đơn giản là mua phương án có dung lượng lớn nhất. Một gói tốt phải đáp ứng thói quen sử dụng với chi phí có thể duy trì ổn định.
+5G mang lại tốc độ cao và độ trễ thấp, nhưng trải nghiệm thực tế còn phụ thuộc thiết bị, vị trí, vùng phủ sóng, ứng dụng và chính sách của từng gói cước. Chọn gói dung lượng phù hợp vì thế không đơn giản là mua phương án có dung lượng lớn nhất. Một gói tốt phải đáp ứng thói quen sử dụng với chi phí có thể duy trì ổn định.
 
 ## Đo nhu cầu bằng hành vi hằng ngày
 
@@ -329,14 +350,14 @@ Hãy bắt đầu bằng việc xem thống kê dữ liệu trên điện thoạ
 
 - Nhóm cơ bản: liên lạc, mạng xã hội nhẹ, bản đồ và thanh toán.
 - Nhóm linh hoạt: xem video mỗi ngày, họp trực tuyến và làm việc từ xa.
-- Nhóm cường độ cao: phát video độ phân giải cao, livestream hoặc chia sẻ hotspot.
+- Nhóm cường độ cao: phát video độ phân giải cao, phát trực tiếp hoặc chia sẻ điểm phát Wi-Fi.
 - Nhóm thiết bị phụ: camera, máy tính bảng, bộ phát Wi-Fi hoặc thiết bị IoT.
 
 ## Dung lượng theo ngày và theo tháng khác nhau ra sao?
 
 Gói cấp dung lượng theo ngày giúp người dùng kiểm soát nhịp sử dụng đều đặn. Nếu dùng hết hạn mức trong ngày, tốc độ có thể giảm hoặc lưu lượng phát sinh được tính theo chính sách gói. Gói có tổng dung lượng theo tháng lại linh hoạt hơn cho người có ngày dùng nhiều, ngày dùng ít.
 
-Khi so sánh, đừng chỉ nhìn tổng số GB. Hãy kiểm tra thời điểm làm mới dung lượng, ứng dụng được miễn phí data, tốc độ sau khi hết ưu đãi và khả năng mua thêm. Đây là những yếu tố quyết định trải nghiệm vào cuối chu kỳ.
+Khi so sánh, đừng chỉ nhìn tổng số GB. Hãy kiểm tra thời điểm làm mới dung lượng, ứng dụng được miễn phí dữ liệu, tốc độ sau khi hết ưu đãi và khả năng mua thêm. Đây là những yếu tố quyết định trải nghiệm vào cuối chu kỳ.
 
 ## Thiết bị có thực sự hỗ trợ 5G?
 
@@ -344,7 +365,7 @@ Khi so sánh, đừng chỉ nhìn tổng số GB. Hãy kiểm tra thời điểm
 
 Trước khi đổi SIM hoặc gói, hãy kiểm tra thông số thiết bị, cập nhật hệ điều hành và thử kết nối tại những địa điểm bạn thường xuyên sử dụng. Nếu mục tiêu chính là nghe gọi và nhắn tin, việc chạy theo tốc độ cao nhất có thể không tạo ra khác biệt đáng kể.
 
-## eSIM hay SIM vật lý cho người dùng data?
+## eSIM hay SIM vật lý cho người dùng dữ liệu?
 
 eSIM phù hợp với người cần kích hoạt nhanh, thường xuyên đi công tác hoặc muốn dùng đồng thời hai thuê bao mà không tháo lắp khay SIM. SIM vật lý lại thuận tiện khi cần chuyển sang thiết bị khác ngay lập tức. Cả hai hình thức đều có thể sử dụng gói 5G nếu thuê bao và thiết bị đáp ứng điều kiện.
 
@@ -355,15 +376,15 @@ eSIM phù hợp với người cần kích hoạt nhanh, thường xuyên đi c�
 - Bạn đã sao lưu mã kích hoạt và thông tin thuê bao an toàn chưa.
 - Quy trình chuyển thiết bị mới và cấp lại eSIM được thực hiện thế nào.
 
-## Những cách kiểm soát data hiệu quả
+## Những cách kiểm soát dung lượng hiệu quả
 
-Tắt tự động phát video, giới hạn cập nhật ứng dụng bằng dữ liệu di động và theo dõi ứng dụng chạy nền có thể giúp tiết kiệm đáng kể. Khi dùng hotspot cho máy tính, các tác vụ đồng bộ đám mây hoặc cập nhật hệ điều hành có thể tiêu tốn nhiều data mà người dùng không nhận ra.
+Tắt tự động phát video, giới hạn cập nhật ứng dụng bằng dữ liệu di động và theo dõi ứng dụng chạy nền có thể giúp tiết kiệm đáng kể. Khi dùng điểm phát Wi-Fi cho máy tính, các tác vụ đồng bộ đám mây hoặc cập nhật hệ điều hành có thể tiêu tốn nhiều dung lượng mà người dùng không nhận ra.
 
 Bạn nên đặt cảnh báo dung lượng ở mức khoảng tám mươi phần trăm chu kỳ. Nếu thường xuyên dư quá nhiều, cân nhắc hạ gói. Nếu liên tục phải mua thêm, chuyển lên gói cao hơn thường có tổng chi phí tốt hơn.
 
 ## Chọn gói cùng với SIM số như thế nào?
 
-Với thuê bao dùng cho kinh doanh, số dễ nhớ và gói thoại phù hợp có thể quan trọng ngang data. Với thiết bị phát mạng, dạng số không phải ưu tiên; chi phí, dung lượng và độ ổn định mới là tiêu chí chính. Một trang sản phẩm tốt cần tách rõ giá sở hữu SIM, phí gói hằng tháng và thời gian cam kết.
+Với thuê bao dùng cho kinh doanh, số dễ nhớ và gói thoại phù hợp có thể quan trọng ngang dung lượng. Với thiết bị phát mạng, dạng số không phải ưu tiên; chi phí, dung lượng và độ ổn định mới là tiêu chí chính. Một trang sản phẩm tốt cần tách rõ giá sở hữu SIM, phí gói hằng tháng và thời gian cam kết.
 
 ## Kết luận
 
@@ -420,7 +441,7 @@ Nếu thông tin hiển thị chưa đúng, liên hệ kênh hỗ trợ chính t
 
 Doanh nghiệp cần xác định người quản lý bộ số, quy trình bàn giao khi nhân sự nghỉ việc và quyền truy cập các tài khoản gắn với thuê bao. Nên lập danh sách số, người sử dụng, gói cước, chi phí và ngày đối soát. Bộ số đẹp chỉ thực sự hiệu quả khi được quản trị như một tài sản vận hành.
 
-## Checklist trước khi hoàn tất đơn
+## Danh sách kiểm tra trước khi hoàn tất đơn
 
 - Đúng số điện thoại và đúng loại SIM đã chọn.
 - Giá mua, phí tháng và khuyến mại hiển thị rõ.
@@ -501,16 +522,16 @@ Với doanh nghiệp chủ yếu giao tiếp qua ứng dụng hoặc biểu mẫ
 
 ## Đừng mua số trước khi thiết kế luồng liên hệ
 
-Hãy xác định số dùng cho hotline chung, bán hàng, hậu mãi hay từng chi nhánh. Một số duy nhất dễ truyền thông nhưng có thể gây quá tải. Bộ số phân vai rõ giúp vận hành tốt hơn nhưng cần quy tắc chuyển tiếp và đo lường thống nhất.
+Hãy xác định số dùng cho tổng đài chung, bán hàng, hậu mãi hay từng chi nhánh. Một số duy nhất dễ truyền thông nhưng có thể gây quá tải. Bộ số phân vai rõ giúp vận hành tốt hơn nhưng cần quy tắc chuyển tiếp và đo lường thống nhất.
 
-- Hotline thương hiệu dùng trên các kênh quảng cáo.
+- Số tổng đài thương hiệu dùng trên các kênh quảng cáo.
 - Số bán hàng gắn với hệ thống ghi nhận nguồn khách.
 - Số chăm sóc sau mua tách khỏi kênh tiếp nhận mới.
 - Số nội bộ hoặc thiết bị không cần đầu tư cấu trúc cao cấp.
 
 ## Cách tính hiệu quả thay vì chỉ nhìn giá mua
 
-Doanh nghiệp có thể theo dõi tỷ lệ cuộc gọi đúng số, số cuộc gọi nhỡ, tỷ lệ khách nhớ hotline, chi phí trên mỗi khách hàng và doanh thu qua kênh điện thoại. Nếu một số dễ nhớ giúp giảm chi phí truyền thông hoặc tăng tỷ lệ liên hệ, khoản đầu tư có cơ sở.
+Doanh nghiệp có thể theo dõi tỷ lệ cuộc gọi đúng số, số cuộc gọi nhỡ, tỷ lệ khách nhớ số tổng đài, chi phí trên mỗi khách hàng và doanh thu qua kênh điện thoại. Nếu một số dễ nhớ giúp giảm chi phí truyền thông hoặc tăng tỷ lệ liên hệ, khoản đầu tư có cơ sở.
 
 Giá mua ban đầu chỉ là một phần. Cần cộng phí gói, thiết bị tổng đài, nhân sự tiếp nhận, chi phí thay đổi nhận diện và rủi ro phụ thuộc vào một thuê bao duy nhất.
 
@@ -532,7 +553,7 @@ Số điện thoại chỉ tạo ra trải nghiệm tốt khi được kết n�
 
 ## Rủi ro cần kiểm soát
 
-Định giá SIM số đẹp không hoàn toàn đồng nhất. Doanh nghiệp cần hóa đơn, thông tin nguồn gốc và điều kiện chuyển quyền sử dụng. Không nên mua dựa trên lời hứa tăng giá. Ngoài ra, việc công khai hotline có thể dẫn đến cuộc gọi rác; cần chuẩn bị công cụ lọc và chính sách bảo vệ nhân sự.
+Định giá SIM số đẹp không hoàn toàn đồng nhất. Doanh nghiệp cần hóa đơn, thông tin nguồn gốc và điều kiện chuyển quyền sử dụng. Không nên mua dựa trên lời hứa tăng giá. Ngoài ra, việc công khai số tổng đài có thể dẫn đến cuộc gọi rác; cần chuẩn bị công cụ lọc và chính sách bảo vệ nhân sự.
 
 ## Một kế hoạch triển khai hợp lý
 
@@ -557,7 +578,7 @@ SIM vật lý có thể tháo và chuyển nhanh giữa các thiết bị. eSIM 
 
 ## Lợi ích nổi bật
 
-eSIM giải phóng khay SIM, phù hợp điện thoại mỏng, đồng hồ thông minh và người dùng cần hai thuê bao. Khi đi công tác, người dùng có thể giữ số chính và bổ sung gói data khác nếu thiết bị hỗ trợ. Việc kích hoạt từ xa cũng giảm thời gian chờ giao SIM vật lý.
+eSIM giải phóng khay SIM, phù hợp điện thoại mỏng, đồng hồ thông minh và người dùng cần hai thuê bao. Khi đi công tác, người dùng có thể giữ số chính và bổ sung gói dung lượng khác nếu thiết bị hỗ trợ. Việc kích hoạt từ xa cũng giảm thời gian chờ giao SIM vật lý.
 
 - Không lo làm mất hoặc gãy thẻ SIM.
 - Dễ quản lý nhiều hồ sơ thuê bao trên thiết bị tương thích.
@@ -570,11 +591,11 @@ Không phải thiết bị nào cũng hỗ trợ eSIM. Một mẫu máy có th�
 
 ## Kiểm tra tương thích trước khi mua
 
-Xem mã model, khu vực phân phối và thông tin trong phần cài đặt mạng di động. Đừng chỉ dựa vào tên thương mại của điện thoại. Với đồng hồ hoặc máy tính bảng, cần kiểm tra loại gói cước và khả năng dùng độc lập hay phải ghép với điện thoại.
+Xem mã thiết bị, khu vực phân phối và thông tin trong phần cài đặt mạng di động. Đừng chỉ dựa vào tên thương mại của điện thoại. Với đồng hồ hoặc máy tính bảng, cần kiểm tra loại gói cước và khả năng dùng độc lập hay phải ghép với điện thoại.
 
 ## Quy trình kích hoạt an toàn
 
-Kết nối Wi-Fi ổn định, mở phần thêm gói di động và quét mã được cung cấp qua kênh bảo mật. Không đăng ảnh mã QR lên mạng hoặc chuyển tiếp cho người khác. Sau khi kích hoạt, thử gọi, nhắn tin và truy cập data trước khi xóa hồ sơ cũ.
+Kết nối Wi-Fi ổn định, mở phần thêm gói di động và quét mã được cung cấp qua kênh bảo mật. Không đăng ảnh mã QR lên mạng hoặc chuyển tiếp cho người khác. Sau khi kích hoạt, thử gọi, nhắn tin và truy cập dữ liệu trước khi xóa hồ sơ cũ.
 
 ### Khi đổi điện thoại
 
@@ -585,7 +606,7 @@ Kết nối Wi-Fi ổn định, mở phần thêm gói di động và quét mã 
 
 ## Dùng hai SIM sao cho hiệu quả?
 
-Bạn có thể đặt một số cho công việc, một số cho cá nhân; hoặc dùng SIM chính để nghe gọi và eSIM cho data. Hãy cấu hình số mặc định cho từng liên hệ và theo dõi biểu tượng mạng trước khi gọi. Khi ở nước ngoài, tắt chuyển vùng trên thuê bao không sử dụng để tránh phát sinh chi phí.
+Bạn có thể đặt một số cho công việc, một số cho cá nhân; hoặc dùng SIM chính để nghe gọi và eSIM cho dữ liệu. Hãy cấu hình số mặc định cho từng liên hệ và theo dõi biểu tượng mạng trước khi gọi. Khi ở nước ngoài, tắt chuyển vùng trên thuê bao không sử dụng để tránh phát sinh chi phí.
 
 ## Bảo mật eSIM
 
@@ -593,7 +614,7 @@ eSIM không loại bỏ hoàn toàn rủi ro chiếm đoạt thuê bao. Người
 
 ## Kết luận
 
-eSIM phù hợp với người thích kích hoạt nhanh, dùng nhiều thuê bao hoặc thiết bị không có khay SIM. Trước khi chuyển đổi, cần kiểm tra đúng model, hiểu quy trình đổi máy và bảo vệ mã kích hoạt. Trên Viettel SIM Store, bạn có thể lọc riêng nhóm eSIM và xem gói data, phí tháng cùng trạng thái sản phẩm trước khi gửi yêu cầu kích hoạt.
+eSIM phù hợp với người thích kích hoạt nhanh, dùng nhiều thuê bao hoặc thiết bị không có khay SIM. Trước khi chuyển đổi, cần kiểm tra đúng mã thiết bị, hiểu quy trình đổi máy và bảo vệ mã kích hoạt. Trên Viettel SIM Store, bạn có thể lọc riêng nhóm eSIM và xem gói dung lượng, phí tháng cùng trạng thái sản phẩm trước khi gửi yêu cầu kích hoạt.
 CONTENT,
             ],
         ];
@@ -630,7 +651,7 @@ CONTENT,
             ],
             [
                 'title' => 'Đặc quyền hội viên Vàng',
-                'badge' => 'GOLD MEMBER',
+                'badge' => 'HỘI VIÊN VÀNG',
                 'description' => 'Tặng ưu đãi 500.000₫, miễn phí vận chuyển và hỗ trợ ưu tiên cho thành viên từ hạng Vàng.',
                 'discount_type' => 'fixed', 'discount_value' => 500000, 'coupon_code' => 'VIP500',
                 'target_type' => 'all', 'target_value' => null, 'minimum_tier_slug' => 'gold',
@@ -642,18 +663,18 @@ CONTENT,
             ],
             [
                 'title' => 'Combo SIM 5G siêu tốc',
-                'badge' => 'TẶNG DATA',
-                'description' => 'Tặng thêm dung lượng tốc độ cao trong ba tháng đầu cho nhóm SIM Data 5G đủ điều kiện.',
+                'badge' => 'TẶNG DUNG LƯỢNG',
+                'description' => 'Tặng thêm dung lượng tốc độ cao trong ba tháng đầu cho nhóm SIM dữ liệu 5G đủ điều kiện.',
                 'discount_type' => 'gift', 'discount_value' => 0, 'coupon_code' => null,
                 'target_type' => 'sim_type', 'target_value' => 'data', 'minimum_tier_slug' => null,
                 'rules' => [
-                    'details' => ['Áp dụng cho sản phẩm SIM Data 5G có hiển thị nhãn chương trình.', 'Thuê bao cần kích hoạt thành công trong thời gian quy định.', 'Dung lượng tặng thêm không được chuyển sang thuê bao khác.', 'Chi tiết chu kỳ được xác nhận trước khi hoàn tất đơn.'],
-                    'benefits' => ['Data tốc độ cao trong 3 tháng', 'Hỗ trợ cấu hình thiết bị', 'Theo dõi dung lượng minh bạch'],
-                    'faqs' => [['Có cần nhập mã không?', 'Không. Hệ thống nhận diện sản phẩm và áp dụng quyền lợi tự động.'], ['Data có cộng dồn qua tháng sau không?', 'Dung lượng ưu đãi tuân theo chu kỳ của gói và không mặc định cộng dồn.'], ['Điện thoại 4G có dùng được không?', 'Thuê bao vẫn có thể hoạt động theo khả năng của thiết bị, nhưng để trải nghiệm 5G cần máy tương thích và vùng phủ phù hợp.']],
+                    'details' => ['Áp dụng cho sản phẩm SIM dữ liệu 5G có hiển thị nhãn chương trình.', 'Thuê bao cần kích hoạt thành công trong thời gian quy định.', 'Dung lượng tặng thêm không được chuyển sang thuê bao khác.', 'Chi tiết chu kỳ được xác nhận trước khi hoàn tất đơn.'],
+                    'benefits' => ['Dung lượng tốc độ cao trong 3 tháng', 'Hỗ trợ cấu hình thiết bị', 'Theo dõi dung lượng minh bạch'],
+                    'faqs' => [['Có cần nhập mã không?', 'Không. Hệ thống nhận diện sản phẩm và áp dụng quyền lợi tự động.'], ['Dung lượng có được cộng dồn sang tháng sau không?', 'Dung lượng ưu đãi tuân theo chu kỳ của gói và không mặc định cộng dồn.'], ['Điện thoại 4G có dùng được không?', 'Thuê bao vẫn có thể hoạt động theo khả năng của thiết bị, nhưng để trải nghiệm 5G cần máy tương thích và vùng phủ phù hợp.']],
                 ],
             ],
             [
-                'title' => 'eSIM Online - Kích hoạt không chờ đợi',
+                'title' => 'eSIM trực tuyến - Kích hoạt không chờ đợi',
                 'badge' => 'KÍCH HOẠT NHANH',
                 'description' => 'Miễn phí hỗ trợ chuyển đổi eSIM và hướng dẫn kích hoạt từ xa cho thiết bị tương thích.',
                 'discount_type' => 'gift', 'discount_value' => 0, 'coupon_code' => 'ESIMNOW',
@@ -678,14 +699,14 @@ CONTENT,
             ],
             [
                 'title' => 'Ưu đãi khách hàng mới - Kết nối đầu tiên',
-                'badge' => 'WELCOME',
+                'badge' => 'KHÁCH HÀNG MỚI',
                 'description' => 'Giảm 150.000₫ cho đơn SIM đầu tiên và tặng điểm thành viên sau khi hoàn tất thanh toán.',
                 'discount_type' => 'fixed', 'discount_value' => 150000, 'coupon_code' => 'WELCOME150',
                 'target_type' => 'all', 'target_value' => null, 'minimum_tier_slug' => null,
                 'rules' => [
                     'details' => ['Dành cho tài khoản chưa có đơn hàng hoàn tất.', 'Đơn hàng tối thiểu 1.000.000₫.', 'Mỗi số điện thoại và tài khoản chỉ nhận ưu đãi một lần.', 'Điểm thưởng được cộng sau khi đơn chuyển sang hoàn tất.'],
                     'benefits' => ['Giảm ngay 150.000₫', 'Nhận điểm thành viên đầu tiên', 'Theo dõi đơn và hỗ trợ sau mua'],
-                    'faqs' => [['Khách vãng lai có dùng được không?', 'Bạn cần tạo hoặc đăng nhập tài khoản để hệ thống xác định đơn đầu tiên và cộng điểm.'], ['Tôi đã từng hủy đơn thì có dùng được không?', 'Có thể, nếu tài khoản chưa có đơn hoàn tất và vẫn đáp ứng điều kiện chống lạm dụng.'], ['Mã áp dụng cùng quyền lợi thành viên không?', 'Quyền lợi tích điểm vẫn được ghi nhận; việc cộng dồn giảm giá phụ thuộc chính sách tại checkout.']],
+                    'faqs' => [['Khách vãng lai có dùng được không?', 'Bạn cần tạo hoặc đăng nhập tài khoản để hệ thống xác định đơn đầu tiên và cộng điểm.'], ['Tôi đã từng hủy đơn thì có dùng được không?', 'Có thể, nếu tài khoản chưa có đơn hoàn tất và vẫn đáp ứng điều kiện chống lạm dụng.'], ['Mã áp dụng cùng quyền lợi thành viên không?', 'Quyền lợi tích điểm vẫn được ghi nhận; việc cộng dồn giảm giá phụ thuộc chính sách tại bước thanh toán.']],
                 ],
             ],
         ];
@@ -711,8 +732,8 @@ CONTENT,
             ]);
         }
         foreach ([
-            ['announcement', 'Thanh thông báo', 'Mua SIM online - giao tận nơi', 'Miễn phí giao hàng đơn từ 1 triệu', 1],
-            ['banner', 'Banner chiến dịch', 'Săn số đẹp - Đón tài lộc', 'Hàng nghìn số phong thủy tuyển chọn, giữ số tức thời.', 2],
+            ['announcement', 'Thanh thông báo', 'Mua SIM trực tuyến - giao tận nơi', 'Miễn phí giao hàng với đơn từ 1 triệu đồng', 1],
+            ['banner', 'Biểu ngữ chiến dịch', 'Săn số đẹp - Đón tài lộc', 'Hàng nghìn số phong thủy tuyển chọn, giữ số tức thời.', 2],
             ['features', 'Cam kết dịch vụ', 'An tâm chọn số cùng Viettel SIM Store', 'Chính chủ · Minh bạch · Bảo mật · Hỗ trợ tận tâm', 3],
         ] as $section) {
             PageSection::create(['page' => 'home', 'type' => $section[0], 'name' => $section[1], 'title' => $section[2], 'subtitle' => $section[3], 'content' => ['text' => $section[3]], 'audience' => 'all', 'sort_order' => $section[4], 'is_active' => true]);
@@ -721,7 +742,7 @@ CONTENT,
         $conversation->messages()->create(['user_id' => $customers->first()->id, 'sender_type' => 'customer', 'message' => 'Tôi muốn tìm số đuôi 6868 trong ngân sách dưới 5 triệu.']);
         $conversation->messages()->create(['user_id' => $employees->last()->id, 'sender_type' => 'staff', 'message' => 'Chào anh/chị, em đã lọc một số lựa chọn phù hợp và sẽ gửi ngay trong ít phút.']);
 
-        $extraSettings = ['site_tagline' => 'Số đẹp nâng tầm kết nối', 'working_hours' => '08:00 - 22:00, Thứ 2 - Chủ nhật', 'points_per_10000' => '1', 'points_expiry_months' => '24', 'birthday_bonus_points' => '200', 'seo_title' => 'Viettel SIM Store - SIM số đẹp chính chủ', 'seo_description' => 'Kho SIM Viettel số đẹp, 5G, trả trước và trả sau.', 'zalo_oa_url' => 'https://zalo.me/18008098', 'facebook_page_url' => 'https://facebook.com/vietteltelecom', 'messenger_url' => 'https://m.me/vietteltelecom', 'sms_provider' => 'Viettel Brandname', 'login_attempts' => '5', 'session_timeout_minutes' => '120'];
+        $extraSettings = ['site_tagline' => 'Số đẹp nâng tầm kết nối', 'working_hours' => '08:00–22:00, từ thứ Hai đến Chủ nhật', 'points_per_10000' => '1', 'points_expiry_months' => '24', 'birthday_bonus_points' => '200', 'seo_title' => 'Viettel SIM Store - SIM số đẹp chính chủ', 'seo_description' => 'Kho SIM Viettel số đẹp, 5G, trả trước và trả sau.', 'zalo_oa_url' => 'https://zalo.me/18008098', 'facebook_page_url' => 'https://facebook.com/vietteltelecom', 'messenger_url' => 'https://m.me/vietteltelecom', 'sms_provider' => 'Viettel Brandname', 'login_attempts' => '5', 'session_timeout_minutes' => '120'];
         foreach ($extraSettings as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['group' => 'general', 'value' => $value, 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => true]);
         }

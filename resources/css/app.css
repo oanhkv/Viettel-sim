@@ -40,8 +40,8 @@
     .admin-card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
     .table-th { @apply bg-slate-50 px-4 py-3 text-left text-xs font-bold tracking-wide text-slate-500 uppercase; }
     .table-td { @apply border-t border-slate-100 px-4 py-4 text-sm; }
-    .eyebrow { @apply inline-flex items-center gap-2 text-xs font-black tracking-[.18em] text-brand-600 uppercase; }
-    .section-title { @apply mt-3 text-3xl leading-tight font-black tracking-[-.04em] text-slate-950 sm:text-4xl; }
+    .eyebrow { @apply inline-flex max-w-full flex-wrap items-center gap-2 text-xs font-black tracking-[.12em] text-brand-600 uppercase sm:tracking-[.18em]; }
+    .section-title { @apply mt-3 text-2xl leading-tight font-black tracking-[-.035em] text-slate-950 sm:text-4xl; }
     .surface-card { @apply rounded-[2rem] border border-white bg-white shadow-[0_20px_60px_-36px_rgba(15,23,42,.45)]; }
     .article-copy { @apply text-[17px] leading-8 text-slate-700; }
     .article-copy h2 { @apply mt-12 mb-4 text-2xl font-black tracking-[-.03em] text-slate-950 sm:text-3xl; }

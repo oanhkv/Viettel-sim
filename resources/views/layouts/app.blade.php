@@ -20,7 +20,7 @@
                     <span class="text-brand-300">● Giữ số tức thời 15 phút</span>
                     <span>✦ Hỗ trợ đăng ký chính chủ toàn quốc</span>
                     <span class="text-brand-300">● Thanh toán an toàn VNPAY · MoMo</span>
-                    <span>✦ Hotline 1800 8098</span>
+                    <span>✦ Tổng đài 1800 8098</span>
                 </div>
             @endforeach
         </div>
@@ -35,7 +35,7 @@
                 </span>
                 <span class="hidden sm:block">
                     <strong class="block text-base leading-none tracking-[-.03em] text-slate-950">VIETTEL SIM</strong>
-                    <small class="mt-1 block text-[9px] font-black tracking-[.22em] text-brand-600">PREMIUM STORE</small>
+                    <small class="mt-1 block text-[9px] font-black tracking-[.22em] text-brand-600">CỬA HÀNG CAO CẤP</small>
                 </span>
             </a>
 
@@ -142,7 +142,7 @@
                 <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
                     <p class="text-xs font-black tracking-widest text-brand-400 uppercase">Tư vấn nhanh</p>
                     <a href="tel:18008098" class="mt-3 block text-3xl font-black text-white">1800 8098</a>
-                    <p class="mt-2 text-xs leading-5 text-slate-400">08:00 – 22:00, từ Thứ 2 đến Chủ nhật</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-400">08:00–22:00, từ thứ Hai đến Chủ nhật</p>
                     <a class="mt-5 inline-flex text-sm font-black text-white hover:text-brand-400" href="mailto:support@viettel-sim.vn">support@viettel-sim.vn →</a>
                 </div>
             </div>

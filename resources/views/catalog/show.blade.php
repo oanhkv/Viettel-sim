@@ -41,12 +41,12 @@
                         <div class="absolute -right-20 -top-24 size-72 rounded-full bg-brand-500/25 blur-3xl"></div>
                         <div class="absolute -bottom-28 -left-20 size-64 rounded-full bg-violet-500/20 blur-3xl"></div>
                         <div class="relative flex items-start justify-between gap-6">
-                            <div><p class="text-sm font-black tracking-[.28em]">VIETTEL</p><p class="mt-1 text-[10px] tracking-[.2em] text-slate-500 uppercase">Digital connection</p></div>
+                            <div><p class="text-sm font-black tracking-[.28em]">VIETTEL</p><p class="mt-1 text-[10px] tracking-[.2em] text-slate-500 uppercase">Kết nối số</p></div>
                             <span class="rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-black">{{ $sim->sim_type->label() }}</span>
                         </div>
                         <div class="relative py-16 text-center sm:py-20">
                             <p class="text-[10px] font-black tracking-[.34em] text-slate-500 uppercase">Số thuê bao tuyển chọn</p>
-                            <h1 class="mt-5 text-4xl font-black tracking-[.09em] sm:text-6xl">{{ $sim->formattedPhoneNumber() }}</h1>
+                            <h1 class="mt-5 text-[2rem] font-black tracking-[.055em] sm:text-5xl lg:text-6xl">{{ $sim->formattedPhoneNumber() }}</h1>
                             <div class="mt-6 flex flex-wrap justify-center gap-2">
                                 @forelse($patterns as $pattern)
                                     <span class="rounded-full border border-brand-400/20 bg-brand-500/10 px-4 py-2 text-xs font-black text-brand-300">{{ $pattern }}</span>
@@ -71,11 +71,11 @@
 
             <div class="reveal reveal-delay-2">
                 <span class="eyebrow text-brand-400">{{ $sim->category->name }}</span>
-                <h2 class="mt-4 text-4xl leading-tight font-black tracking-[-.05em] sm:text-5xl">Một số điện thoại.<br><span class="text-brand-400">Một dấu ấn riêng.</span></h2>
+                <h2 class="mt-4 text-3xl leading-tight font-black tracking-[-.045em] sm:text-5xl">Một số điện thoại.<br><span class="text-brand-400">Một dấu ấn riêng.</span></h2>
                 <p class="mt-5 max-w-xl text-base leading-8 text-slate-300">{{ $sim->description }}</p>
 
                 <div class="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
-                    <strong class="text-4xl font-black text-white">{{ number_format($sim->price) }}₫</strong>
+                    <strong class="text-3xl font-black text-white sm:text-4xl">{{ number_format($sim->price) }}₫</strong>
                     @if($sim->original_price)
                         <span class="pb-1 text-base text-slate-500 line-through">{{ number_format($sim->original_price) }}₫</span>
                     @endif
@@ -87,7 +87,7 @@
                 <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     @foreach([
                         ['Gói cước', $sim->package_name ?: 'Tùy chọn'],
-                        ['Data', $sim->data_allowance ?: 'Theo gói'],
+                        ['Dung lượng', $sim->data_allowance ?: 'Theo gói'],
                         ['Nội mạng', number_format($sim->voice_minutes).' phút'],
                         ['Phí tháng', number_format($sim->monthly_fee).'₫'],
                     ] as [$label, $value])
@@ -97,7 +97,7 @@
 
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     @if($sim->isAvailable())
-                        <form action="{{ route('cart.store', $sim) }}" method="POST" class="sm:flex-1">@csrf<button class="btn-primary shimmer-button w-full py-4 text-base">Giữ số & thêm vào giỏ →</button></form>
+                        <form action="{{ route('cart.store', $sim) }}" method="POST" class="sm:flex-1">@csrf<button class="btn-primary shimmer-button w-full py-4 text-base">Giữ số và thêm vào giỏ →</button></form>
                     @else
                         <button disabled class="w-full rounded-full bg-slate-700 px-6 py-4 font-black text-slate-400 sm:flex-1">SIM hiện không khả dụng</button>
                     @endif
@@ -150,13 +150,13 @@
                     @forelse($patterns as $pattern)
                         <article class="rounded-[1.75rem] border border-slate-200 bg-white p-6"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-full bg-brand-50 text-brand-600">✦</span><h3 class="text-lg font-black text-slate-950">{{ $pattern }}</h3></div><p class="mt-4 text-sm leading-7 text-slate-500">{{ $patternMeanings[$pattern] ?? 'Dạng số có cấu trúc đặc trưng, tạo nhịp đọc rõ và tăng khả năng ghi nhớ.' }}</p></article>
                     @empty
-                        <article class="rounded-[1.75rem] border border-slate-200 bg-white p-6 md:col-span-2"><h3 class="text-lg font-black text-slate-950">Dãy số sử dụng linh hoạt</h3><p class="mt-3 text-sm leading-7 text-slate-500">Phù hợp cho nhu cầu liên lạc cá nhân, thiết bị phụ hoặc sử dụng cùng các gói data Viettel.</p></article>
+                        <article class="rounded-[1.75rem] border border-slate-200 bg-white p-6 md:col-span-2"><h3 class="text-lg font-black text-slate-950">Dãy số sử dụng linh hoạt</h3><p class="mt-3 text-sm leading-7 text-slate-500">Phù hợp cho nhu cầu liên lạc cá nhân, thiết bị phụ hoặc sử dụng cùng các gói dung lượng Viettel.</p></article>
                     @endforelse
                 </div>
             </section>
 
             <section id="quy-trinh" class="mt-20 reveal">
-                <span class="eyebrow">Từ online đến chính chủ</span><h2 class="section-title">Nhận SIM nhanh trong 4 bước</h2>
+                <span class="eyebrow">Từ trực tuyến đến chính chủ</span><h2 class="section-title">Nhận SIM nhanh trong 4 bước</h2>
                 <div class="mt-9 grid gap-4 md:grid-cols-4">
                     @foreach([
                         ['01', 'Giữ số', 'Thêm SIM vào giỏ để hệ thống tạm giữ trong thời gian thanh toán.'],
@@ -219,7 +219,7 @@
 
 @if($relatedSims->isNotEmpty())
 <section class="bg-slate-950 py-16 text-white lg:py-20">
-    <div class="container-site"><div class="flex items-end justify-between gap-6 reveal"><div><span class="eyebrow text-brand-400">Khám phá thêm</span><h2 class="mt-3 text-3xl font-black tracking-[-.04em] sm:text-4xl">SIM cùng phong cách</h2></div><a class="hidden text-sm font-black text-brand-400 sm:block" href="{{ route('catalog.index', ['category' => $sim->category->slug]) }}">Xem tất cả →</a></div><div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">@foreach($relatedSims as $related)<x-sim-card :sim="$related" />@endforeach</div></div>
+    <div class="container-site"><div class="flex items-end justify-between gap-6 reveal"><div><span class="eyebrow text-brand-400">Khám phá thêm</span><h2 class="mt-3 text-2xl font-black tracking-[-.035em] sm:text-4xl">SIM cùng phong cách</h2></div><a class="hidden text-sm font-black text-brand-400 sm:block" href="{{ route('catalog.index', ['category' => $sim->category->slug]) }}">Xem tất cả →</a></div><div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">@foreach($relatedSims as $related)<x-sim-card :sim="$related" />@endforeach</div></div>
 </section>
 @endif
 @endsection

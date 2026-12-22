@@ -2,7 +2,7 @@
 @section('title', 'Khuyến mại SIM Viettel')
 @section('content')
 @php
-    $typeLabels = ['percent' => 'Giảm theo %', 'fixed' => 'Giảm trực tiếp', 'gift' => 'Quà tặng & data'];
+    $typeLabels = ['percent' => 'Giảm theo %', 'fixed' => 'Giảm trực tiếp', 'gift' => 'Quà tặng và dung lượng'];
     $hero = $featuredPromotion ?? $promotions->first();
 @endphp
 
@@ -11,13 +11,13 @@
     <div class="hero-orb absolute -top-32 right-0 size-[500px] rounded-full bg-brand-600/35 blur-3xl"></div>
     <div class="container-site relative">
         <div class="grid items-center gap-10 lg:grid-cols-[.82fr_1.18fr]">
-            <div class="reveal"><span class="eyebrow text-brand-400">Viettel Rewards · {{ $activeCount }} ưu đãi đang chạy</span><h1 class="mt-5 text-5xl leading-[1] font-black tracking-[-.06em] sm:text-6xl">Chọn số đẹp.<br><span class="text-brand-400">Nhận nhiều hơn.</span></h1><p class="mt-6 max-w-xl text-base leading-8 text-slate-300">Tổng hợp chương trình giảm giá, quà tặng data và đặc quyền dành riêng cho hội viên Viettel SIM Store.</p><div class="mt-8 flex flex-wrap gap-3"><a href="#all-promotions" class="btn-primary shimmer-button">Xem ưu đãi ngay</a><a href="{{ route('account.membership') }}" class="btn-secondary border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-950">Đặc quyền hội viên</a></div></div>
+            <div class="reveal"><span class="eyebrow text-brand-400">Ưu đãi Viettel · {{ $activeCount }} chương trình đang diễn ra</span><h1 class="mt-5 text-4xl leading-[1.05] font-black tracking-[-.055em] sm:text-6xl">Chọn số đẹp.<br><span class="text-brand-400">Nhận nhiều hơn.</span></h1><p class="mt-6 max-w-xl text-base leading-8 text-slate-300">Tổng hợp chương trình giảm giá, quà tặng dung lượng và đặc quyền dành riêng cho hội viên Viettel SIM Store.</p><div class="mt-8 flex flex-wrap gap-3"><a href="#all-promotions" class="btn-primary shimmer-button">Xem ưu đãi ngay</a><a href="{{ route('account.membership') }}" class="btn-secondary border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-950">Đặc quyền hội viên</a></div></div>
 
             @if($hero)
                 <a href="{{ route('promotions.show', $hero) }}" class="group relative min-h-[420px] overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-600 to-brand-800 p-8 shadow-2xl reveal reveal-delay-2 sm:p-10">
                     <div class="absolute -right-24 -bottom-32 size-[420px] rounded-full border-[70px] border-white/10 transition duration-700 group-hover:scale-110"></div>
-                    <div class="absolute top-8 right-8 grid size-24 rotate-6 place-items-center rounded-full bg-white text-center text-xs font-black text-brand-700 shadow-xl">HOT<br>DEAL</div>
-                    <div class="relative flex h-full max-w-xl flex-col"><span class="w-fit rounded-full bg-white/15 px-4 py-2 text-xs font-black">{{ $hero->badge ?: 'ƯU ĐÃI NỔI BẬT' }}</span><div class="mt-auto"><p class="text-sm text-brand-100">Chương trình nổi bật</p><h2 class="mt-3 text-4xl leading-tight font-black tracking-[-.05em] sm:text-5xl">{{ $hero->title }}</h2><p class="mt-4 max-w-lg leading-7 text-brand-100">{{ $hero->description }}</p>@if($hero->coupon_code)<div class="mt-6 flex w-fit items-center gap-4 rounded-full bg-white p-2 pl-5 text-brand-700"><span class="text-xs font-bold">Mã: <strong class="text-base">{{ $hero->coupon_code }}</strong></span><span class="grid size-10 place-items-center rounded-full bg-slate-950 text-white">→</span></div>@else<span class="mt-6 inline-flex items-center gap-3 font-black">Xem chi tiết <span class="grid size-10 place-items-center rounded-full bg-white text-brand-700">→</span></span>@endif</div></div>
+                    <div class="absolute top-8 right-8 grid size-24 rotate-6 place-items-center rounded-full bg-white text-center text-xs font-black text-brand-700 shadow-xl">ƯU ĐÃI<br>NỔI BẬT</div>
+                    <div class="relative flex h-full max-w-xl flex-col"><span class="w-fit rounded-full bg-white/15 px-4 py-2 text-xs font-black">{{ $hero->badge ?: 'ƯU ĐÃI NỔI BẬT' }}</span><div class="mt-auto"><p class="text-sm text-brand-100">Chương trình nổi bật</p><h2 class="mt-3 text-3xl leading-tight font-black tracking-[-.045em] sm:text-5xl">{{ $hero->title }}</h2><p class="mt-4 max-w-lg leading-7 text-brand-100">{{ $hero->description }}</p>@if($hero->coupon_code)<div class="mt-6 flex w-fit items-center gap-4 rounded-full bg-white p-2 pl-5 text-brand-700"><span class="text-xs font-bold">Mã: <strong class="text-base">{{ $hero->coupon_code }}</strong></span><span class="grid size-10 place-items-center rounded-full bg-slate-950 text-white">→</span></div>@else<span class="mt-6 inline-flex items-center gap-3 font-black">Xem chi tiết <span class="grid size-10 place-items-center rounded-full bg-white text-brand-700">→</span></span>@endif</div></div>
                 </a>
             @endif
         </div>
@@ -34,7 +34,7 @@
 
 <section id="all-promotions" class="container-site py-20">
     <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end reveal">
-        <div><span class="eyebrow">All campaigns</span><h2 class="section-title">Ưu đãi dành cho bạn</h2><p class="mt-3 max-w-2xl text-sm leading-7 text-slate-500">Chọn chương trình phù hợp, xem rõ điều kiện và áp dụng trực tiếp khi mua SIM.</p></div>
+        <div><span class="eyebrow">Tất cả chương trình</span><h2 class="section-title">Ưu đãi dành cho bạn</h2><p class="mt-3 max-w-2xl text-sm leading-7 text-slate-500">Chọn chương trình phù hợp, xem rõ điều kiện và áp dụng trực tiếp khi mua SIM.</p></div>
         <div class="category-rail flex gap-2 overflow-x-auto">
             <a href="{{ route('promotions.index') }}" class="shrink-0 rounded-full px-5 py-3 text-sm font-black {{ request('type') ? 'bg-white text-slate-600' : 'bg-slate-950 text-white' }}">Tất cả</a>
             @foreach($typeLabels as $type => $label)
@@ -65,7 +65,7 @@
             @foreach([
                 ['01', 'Chọn chương trình', 'Đọc rõ đối tượng, thời gian và sản phẩm được áp dụng.'],
                 ['02', 'Sao chép mã', 'Lưu mã ưu đãi hoặc đăng nhập để hệ thống nhận diện hạng thành viên.'],
-                ['03', 'Áp dụng khi thanh toán', 'Nhập mã tại checkout và kiểm tra số tiền giảm trước khi xác nhận.'],
+                ['03', 'Áp dụng khi thanh toán', 'Nhập mã ở bước thanh toán và kiểm tra số tiền giảm trước khi xác nhận.'],
             ] as [$number, $title, $description])
                 <article class="surface-card p-7 reveal"><span class="text-5xl font-black text-brand-100">{{ $number }}</span><h3 class="mt-5 text-xl font-black text-slate-950">{{ $title }}</h3><p class="mt-3 text-sm leading-7 text-slate-500">{{ $description }}</p></article>
             @endforeach
@@ -76,7 +76,7 @@
 <section class="container-site py-16">
     <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-violet-700 to-slate-950 p-8 text-white sm:p-12">
         <div class="absolute -right-16 -bottom-24 size-80 rounded-full border-[50px] border-white/10"></div>
-        <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><span class="text-xs font-black tracking-widest text-violet-200 uppercase">Member benefits</span><h2 class="mt-4 text-3xl font-black tracking-[-.04em] sm:text-4xl">Ưu đãi tốt hơn khi bạn là thành viên.</h2><p class="mt-4 max-w-2xl text-sm leading-7 text-violet-100">Tích điểm, nâng hạng tự động, miễn phí vận chuyển và nhận campaign riêng theo hành vi mua sắm.</p></div><a href="{{ auth()->check() ? route('account.membership') : route('register') }}" class="rounded-full bg-white px-7 py-4 text-center text-sm font-black text-violet-800 shadow-xl">Khám phá đặc quyền →</a></div>
+        <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><span class="text-xs font-black tracking-widest text-violet-200 uppercase">Đặc quyền thành viên</span><h2 class="mt-4 text-2xl font-black tracking-[-.035em] sm:text-4xl">Ưu đãi tốt hơn khi bạn là thành viên.</h2><p class="mt-4 max-w-2xl text-sm leading-7 text-violet-100">Tích điểm, nâng hạng tự động, miễn phí vận chuyển và nhận các chiến dịch riêng phù hợp với nhu cầu mua sắm.</p></div><a href="{{ auth()->check() ? route('account.membership') : route('register') }}" class="rounded-full bg-white px-7 py-4 text-center text-sm font-black text-violet-800 shadow-xl">Khám phá đặc quyền →</a></div>
     </div>
 </section>
 @endsection

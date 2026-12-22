@@ -5,7 +5,7 @@
         <div class="relative flex items-center justify-between">
             <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-black tracking-[.15em] uppercase">Viettel {{ $sim->sim_type->label() }}</span>
             @if($sim->is_featured)
-                <span class="rounded-full bg-brand-600 px-2.5 py-1.5 text-[9px] font-black">HOT</span>
+                <span class="rounded-full bg-brand-600 px-2.5 py-1.5 text-[9px] font-black">NỔI BẬT</span>
             @endif
         </div>
         <a href="{{ route('catalog.show', $sim) }}" class="relative mt-9 block text-center text-[25px] font-black tracking-[.08em] transition group-hover:scale-105 sm:text-[28px]">{{ $sim->formattedPhoneNumber() }}</a>
@@ -24,7 +24,7 @@
         </div>
         <div class="mt-4 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
             <div class="rounded-xl bg-slate-50 px-3 py-2.5"><span class="block text-[9px] font-black tracking-wider text-slate-400 uppercase">Gói cước</span><strong class="mt-1 block text-slate-800">{{ $sim->package_name ?: 'Tùy chọn' }}</strong></div>
-            <div class="rounded-xl bg-slate-50 px-3 py-2.5"><span class="block text-[9px] font-black tracking-wider text-slate-400 uppercase">Data</span><strong class="mt-1 block truncate text-slate-800">{{ $sim->data_allowance ?: 'Theo gói' }}</strong></div>
+            <div class="rounded-xl bg-slate-50 px-3 py-2.5"><span class="block text-[9px] font-black tracking-wider text-slate-400 uppercase">Dung lượng</span><strong class="mt-1 block truncate text-slate-800">{{ $sim->data_allowance ?: 'Theo gói' }}</strong></div>
         </div>
         <div class="mt-4 flex gap-2">
             <a href="{{ route('catalog.show', $sim) }}" class="grid size-11 shrink-0 place-items-center rounded-full border border-slate-200 font-black text-slate-700 hover:border-brand-200 hover:text-brand-600">↗</a>

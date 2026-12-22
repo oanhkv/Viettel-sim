@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Tin tức Viettel & kinh nghiệm chọn SIM')
+@section('title', 'Tin tức Viettel và kinh nghiệm chọn SIM')
 @section('content')
 @php
     $categoryLabels = [
@@ -17,11 +17,11 @@
     <div class="number-grid absolute inset-0 opacity-50"></div>
     <div class="hero-orb absolute -top-32 right-0 size-[500px] rounded-full bg-brand-600/30 blur-3xl"></div>
     <div class="container-site relative">
-        <div class="grid items-end gap-10 lg:grid-cols-[1fr_.65fr]">
-            <div class="reveal"><span class="eyebrow text-brand-400">Viettel Journal · {{ number_format($totalPosts) }} bài viết</span><h1 class="mt-5 max-w-4xl text-5xl leading-[1.02] font-black tracking-[-.06em] sm:text-6xl">Thông tin tốt giúp bạn <span class="text-brand-400">chọn số đúng.</span></h1><p class="mt-6 max-w-2xl text-base leading-8 text-slate-300">Phân tích xu hướng SIM số đẹp, công nghệ 5G, quy định thuê bao và những kinh nghiệm thực tế trước khi lựa chọn một số điện thoại lâu dài.</p></div>
-            <form method="GET" class="reveal reveal-delay-2 rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <div class="grid min-w-0 items-end gap-10 lg:grid-cols-[1fr_.65fr]">
+            <div class="min-w-0 reveal"><span class="eyebrow text-brand-400">Cẩm nang Viettel · {{ number_format($totalPosts) }} bài viết</span><h1 class="mt-5 max-w-4xl text-3xl leading-[1.08] font-black tracking-[-.045em] sm:text-6xl">Thông tin tốt giúp bạn <span class="text-brand-400">chọn số đúng.</span></h1><p class="mt-6 max-w-2xl text-base leading-8 text-slate-300">Phân tích xu hướng SIM số đẹp, công nghệ 5G, quy định thuê bao và những kinh nghiệm thực tế trước khi lựa chọn một số điện thoại lâu dài.</p></div>
+            <form method="GET" class="min-w-0 reveal reveal-delay-2 rounded-[2rem] border border-white/10 bg-white/5 p-5 backdrop-blur">
                 <label class="text-xs font-black tracking-widest text-slate-400 uppercase">Tìm trong thư viện</label>
-                <div class="mt-3 flex rounded-full bg-white p-2"><input name="q" value="{{ request('q') }}" class="min-w-0 grow bg-transparent px-4 text-sm font-semibold text-slate-950" placeholder="Phong thủy, 5G, đăng ký SIM..."><button class="btn-primary shrink-0">Tìm bài</button></div>
+                <div class="mt-3 flex min-w-0 rounded-full bg-white p-2"><input name="q" value="{{ request('q') }}" class="min-w-0 grow bg-transparent px-3 text-sm font-semibold text-slate-950" placeholder="Phong thủy, 5G, đăng ký SIM..."><button class="btn-primary shrink-0 px-4 sm:px-6">Tìm bài</button></div>
             </form>
         </div>
     </div>
@@ -38,12 +38,12 @@
 
 @if($leadPost && !request()->filled('q') && !request()->filled('category'))
 <section class="container-site py-16">
-    <div class="mb-8 reveal"><span class="eyebrow">Editor's choice</span><h2 class="section-title">Được quan tâm nhiều nhất</h2></div>
+    <div class="mb-8 reveal"><span class="eyebrow">Ban biên tập đề xuất</span><h2 class="section-title">Được quan tâm nhiều nhất</h2></div>
     <div class="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
         <a href="{{ route('news.show', $leadPost) }}" class="group relative min-h-[520px] overflow-hidden rounded-[2.5rem] bg-slate-950 p-8 text-white reveal sm:p-12">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(215,25,32,.75),transparent_32%),linear-gradient(145deg,transparent,rgba(124,58,237,.25))]"></div>
             <div class="number-grid absolute inset-0 opacity-30"></div>
-            <div class="relative flex h-full flex-col"><div class="flex items-center justify-between"><span class="rounded-full bg-white/10 px-4 py-2 text-xs font-black uppercase">{{ $categoryLabels[$leadPost->category] ?? $leadPost->category }}</span><span class="text-xs text-slate-400">{{ $leadPost->published_at->format('d/m/Y') }}</span></div><div class="mt-auto"><p class="text-sm text-brand-300">{{ max(5, ceil(str_word_count($leadPost->content) / 220)) }} phút đọc · {{ number_format($leadPost->views) }} lượt xem</p><h2 class="mt-4 max-w-3xl text-4xl leading-tight font-black tracking-[-.05em] sm:text-5xl">{{ $leadPost->title }}</h2><p class="mt-5 max-w-2xl text-base leading-8 text-slate-300">{{ $leadPost->excerpt }}</p><span class="mt-7 inline-flex items-center gap-3 font-black">Đọc bài chuyên sâu <span class="grid size-10 place-items-center rounded-full bg-white text-slate-950 transition group-hover:translate-x-1">→</span></span></div></div>
+            <div class="relative flex h-full flex-col"><div class="flex items-center justify-between"><span class="rounded-full bg-white/10 px-4 py-2 text-xs font-black uppercase">{{ $categoryLabels[$leadPost->category] ?? $leadPost->category }}</span><span class="text-xs text-slate-400">{{ $leadPost->published_at->format('d/m/Y') }}</span></div><div class="mt-auto"><p class="text-sm text-brand-300">{{ max(5, ceil(str_word_count($leadPost->content) / 220)) }} phút đọc · {{ number_format($leadPost->views) }} lượt xem</p><h2 class="mt-4 max-w-3xl text-3xl leading-tight font-black tracking-[-.04em] sm:text-5xl">{{ $leadPost->title }}</h2><p class="mt-5 max-w-2xl text-base leading-8 text-slate-300">{{ $leadPost->excerpt }}</p><span class="mt-7 inline-flex items-center gap-3 font-black">Đọc bài chuyên sâu <span class="grid size-10 place-items-center rounded-full bg-white text-slate-950 transition group-hover:translate-x-1">→</span></span></div></div>
         </a>
         <div class="grid gap-5">
             @foreach($featuredPosts->skip(1) as $post)
@@ -59,7 +59,7 @@
 <section class="bg-white py-20">
     <div class="container-site">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end reveal">
-            <div><span class="eyebrow">Knowledge hub</span><h2 class="section-title">{{ request()->filled('q') || request()->filled('category') ? 'Kết quả phù hợp' : 'Bài viết mới nhất' }}</h2></div>
+            <div><span class="eyebrow">Thư viện kiến thức</span><h2 class="section-title">{{ request()->filled('q') || request()->filled('category') ? 'Kết quả phù hợp' : 'Bài viết mới nhất' }}</h2></div>
             <p class="text-sm text-slate-500">{{ number_format($posts->total()) }} bài viết được tìm thấy</p>
         </div>
         <div class="mt-9 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
