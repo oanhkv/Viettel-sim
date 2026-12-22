@@ -1,150 +1,304 @@
 # Viettel SIM Store
 
-Website thương mại điện tử kinh doanh SIM số Viettel, xây dựng bằng **PHP 8.3+ / Laravel 13** theo kiến trúc **MVC**, Blade, Tailwind CSS và REST API. Hệ thống gồm website bán hàng, trung tâm quản trị, RBAC đa vai trò, quản lý kho theo từng SIM, CMS, tin tức, khuyến mại, hội viên/VIP, thông báo, chăm sóc khách hàng và thanh toán VNPAY/MoMo.
+Website thương mại điện tử kinh doanh SIM số Viettel được xây dựng bằng **PHP 8.3+ / Laravel 13**, theo kiến trúc **MVC**, có website khách hàng, trung tâm quản trị, REST API, RBAC đa vai trò, quản lý kho, CMS, hội viên, thông báo, CSKH trực tuyến và thanh toán VNPAY/MoMo.
 
-> Dự án phục vụ đồ án phân tích, thiết kế và xây dựng hệ thống. Thương hiệu, dữ liệu, đường dẫn mạng xã hội và thông tin liên hệ trong bản demo chỉ mang tính minh họa.
+> Đây là dự án đồ án và hệ thống demo. Thương hiệu, số điện thoại, dữ liệu khách hàng, nội dung khuyến mại và thông tin liên hệ trong dữ liệu mẫu chỉ dùng để minh họa.
 
-## 1. Kiến trúc và công nghệ
+## 1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |
 |---|---|
-| Backend | PHP 8.3+, Laravel 13 |
-| Kiến trúc | MVC + Action + Service + Eloquent ORM |
-| Frontend | Blade, Tailwind CSS 4, Vite, responsive UI |
-| CSDL | SQLite cho demo; MySQL 8/MariaDB và XAMPP tương thích |
-| API | REST API v1, Form Request, JSON Resource, rate limiting |
+| Backend | PHP 8.3+, Laravel 13.48, Eloquent ORM |
+| Kiến trúc | MVC + Action + Service + Form Request + Repository-style query scopes |
+| Frontend | Blade, Tailwind CSS 4, JavaScript, Vite, responsive UI, dark/light mode |
+| Cơ sở dữ liệu | MySQL 8.x hoặc MariaDB 10.6+; tương thích XAMPP/phpMyAdmin; hỗ trợ SQLite |
+| API | REST API v1, JSON Resource, validation và rate limiting |
 | Phân quyền | RBAC nhiều-nhiều: User ↔ Role ↔ Permission |
 | Thanh toán | COD, VNPAY HMAC-SHA512, MoMo HMAC-SHA256, chế độ demo |
-| Thông báo | Laravel Database Notifications, tùy chọn in-app/email/SMS/Zalo |
-| Kiểm thử | PHPUnit 12, Feature/Unit tests |
-| Bảo mật | CSRF, password hash, validation, signed URL, transaction, row lock, RBAC |
+| Thông báo | Database Notification, trung tâm thông báo khách hàng và quản trị |
+| Kiểm thử | PHPUnit Feature/Unit tests |
+| Bảo mật | CSRF, hash mật khẩu, validation, transaction, row lock, signed URL, middleware RBAC |
 
-Dự án **đúng mô hình MVC của Laravel**:
+Dự án tuân thủ MVC của Laravel:
 
-- **Model**: `app/Models` quản lý dữ liệu, quan hệ và quy tắc truy vấn.
-- **View**: `resources/views` chứa giao diện Blade cho khách hàng và quản trị.
-- **Controller**: `app/Http/Controllers` tiếp nhận request, điều phối nghiệp vụ và trả response.
-- Nghiệp vụ phức tạp được tách sang `app/Actions` và `app/Services` để controller gọn, dễ kiểm thử và bảo trì.
+- **Model:** `app/Models` chứa mô hình dữ liệu và quan hệ Eloquent.
+- **View:** `resources/views` chứa giao diện Blade cho website và quản trị.
+- **Controller:** `app/Http/Controllers` tiếp nhận request và điều phối nghiệp vụ.
+- Nghiệp vụ phức tạp được tách vào `app/Actions` và `app/Services` để controller gọn, dễ kiểm thử.
 
-## 2. Chức năng website khách hàng
+## 2. Chức năng chính
 
-- Trang chủ thương mại điện tử với banner, thanh thông báo, danh mục, SIM nổi bật, bộ sưu tập Lộc Phát/Thần Tài/Tứ Quý/Dễ Nhớ, tin tức và khuyến mại.
-- Kho SIM: tìm kiếm số, lọc đầu số, loại SIM, dạng số, khoảng giá, danh mục và sắp xếp.
-- Chi tiết SIM: giá, giá gốc, gói cước, data, thoại, phí tháng, dạng số và SIM liên quan.
-- Giỏ hàng lưu theo phiên; kiểm tra trạng thái SIM trước khi đặt.
-- Checkout cho khách vãng lai hoặc thành viên; coupon, phí giao hàng, ghi chú.
-- Thanh toán COD, VNPAY, MoMo; có màn hình mô phỏng để thuyết trình không cần tài khoản cổng thanh toán.
-- Đăng ký, đăng nhập, tài khoản, lịch sử và chi tiết đơn hàng.
-- Trung tâm thông báo: xem, đánh dấu đã đọc, cấu hình kênh nhận.
-- Trang thành viên: hạng hiện tại, điểm, quyền lợi, tiến độ nâng hạng và lịch sử điểm.
-- Tin tức, chương trình khuyến mại và landing content do admin quản trị.
-- Gửi yêu cầu hỗ trợ; thành viên xem hội thoại và phản hồi trực tiếp.
-- Nút liên hệ Zalo OA/Messenger lấy từ cấu hình hệ thống.
+### Website khách hàng
 
-## 3. Chức năng trung tâm quản trị
+- Trang chủ thương mại điện tử với banner động, bộ sưu tập SIM, quảng cáo, tin tức và khuyến mại.
+- Tìm kiếm/lọc SIM theo đầu số, dạng số, loại SIM, danh mục, giá và từ khóa.
+- Chi tiết SIM, gói cước, data, thoại, phí tháng và sản phẩm liên quan.
+- Giỏ hàng, checkout, coupon, phí giao hàng và kiểm tra trạng thái SIM theo thời gian thực.
+- Thanh toán COD, VNPAY, MoMo; có chế độ mô phỏng để thuyết trình.
+- Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ và lịch sử đơn hàng.
+- Hội viên, điểm thưởng, quyền lợi theo hạng và lịch sử tích/điều chỉnh điểm.
+- Trung tâm thông báo đã đọc/chưa đọc, điều hướng đúng nội dung liên quan.
+- Tin tức, khuyến mại, trang hỗ trợ và cửa sổ chat trực tiếp với nhân viên.
+- Giao diện responsive, dark/light mode và validation tiếng Việt.
 
-- Dashboard doanh thu, đơn chờ xử lý, SIM sẵn sàng và thống kê kho.
-- Quản lý SIM: số thuê bao, SKU, ICCID, đầu số, dạng số, loại SIM, gói cước, giá vốn/giá bán, kho và trạng thái.
-- Quản lý kho, người phụ trách và lịch sử nhập/xuất/giữ/trả SIM.
-- Quản lý đơn hàng, thanh toán và vòng đời xử lý; hủy đơn tự động trả SIM về kho.
-- Quản lý khách hàng, nhân sự, trạng thái và gán nhiều vai trò.
-- Ma trận vai trò/quyền; menu và route chỉ hiển thị/cho phép module được cấp quyền.
-- Quản lý tin tức, SEO bài viết và trạng thái xuất bản.
-- Quản lý chương trình khuyến mại, thời gian, đối tượng, coupon và hạng hội viên áp dụng.
-- CMS “Bố cục bán hàng”: thêm/sửa/xóa/sắp xếp section bằng trường dữ liệu an toàn.
-- Quản lý hạng hội viên, hệ số tích điểm, giảm giá, miễn vận chuyển và điều chỉnh điểm.
-- Hộp thư CSKH: phân công nhân viên, ưu tiên, trạng thái, phản hồi và ghi chú nội bộ.
-- Cấu hình branding, thương mại, loyalty, thông báo, SEO/analytics, tích hợp, mạng xã hội và bảo mật.
-- Nhật ký thao tác cho các thay đổi quan trọng.
+### Trung tâm quản trị
 
-## 4. RBAC đa vai trò
+- Dashboard doanh thu, đơn hàng, tồn kho, biểu đồ và báo cáo theo thời gian.
+- Quản lý SIM, giá, gói cước, trạng thái, kho và lịch sử giao dịch kho.
+- Quản lý đơn hàng, thanh toán, quy trình xử lý và trả SIM về kho khi hủy.
+- Quản lý khách hàng, nhân sự, nhiều vai trò và ma trận quyền.
+- Quản lý kho, tin tức, khuyến mại, coupon, hội viên và điểm thưởng.
+- CMS bố cục trang bán hàng, nội dung section, hình ảnh và thứ tự hiển thị.
+- Hộp thư CSKH, phân công nhân viên, trả lời chat và ghi chú nội bộ.
+- Cấu hình hệ thống, thương hiệu, SEO, tích hợp, mạng xã hội và bảo mật.
+- Xuất báo cáo kinh doanh và lưu nhật ký thao tác quan trọng.
 
-Hệ thống có **28 quyền** thuộc 14 nhóm module. Một tài khoản có thể mang nhiều vai trò; quyền hiệu lực là hợp của các vai trò đang hoạt động. Menu admin được sinh động theo quyền, còn middleware kiểm tra quyền ở máy chủ nên không thể truy cập trái phép bằng URL trực tiếp.
+## 3. Yêu cầu môi trường
 
-| Vai trò mẫu | Phạm vi chính |
-|---|---|
-| Quản trị tối cao | Toàn quyền hệ thống |
-| Quản trị hệ thống | Người dùng, vai trò, cấu hình, nhật ký |
-| Quản lý kinh doanh | Đơn hàng, SIM, kho, khách hàng, khuyến mại, hội viên, báo cáo |
-| Quản lý bán hàng | Đơn hàng, SIM, nhân viên bán hàng, CSKH, hội viên |
-| Nhân viên bán hàng | Xem/cập nhật đơn, xem SIM, phản hồi khách hàng |
-| Quản lý kho | SIM, kho, xem đơn cần xuất |
-| Nhân viên kho | Xem/cập nhật SIM, xem kho và đơn |
-| Marketing | Tin tức, khuyến mại, CMS, xem sản phẩm |
-| Chăm sóc khách hàng | Khách hàng, đơn, hội thoại hỗ trợ, hội viên |
-| Kế toán | Đơn hàng, thanh toán và báo cáo |
-| Khách hàng | Website mua hàng và khu vực tài khoản |
+Cài các thành phần sau trước khi chạy:
 
-Admin có thể tạo thêm vai trò và chọn từng quyền mà không cần sửa mã nguồn.
+- **PHP 8.3 trở lên**.
+- **Composer 2.x**.
+- **Node.js 20 trở lên** và npm.
+- **MySQL 8.x hoặc MariaDB 10.6+**.
+- Git.
 
-## 5. Hội viên và đặc quyền
+Các PHP extension cần bật:
 
-| Hạng | Điều kiện mẫu | Đặc quyền |
-|---|---:|---|
-| Thành viên | Mặc định | Tích 1 điểm/10.000₫, theo dõi đơn |
-| Bạc | 5 triệu, 2 đơn | Điểm x1,2, ưu đãi sinh nhật, hỗ trợ ưu tiên |
-| Vàng | 15 triệu, 5 đơn | Điểm x1,5, giảm thêm 5%, miễn vận chuyển |
-| VIP Kim cương | 40 triệu, 10 đơn | Điểm x2, giảm thêm 8%, giữ số ưu tiên, CSKH riêng |
+```text
+bcmath, ctype, curl, dom, fileinfo, filter, hash, mbstring,
+openssl, PDO, pdo_mysql, session, tokenizer, xml
+```
 
-Điểm và doanh số chỉ ghi nhận khi đơn đã thanh toán/hoàn tất. Giao dịch loyalty chống cộng điểm trùng cho cùng một đơn.
+Nếu dùng SQLite, bật thêm `pdo_sqlite`.
 
-## 6. Cài đặt nhanh bằng SQLite
+## 4. Cài nhanh bằng Windows + XAMPP
 
-### Yêu cầu
+### Bước 1: tải mã nguồn
 
-- PHP 8.3 trở lên và các extension Laravel thông dụng.
-- Composer 2.
-- Node.js 20 trở lên và npm.
+Mở PowerShell hoặc Command Prompt:
+
+```bat
+cd C:\xampp\htdocs
+git clone https://github.com/oanhkv/Viettel-sim.git viettel-sim
+cd viettel-sim
+```
+
+Có thể đặt project ở thư mục khác; không bắt buộc phải nằm trong `htdocs` nếu chạy bằng `php artisan serve`.
+
+### Bước 2: bật cơ sở dữ liệu
+
+1. Mở **XAMPP Control Panel**.
+2. Bật **MySQL**. Apache không bắt buộc nếu dùng Laravel development server.
+3. Mở `http://localhost/phpmyadmin`.
+4. Tạo database rỗng tên `sim_viettel`, collation `utf8mb4_unicode_ci`.
+
+### Bước 3: cấu hình môi trường
+
+```bat
+copy .env.example .env
+```
+
+Mặc định `.env.example` đã phù hợp với XAMPP thông dụng:
+
+```dotenv
+APP_URL=http://127.0.0.1:8001
+APP_TIMEZONE=Asia/Ho_Chi_Minh
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sim_viettel
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Nếu MySQL của bạn có mật khẩu hoặc chạy cổng khác, sửa lại `.env` trước khi cài.
+
+### Bước 4: chạy bộ cài tự động
+
+```bat
+scripts\setup-xampp-windows.bat
+```
+
+Bộ cài sẽ tự động:
+
+1. Kiểm tra PHP, Composer, Node.js và npm.
+2. Cài thư viện PHP bằng Composer.
+3. Cài thư viện frontend bằng npm.
+4. Tạo `APP_KEY`.
+5. Tạo liên kết `public/storage`.
+6. Chạy migrations và seed dữ liệu mẫu.
+7. Build CSS/JavaScript production.
+
+### Bước 5: chạy website
+
+Nếu XAMPP PHP nằm tại `C:\xampp\php`:
+
+```bat
+C:\xampp\php\php.exe artisan serve --host=127.0.0.1 --port=8001
+```
+
+Hoặc khi PHP đã có trong PATH:
+
+```bat
+php artisan serve --host=127.0.0.1 --port=8001
+```
+
+Mở:
+
+- Website bán hàng: `http://127.0.0.1:8001`
+- Trang quản trị: `http://127.0.0.1:8001/admin`
+- phpMyAdmin: `http://localhost/phpmyadmin`
+
+> Nếu chạy bằng Apache thay vì `artisan serve`, DocumentRoot/VirtualHost phải trỏ tới thư mục `public`, không trỏ trực tiếp vào thư mục gốc của project.
+
+## 5. Cài nhanh trên Linux/macOS
+
+Bật MySQL/MariaDB, tạo database `sim_viettel`, sau đó:
+
+```bash
+git clone https://github.com/oanhkv/Viettel-sim.git viettel-sim
+cd viettel-sim
+cp .env.example .env
+bash scripts/setup-linux-macos.sh
+php artisan serve --host=127.0.0.1 --port=8001
+```
+
+Cấp quyền chạy trực tiếp nếu cần:
+
+```bash
+chmod +x scripts/setup-linux-macos.sh
+./scripts/setup-linux-macos.sh
+```
+
+## 6. Hai cách khởi tạo cơ sở dữ liệu
+
+### Cách A — Migration + Seeder, khuyến nghị cho lập trình
+
+Tạo database rỗng `sim_viettel`, cấu hình `.env`, rồi chạy:
+
+```bash
+php artisan migrate --seed
+```
+
+Muốn xóa toàn bộ dữ liệu và tạo lại từ đầu:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+> `migrate:fresh` xóa toàn bộ bảng hiện tại. Không dùng trên database đang có dữ liệu cần giữ.
+
+### Cách B — Nhập file SQL bằng phpMyAdmin
+
+File đã đóng gói:
+
+```text
+database/sql/sim_viettel.sql
+```
+
+File gồm 34 bảng, khóa chính, khóa ngoại, chỉ mục và dữ liệu demo hoàn chỉnh.
+
+1. Mở phpMyAdmin.
+2. Chọn **Import/Nhập**.
+3. Chọn `database/sql/sim_viettel.sql`.
+4. Thực hiện import.
+5. Cài thư viện nhưng bỏ qua migration/seeder:
+
+```bat
+scripts\setup-xampp-windows.bat --skip-db
+```
+
+Hoặc trên Linux/macOS:
+
+```bash
+bash scripts/setup-linux-macos.sh --skip-db
+```
+
+Chi tiết thêm: [`database/sql/README.md`](database/sql/README.md).
+
+## 7. Cài thủ công
+
+Nếu không dùng script tự động:
 
 ```bash
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate:fresh --seed
-npm install
+php artisan config:clear
+php artisan storage:link
+php artisan migrate --seed
+npm ci
 npm run build
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=8001
 ```
 
-Mở `http://127.0.0.1:8000`.
+Trên Windows thay `cp` bằng:
 
-## 7. Chạy bằng XAMPP/MySQL
-
-Có thể quản lý cơ sở dữ liệu hoàn toàn bằng **XAMPP/phpMyAdmin**.
-
-1. Cài XAMPP và bật Apache + MySQL.
-2. Truy cập phpMyAdmin, tạo database `viettel_sim_store`, collation `utf8mb4_unicode_ci`.
-3. Sao chép `.env.example` thành `.env`, sau đó cấu hình:
-
-```dotenv
-APP_URL=http://localhost:8000
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=viettel_sim_store
-DB_USERNAME=root
-DB_PASSWORD=
+```bat
+copy .env.example .env
 ```
 
-4. Chạy:
+Khi phát triển frontend và muốn tự động cập nhật giao diện:
 
 ```bash
-composer install
-php artisan key:generate
-php artisan config:clear
-php artisan migrate:fresh --seed
-npm install
-npm run build
-php artisan serve
+npm run dev
 ```
 
-> XAMPP phải dùng PHP **8.3+**. Nếu XAMPP dùng PHP cũ hơn, hãy nâng cấp XAMPP hoặc chạy Artisan bằng PHP 8.3+ bên ngoài; MySQL/phpMyAdmin của XAMPP vẫn sử dụng bình thường.
+Mở một terminal khác để chạy Laravel:
 
-## 8. Tài khoản và dữ liệu mẫu
+```bash
+php artisan serve --host=127.0.0.1 --port=8001
+```
 
-| Tài khoản | Email | Mật khẩu |
+## 8. Chạy bằng SQLite
+
+Sửa `.env`:
+
+```dotenv
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
+```
+
+Tạo file database và chạy migration:
+
+```bash
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item database/database.sqlite -ItemType File -Force
+php artisan migrate:fresh --seed
+```
+
+## 9. Chạy MySQL bằng Docker
+
+`compose.yaml` chỉ khởi tạo MySQL và Adminer; PHP/Laravel vẫn chạy trên máy:
+
+```bash
+docker compose up -d
+```
+
+Cấu hình `.env` khi dùng Docker Compose:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=sim_viettel
+DB_USERNAME=viettel
+DB_PASSWORD=secret
+```
+
+Adminer: `http://127.0.0.1:8080`.
+
+## 10. Tài khoản và dữ liệu mẫu
+
+| Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Quản trị tối cao | `admin@viettel-sim.vn` | `Admin@123` |
 | Quản lý kinh doanh | `manager@viettel-sim.vn` | `Manager@123` |
@@ -154,21 +308,31 @@ php artisan serve
 | Chăm sóc khách hàng | `support@viettel-sim.vn` | `Staff@123` |
 | Khách hàng mẫu | `customer@viettel-sim.vn` | `Customer@123` |
 
-Seeder tạo 18 người dùng, 11 vai trò, 28 quyền, 30 SIM, 5 danh mục, 3 kho, đơn hàng, thanh toán, coupon, 4 bài viết, 3 khuyến mại, 4 hạng hội viên, CMS, hội thoại CSKH và cấu hình mẫu.
+Dữ liệu mẫu chính:
+
+- 18 người dùng.
+- 11 vai trò và 28 quyền.
+- 5 danh mục, 3 kho và 30 SIM.
+- 14 đơn hàng mẫu.
+- 6 bài viết và 6 chương trình khuyến mại.
+- 4 hạng hội viên.
+- Dữ liệu CMS, coupon, thanh toán, thông báo và hội thoại CSKH.
 
 Mã giảm giá mẫu: `VIETTEL100`, `SO10`.
 
-## 9. Thanh toán VNPAY/MoMo
+> Các mật khẩu trên chỉ dành cho môi trường demo. Phải đổi hoặc xóa tài khoản mẫu trước khi triển khai thật.
 
-Mặc định `.env`:
+## 11. Thanh toán VNPAY/MoMo
+
+Mặc định hệ thống dùng chế độ demo:
 
 ```dotenv
 PAYMENT_DEMO_MODE=true
 ```
 
-Chế độ demo vẫn chạy đủ quy trình: tạo payment, xác nhận, cập nhật đơn, xuất kho, thông báo và tích điểm.
+Chế độ này vẫn thực hiện luồng tạo giao dịch, cập nhật đơn, xuất kho, gửi thông báo và tích điểm nhưng không gọi cổng thanh toán thật.
 
-Khi dùng sandbox/production thật:
+Khi dùng sandbox/production:
 
 ```dotenv
 PAYMENT_DEMO_MODE=false
@@ -183,40 +347,113 @@ MOMO_SECRET_KEY=
 MOMO_ENDPOINT=https://test-payment.momo.vn/v2/gateway/api/create
 ```
 
-`APP_URL` phải là HTTPS công khai để cổng thanh toán gọi return URL/IPN. Khóa bí mật chỉ đặt trong `.env`, không lưu database hoặc commit Git.
+Không commit khóa bí mật lên Git. `APP_URL` cần là URL HTTPS công khai nếu cổng thanh toán phải gọi return URL/IPN từ Internet.
 
-## 10. REST API v1
+## 12. REST API v1
+
+Các endpoint chính:
 
 - `GET /api/v1/categories`
 - `GET /api/v1/sims`
 - `GET /api/v1/sims/{phone_number}`
 - `POST /api/v1/orders`
 
+Ví dụ:
+
 ```http
 GET /api/v1/sims?search=6868&prefix=098&type=prepaid&min_price=500000&max_price=5000000
 Accept: application/json
 ```
 
-Chi tiết: [`docs/API.md`](docs/API.md).
+Tài liệu API: [`docs/API.md`](docs/API.md).
 
-## 11. Kiểm thử và chất lượng
+## 13. Kiểm thử và kiểm tra chất lượng
 
 ```bash
 vendor/bin/pint --test
 php artisan test --compact
+npm run build
 composer audit --no-interaction
 npm audit
+```
+
+Trạng thái hiện tại: **39 tests / 155 assertions** đã chạy thành công.
+
+Các nhóm test bao phủ catalog, checkout, API, RBAC, báo cáo, CMS, thông báo, validation tiếng Việt, loyalty, chat/CSKH và VNPAY/MoMo.
+
+## 14. Lệnh thường dùng
+
+```bash
+# Xóa cache cấu hình/view/route
+php artisan optimize:clear
+
+# Tạo lại dữ liệu demo
+php artisan migrate:fresh --seed
+
+# Xem danh sách route
+php artisan route:list
+
+# Chạy queue worker nếu chuyển QUEUE_CONNECTION khỏi sync/database demo
+php artisan queue:work
+
+# Build giao diện production
 npm run build
 ```
 
-Bộ test hiện có **28 test / 99 assertions**, bao phủ catalog, checkout, API, RBAC, CMS, thông báo, loyalty, CSKH, VNPAY/MoMo và nghiệp vụ trả SIM về kho.
+## 15. Xử lý lỗi thường gặp
 
-## 12. Cấu trúc thư mục
+### `could not find driver`
+
+Bật `pdo_mysql` trong `php.ini`, sau đó khởi động lại terminal/Apache. Với XAMPP, kiểm tra file `C:\xampp\php\php.ini`.
+
+### `Access denied for user` hoặc `Connection refused`
+
+- Bật MySQL trong XAMPP.
+- Kiểm tra `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` trong `.env`.
+- Chạy `php artisan config:clear` sau khi sửa `.env`.
+
+### `Unknown database 'sim_viettel'`
+
+Tạo database `sim_viettel` trong phpMyAdmin trước khi chạy migration, hoặc import file SQL đã đóng gói.
+
+### Trang không có CSS/JavaScript
+
+```bash
+npm ci
+npm run build
+php artisan optimize:clear
+```
+
+### Không hiển thị ảnh upload
+
+```bash
+php artisan storage:link
+```
+
+Trên Windows, chạy Terminal bằng quyền phù hợp nếu hệ điều hành không cho tạo symbolic link.
+
+### Cổng `8001` đang được sử dụng
+
+Dùng cổng khác và cập nhật `APP_URL`:
+
+```bash
+php artisan serve --port=8002
+```
+
+### Lỗi 419/CSRF sau khi đổi URL
+
+Xóa cookie localhost, kiểm tra `APP_URL`, sau đó:
+
+```bash
+php artisan optimize:clear
+```
+
+## 16. Cấu trúc thư mục
 
 ```text
 app/
-├── Actions/                         # Tạo đơn, hoàn tất thanh toán, đổi trạng thái
-├── Enums/                           # Trạng thái và kiểu nghiệp vụ
+├── Actions/                         # Tạo đơn, thanh toán, đổi trạng thái
+├── Enums/                           # Enum trạng thái và kiểu nghiệp vụ
 ├── Http/
 │   ├── Controllers/Admin/           # Trung tâm quản trị
 │   ├── Controllers/Api/V1/          # REST API
@@ -225,21 +462,42 @@ app/
 │   └── Resources/                   # JSON Resource
 ├── Models/                          # Eloquent model và quan hệ
 ├── Notifications/                   # Thông báo đơn hàng/CSKH
-└── Services/                        # Cart, loyalty, permission, payment
+└── Services/                        # Cart, loyalty, permission, report, payment
 database/
 ├── factories/
 ├── migrations/
-└── seeders/
+├── seeders/
+└── sql/sim_viettel.sql              # Gói database MySQL/MariaDB
 resources/views/
 ├── account/                         # Tài khoản, hội viên, thông báo, hỗ trợ
 ├── admin/                           # Các module quản trị
 ├── catalog/ checkout/ cart/         # Luồng mua hàng
 ├── news/ promotions/ support/       # Nội dung và CSKH
-└── layouts/                         # Layout user/admin
+└── layouts/                         # Layout khách hàng/admin
+scripts/
+├── setup-linux-macos.sh
+└── setup-xampp-windows.bat
 routes/
 ├── web.php
 └── api.php
 tests/Feature/                       # Kiểm thử nghiệp vụ và phân quyền
 ```
 
-Tài liệu phân tích, use case, kiến trúc, ERD và quy tắc nghiệp vụ: [`docs/PHAN_TICH_THIET_KE.md`](docs/PHAN_TICH_THIET_KE.md).
+## 17. Tài liệu dự án
+
+- Phân tích, use case, kiến trúc và ERD: [`docs/PHAN_TICH_THIET_KE.md`](docs/PHAN_TICH_THIET_KE.md)
+- Tài liệu REST API: [`docs/API.md`](docs/API.md)
+- Hướng dẫn file SQL: [`database/sql/README.md`](database/sql/README.md)
+
+## 18. Quy trình cập nhật mã nguồn
+
+```bash
+git pull origin main
+composer install
+npm ci
+php artisan migrate --force
+php artisan optimize:clear
+npm run build
+```
+
+Không chạy `migrate:fresh` khi muốn giữ dữ liệu hiện có.
