@@ -13,6 +13,7 @@ use App\Enums\UserStatus;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CustomerMembership;
+use App\Models\Address;
 use App\Models\InventoryTransaction;
 use App\Models\MembershipTier;
 use App\Models\Order;
@@ -76,6 +77,16 @@ class DatabaseSeeder extends Seeder
             'status' => UserStatus::Active,
         ]);
         $customers = User::factory()->count(11)->create()->prepend($demoCustomer);
+        Address::create([
+            'user_id' => $demoCustomer->id,
+            'recipient_name' => $demoCustomer->name,
+            'phone' => $demoCustomer->phone,
+            'province' => 'TP. Hồ Chí Minh',
+            'district' => 'Quận 10',
+            'ward' => 'Phường 12',
+            'address_line' => '285 Cách Mạng Tháng Tám',
+            'is_default' => true,
+        ]);
         $this->seedRolesAndPermissions($admin, $manager, $employees, $customers);
 
         $categories = collect([
