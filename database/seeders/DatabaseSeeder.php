@@ -160,7 +160,13 @@ class DatabaseSeeder extends Seeder
             ['Đà Nẵng', 'Hải Châu', 'Phường Hải Châu', '95 Hùng Vương'],
             ['Cần Thơ', 'Ninh Kiều', 'Phường Tân An', '22 Hòa Bình'],
         ];
-        $soldSims = Sim::query()->with('category:id,name')->limit(14)->get();
+        // Keep featured SIMs available so the storefront always has products to showcase.
+        $soldSims = Sim::query()
+            ->with('category:id,name')
+            ->where('is_featured', false)
+            ->orderBy('id')
+            ->limit(14)
+            ->get();
         foreach ($soldSims as $index => $sim) {
             $customer = $customers[$index % $customers->count()];
             $paid = $index < 12;
