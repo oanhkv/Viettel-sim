@@ -24,6 +24,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
@@ -56,6 +57,10 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/dang-nhap', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
     Route::get('/dang-ky', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/dang-ky', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/quen-mat-khau', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/quen-mat-khau', [PasswordResetController::class, 'sendLink'])->middleware('throttle:password-reset')->name('password.email');
+    Route::get('/dat-lai-mat-khau/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/dat-lai-mat-khau', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset')->name('password.store');
 });
 Route::post('/dang-xuat', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
