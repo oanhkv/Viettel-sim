@@ -53,7 +53,6 @@
                     ['catalog.index', 'Kho SIM'],
                     ['promotions.index', 'Khuyến mại'],
                     ['news.index', 'Tin tức'],
-                    ['support.create', 'Hỗ trợ'],
                 ] as [$routeName, $label])
                     <a href="{{ route($routeName) }}" class="rounded-full px-4 py-2.5 {{ request()->routeIs($routeName) ? 'bg-white text-brand-600 shadow-sm' : 'hover:bg-white hover:text-slate-950' }}">
                         {{ $label }}
@@ -87,12 +86,14 @@
                             ['catalog.index', 'Kho SIM', '02'],
                             ['promotions.index', 'Khuyến mại', '03'],
                             ['news.index', 'Tin tức', '04'],
-                            ['support.create', 'Hỗ trợ', '05'],
                         ] as [$routeName, $label, $number])
                             <a class="flex items-center justify-between rounded-2xl px-4 py-3.5 font-bold hover:bg-slate-50" href="{{ route($routeName) }}">
                                 {{ $label }} <small class="text-slate-300">{{ $number }}</small>
                             </a>
                         @endforeach
+                        <button type="button" data-open-chat class="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left font-bold hover:bg-slate-50">
+                            Chat với chuyên viên <small class="text-slate-300">05</small>
+                        </button>
                         @guest
                             <a class="mt-2 block rounded-2xl bg-brand-600 px-4 py-3.5 text-center font-black text-white" href="{{ route('login') }}">Đăng nhập tài khoản</a>
                         @else
@@ -134,7 +135,7 @@
                         <a class="hover:text-white" href="{{ route('catalog.index') }}">Kho SIM số</a>
                         <a class="hover:text-white" href="{{ route('promotions.index') }}">Khuyến mại</a>
                         <a class="hover:text-white" href="{{ route('news.index') }}">Tin tức</a>
-                        <a class="hover:text-white" href="{{ route('support.create') }}">Trung tâm hỗ trợ</a>
+                        <button type="button" data-open-chat class="text-left hover:text-white">Chat với chuyên viên</button>
                     </div>
                 </div>
                 <div>

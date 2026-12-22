@@ -98,9 +98,9 @@ class DatabaseSeeder extends Seeder
         ])->map(fn (array $data): Category => Category::create([...$data, 'is_active' => true]));
 
         $warehouses = collect([
-            ['code' => 'KHO-HCM01', 'name' => 'Kho trung tâm TP. Hồ Chí Minh', 'phone' => '02862556688', 'address' => '285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh', 'manager_id' => $manager->id],
-            ['code' => 'KHO-HN01', 'name' => 'Kho trung tâm Hà Nội', 'phone' => '02462556688', 'address' => '1 Giang Văn Minh, Ba Đình, Hà Nội', 'manager_id' => $admin->id],
-            ['code' => 'KHO-DN01', 'name' => 'Kho khu vực Đà Nẵng', 'phone' => '02366255668', 'address' => '95 Hùng Vương, Hải Châu, Đà Nẵng', 'manager_id' => $manager->id],
+            ['code' => 'KHO-HCM01', 'name' => 'Cửa hàng Viettel Quận 10', 'phone' => '02862556688', 'address' => '285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh', 'province' => 'TP. Hồ Chí Minh', 'district' => 'Quận 10', 'latitude' => 10.7769000, 'longitude' => 106.6810000, 'opening_hours' => '08:00–20:00, Thứ Hai–Chủ nhật', 'is_pickup_point' => true, 'manager_id' => $manager->id],
+            ['code' => 'KHO-HN01', 'name' => 'Cửa hàng Viettel Ba Đình', 'phone' => '02462556688', 'address' => '1 Giang Văn Minh, Ba Đình, Hà Nội', 'province' => 'Hà Nội', 'district' => 'Ba Đình', 'latitude' => 21.0314000, 'longitude' => 105.8237000, 'opening_hours' => '08:00–20:00, Thứ Hai–Chủ nhật', 'is_pickup_point' => true, 'manager_id' => $admin->id],
+            ['code' => 'KHO-DN01', 'name' => 'Cửa hàng Viettel Hải Châu', 'phone' => '02366255668', 'address' => '95 Hùng Vương, Hải Châu, Đà Nẵng', 'province' => 'Đà Nẵng', 'district' => 'Hải Châu', 'latitude' => 16.0678000, 'longitude' => 108.2208000, 'opening_hours' => '08:00–20:00, Thứ Hai–Chủ nhật', 'is_pickup_point' => true, 'manager_id' => $manager->id],
         ])->map(fn (array $data): Warehouse => Warehouse::create([...$data, 'is_active' => true]));
 
         $this->call(ServicePackageSeeder::class);

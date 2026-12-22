@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\DeliveryMethod;
 use App\Enums\FulfillmentType;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
@@ -55,7 +56,10 @@ class CreateOrderAction
                 $hasEsims => FulfillmentType::Esim,
                 default => FulfillmentType::Physical,
             };
-            $shippingFee = $hasPhysicalSims && $subtotal < 1000000 ? 30000 : 0;
+            $deliveryMethod = $hasPhysicalSims
+                ? DeliveryMethod::from($data['delivery_method'] ?? DeliveryMethod::Shipping->value)
+                : DeliveryMethod::Digital;
+            $shippingFee = $deliveryMethod === DeliveryMethod::Shipping && $subtotal < 1000000 ? 30000 : 0;
             $paymentMethod = PaymentMethod::from($data['payment_method']);
 
             $order = Order::create([
@@ -67,10 +71,14 @@ class CreateOrderAction
                 'customer_email' => $data['customer_email'],
                 'customer_phone' => $data['customer_phone'],
                 'fulfillment_type' => $fulfillmentType,
+                'delivery_method' => $deliveryMethod,
                 'province' => $data['province'] ?? '',
                 'district' => $data['district'] ?? '',
                 'ward' => $data['ward'] ?? '',
                 'address_line' => $data['address_line'] ?? '',
+                'pickup_warehouse_id' => $deliveryMethod === DeliveryMethod::StorePickup
+                    ? $data['pickup_warehouse_id']
+                    : null,
                 'delivery_email' => $data['delivery_email'] ?? $data['customer_email'],
                 'device_model' => $data['device_model'] ?? null,
                 'preferred_delivery_time' => $data['preferred_delivery_time'] ?? null,

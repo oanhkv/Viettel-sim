@@ -23,9 +23,18 @@ class AccountController extends Controller
     public function show(Request $request, Order $order): View
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        $order->load(['items', 'payments']);
+        $order->load(['items', 'payments', 'pickupWarehouse']);
 
         return view('account.show', compact('order'));
+    }
+
+    public function loginHistory(Request $request): View
+    {
+        $loginHistories = $request->user()->loginHistories()
+            ->latest('logged_in_at')
+            ->paginate(15);
+
+        return view('account.login-history', compact('loginHistories'));
     }
 
     public function membership(Request $request, LoyaltyService $loyaltyService): View

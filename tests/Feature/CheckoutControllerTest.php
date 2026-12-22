@@ -180,4 +180,60 @@ class CheckoutControllerTest extends TestCase
         $this->assertDatabaseHas('order_items', ['sim_id' => $physical->id, 'fulfillment_type' => 'physical']);
         $this->assertDatabaseHas('order_items', ['sim_id' => $esim->id, 'fulfillment_type' => 'esim']);
     }
+
+    public function test_store_pickup_requires_store_and_has_no_shipping_fee(): void
+    {
+        $store = Warehouse::factory()->create(['is_pickup_point' => true, 'is_active' => true]);
+        $sim = Sim::factory()->for($store)->create(['sim_type' => SimType::Prepaid, 'price' => 350000]);
+        $payload = [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'delivery_method' => 'store_pickup',
+            'payment_method' => 'cod',
+            'physical_sim_confirmation' => '1',
+            'identity_verification_consent' => '1',
+            'terms' => '1',
+        ];
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])
+            ->post(route('checkout.store'), $payload)
+            ->assertInvalid(['pickup_warehouse_id']);
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])
+            ->post(route('checkout.store'), [...$payload, 'pickup_warehouse_id' => $store->id])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('orders', [
+            'delivery_method' => 'store_pickup',
+            'pickup_warehouse_id' => $store->id,
+            'shipping_fee' => 0,
+            'total' => 350000,
+        ]);
+    }
+
+    public function test_esim_order_uses_digital_delivery_method(): void
+    {
+        $sim = Sim::factory()->create(['sim_type' => SimType::Esim, 'price' => 350000]);
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])->post(route('checkout.store'), [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'delivery_email' => 'esim@example.com',
+            'device_model' => 'iPhone 15 Pro',
+            'esim_compatible' => '1',
+            'activation_consent' => '1',
+            'identity_verification_consent' => '1',
+            'payment_method' => 'vnpay',
+            'terms' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('orders', [
+            'fulfillment_type' => 'esim',
+            'delivery_method' => 'digital',
+            'shipping_fee' => 0,
+        ]);
+    }
 }

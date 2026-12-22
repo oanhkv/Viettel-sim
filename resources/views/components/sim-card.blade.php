@@ -3,7 +3,7 @@
     <div class="relative overflow-hidden bg-slate-950 p-5 text-white number-grid">
         <div class="absolute -top-20 -right-16 size-44 rounded-full bg-brand-600/50 blur-3xl transition duration-700 group-hover:scale-125"></div>
         <div class="relative flex items-center justify-between">
-            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-black tracking-[.15em] uppercase">Viettel {{ $sim->sim_type->label() }}</span>
+            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-black tracking-[.12em] uppercase">{{ $sim->sim_type->isEsim() ? 'eSIM · NHẬN QR' : 'SIM VẬT LÝ · '.$sim->sim_type->label() }}</span>
             @if($sim->is_featured)
                 <span class="rounded-full bg-brand-600 px-2.5 py-1.5 text-[9px] font-black">NỔI BẬT</span>
             @endif

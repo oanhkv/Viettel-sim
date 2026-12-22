@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\SimStatus;
+use App\Enums\SimType;
 use App\Models\Category;
 use App\Models\Sim;
 use App\Models\Warehouse;
@@ -38,5 +39,31 @@ class CatalogControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('&lt;script&gt;', false);
         $response->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_catalog_can_filter_physical_sims_and_esims_separately(): void
+    {
+        $physical = Sim::factory()->create(['phone_number' => '0988886868', 'sim_type' => SimType::Prepaid]);
+        $esim = Sim::factory()->create(['phone_number' => '0977777979', 'sim_type' => SimType::Esim]);
+
+        $this->get(route('catalog.index', ['format' => 'physical']))
+            ->assertOk()
+            ->assertSee($physical->formattedPhoneNumber())
+            ->assertDontSee($esim->formattedPhoneNumber());
+
+        $this->get(route('catalog.index', ['format' => 'esim']))
+            ->assertOk()
+            ->assertSee($esim->formattedPhoneNumber())
+            ->assertDontSee($physical->formattedPhoneNumber());
+    }
+
+    public function test_detail_expert_buttons_open_chat_instead_of_support_page(): void
+    {
+        $sim = Sim::factory()->create();
+
+        $this->get(route('catalog.show', $sim))
+            ->assertOk()
+            ->assertSee('data-open-chat', false)
+            ->assertDontSee('href="'.route('support.create').'"', false);
     }
 }

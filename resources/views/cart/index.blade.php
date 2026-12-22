@@ -58,7 +58,7 @@
                                 <div class="mt-4 grid gap-2 text-sm text-slate-500 sm:grid-cols-2">
                                     <p class="flex gap-2"><span class="text-brand-500">●</span>{{ $package?->data_benefit ?? $sim->data_allowance }}</p>
                                     <p class="flex gap-2"><span class="text-brand-500">●</span>{{ number_format($package?->price ?? $sim->monthly_fee) }}₫/{{ $package?->cycle_label ?? 'tháng' }}</p>
-                                    <p class="flex gap-2 sm:col-span-2"><span class="text-emerald-500">●</span>{{ $isEsim ? 'Nhận QR qua email, không chờ giao hàng' : 'Giao tận nơi và hỗ trợ đăng ký chính chủ' }}</p>
+                                    <p class="flex gap-2 sm:col-span-2"><span class="text-emerald-500">●</span>{{ $isEsim ? 'Nhận QR qua email, không chờ giao hàng' : 'Chọn giao tận nơi hoặc nhận tại cửa hàng Viettel' }}</p>
                                 </div>
                             </div>
                             <div class="flex flex-row items-center justify-between border-t border-slate-100 p-5 md:flex-col md:items-end md:justify-center md:border-t-0 md:border-l md:text-right">
@@ -71,7 +71,7 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     @if($hasPhysicalSims)
-                        <article class="rounded-[1.75rem] border border-sky-200 bg-sky-50 p-5"><div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-2xl bg-sky-600 text-white"><x-icon name="sim" class="size-5" /></span><div><strong class="text-slate-950">SIM vật lý</strong><p class="text-xs text-sky-800">Giao hàng và kích hoạt</p></div></div><ol class="mt-4 grid gap-2 text-xs leading-5 text-slate-600"><li>1. Xác nhận địa chỉ nhận hàng.</li><li>2. Chuẩn bị giấy tờ đăng ký chính chủ.</li><li>3. Kiểm tra đúng số trước khi kích hoạt.</li></ol></article>
+                        <article class="rounded-[1.75rem] border border-sky-200 bg-sky-50 p-5"><div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-2xl bg-sky-600 text-white"><x-icon name="sim" class="size-5" /></span><div><strong class="text-slate-950">SIM vật lý</strong><p class="text-xs text-sky-800">Giao tận nơi hoặc nhận tại cửa hàng</p></div></div><ol class="mt-4 grid gap-2 text-xs leading-5 text-slate-600"><li>1. Chọn hình thức nhận SIM phù hợp.</li><li>2. Chuẩn bị giấy tờ đăng ký chính chủ.</li><li>3. Kiểm tra đúng số trước khi kích hoạt.</li></ol></article>
                     @endif
                     @if($hasEsims)
                         <article class="rounded-[1.75rem] border border-violet-200 bg-violet-50 p-5"><div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-2xl bg-violet-600 text-white"><x-icon name="send" class="size-5" /></span><div><strong class="text-slate-950">eSIM kỹ thuật số</strong><p class="text-xs text-violet-800">Xác minh và nhận QR</p></div></div><ol class="mt-4 grid gap-2 text-xs leading-5 text-slate-600"><li>1. Kiểm tra thiết bị hỗ trợ eSIM.</li><li>2. Thanh toán trực tuyến và xác minh.</li><li>3. Nhận QR qua email để cài đặt.</li></ol></article>

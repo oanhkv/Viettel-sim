@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Actions\CreateOrderAction;
 use App\Enums\FulfillmentType;
 use App\Enums\PaymentMethod;
+use App\Enums\SimStatus;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\Order;
+use App\Models\Warehouse;
 use App\Services\CartService;
 use App\Services\Payments\PaymentManager;
 use Illuminate\Contracts\View\View;
@@ -43,6 +45,16 @@ class CheckoutController extends Controller
             'hasPhysicalSims' => $hasPhysicalSims,
             'fulfillmentType' => $fulfillmentType,
             'shippingFee' => $hasPhysicalSims && $subtotal < 1000000 ? 30000 : 0,
+            'pickupStores' => Warehouse::query()
+                ->where('is_active', true)
+                ->where('is_pickup_point', true)
+                ->withCount([
+                    'sims as available_sims_count' => fn ($query) => $query
+                        ->where('status', SimStatus::Available)
+                        ->where('is_active', true),
+                ])
+                ->orderBy('name')
+                ->get(),
             'paymentMethods' => collect(PaymentMethod::cases())
                 ->reject(fn (PaymentMethod $method): bool => $hasEsims && $method === PaymentMethod::Cod),
         ]);
@@ -80,7 +92,7 @@ class CheckoutController extends Controller
 
     public function success(Order $order): View
     {
-        $order->load('items');
+        $order->load(['items', 'pickupWarehouse']);
 
         return view('checkout.success', compact('order'));
     }

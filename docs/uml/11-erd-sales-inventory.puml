@@ -44,6 +44,12 @@ entity "warehouses" as warehouses {
   name : VARCHAR(255)
   phone : VARCHAR(15)
   address : VARCHAR(255)
+  province : VARCHAR(100)
+  district : VARCHAR(100)
+  latitude : DECIMAL(10,7)
+  longitude : DECIMAL(10,7)
+  opening_hours : VARCHAR(100)
+  is_pickup_point : BOOLEAN
   manager_id : BIGINT <<FK, NULL>>
   is_active : BOOLEAN
   created_at : TIMESTAMP
@@ -166,10 +172,12 @@ entity "orders" as orders {
   customer_email : VARCHAR(255)
   customer_phone : VARCHAR(15)
   fulfillment_type : VARCHAR(20)
+  delivery_method : VARCHAR(20)
   province : VARCHAR(255)
   district : VARCHAR(255)
   ward : VARCHAR(255)
   address_line : VARCHAR(255)
+  pickup_warehouse_id : BIGINT <<FK, NULL>>
   delivery_email : VARCHAR(255)
   device_model : VARCHAR(255)
   preferred_delivery_time : VARCHAR(100)
@@ -240,6 +248,7 @@ users ||--o{ addresses : "user_id"
 
 categories ||--o{ sims : "category_id"
 warehouses ||--o{ sims : "warehouse_id"
+warehouses |o--o{ orders : "pickup_warehouse_id"
 service_packages |o--o{ sims : "service_package_id"
 warehouses ||--o{ inventory_transactions : "warehouse_id"
 sims ||--o{ inventory_transactions : "sim_id"
@@ -261,6 +270,7 @@ note bottom of orders
   payment_method: cod | vnpay | momo
   payment_status: pending | paid | failed | refunded
   fulfillment_type: physical | esim | mixed
+  delivery_method: shipping | store_pickup | digital
 end note
 
 note bottom of sims

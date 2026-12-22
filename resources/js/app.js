@@ -41,6 +41,130 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    document.querySelectorAll('[data-delivery-section]').forEach((section) => {
+        const form = section.closest('form');
+        const methodInputs = [...section.querySelectorAll('input[name="delivery_method"]')];
+        const shippingFields = section.querySelector('[data-shipping-fields]');
+        const pickupFields = section.querySelector('[data-pickup-fields]');
+        const shippingRequired = [...section.querySelectorAll('[data-shipping-required]')];
+        const pickupInputs = [...section.querySelectorAll('input[name="pickup_warehouse_id"]')];
+        const stores = [...section.querySelectorAll('[data-pickup-store]')];
+        const storeList = section.querySelector('[data-pickup-store-list]');
+        const recommendation = section.querySelector('[data-store-recommendation]');
+        const locationButton = section.querySelector('[data-use-location]');
+        const feeElement = form?.querySelector('[data-delivery-fee]');
+        const feeLabel = form?.querySelector('[data-delivery-fee-label]');
+        const totalElement = form?.querySelector('[data-checkout-total]');
+
+        const normalize = (value = '') => value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .toLocaleLowerCase('vi-VN')
+            .replace(/^(tp\.?|thanh pho|tinh|quan|huyen|thi xa)\s+/g, '')
+            .trim();
+
+        const money = (value) => `${new Intl.NumberFormat('vi-VN').format(value)}₫`;
+
+        const markNearest = (store, message) => {
+            stores.forEach((item) => item.querySelector('[data-nearest-badge]')?.classList.add('hidden'));
+            store?.querySelector('[data-nearest-badge]')?.classList.remove('hidden');
+            if (store && storeList) storeList.prepend(store);
+            if (recommendation) recommendation.textContent = message;
+        };
+
+        const recommendByAddress = () => {
+            if (!stores.length) return;
+            const province = normalize(form?.elements.namedItem('province')?.value || '');
+            const district = normalize(form?.elements.namedItem('district')?.value || '');
+            const ranked = stores.map((store, index) => {
+                const storeProvince = normalize(store.dataset.province);
+                const storeDistrict = normalize(store.dataset.district);
+                let score = 0;
+                if (province && storeProvince && (province.includes(storeProvince) || storeProvince.includes(province))) score += 100;
+                if (district && storeDistrict && (district.includes(storeDistrict) || storeDistrict.includes(district))) score += 40;
+                return { store, score, index };
+            }).sort((a, b) => b.score - a.score || a.index - b.index);
+            ranked.reverse().forEach(({ store }) => storeList?.prepend(store));
+            const nearest = ranked[0]?.store;
+            const matched = (ranked[0]?.score || 0) > 0;
+            markNearest(
+                nearest,
+                matched
+                    ? `Đề xuất: ${nearest.querySelector('strong')?.textContent?.trim()} phù hợp nhất với địa chỉ của bạn.`
+                    : 'Chưa xác định được khu vực chính xác. Hệ thống đang hiển thị các cửa hàng đang phục vụ để bạn lựa chọn.',
+            );
+            if (!pickupInputs.some((input) => input.checked)) nearest?.querySelector('input[name="pickup_warehouse_id"]')?.click();
+        };
+
+        const setMethod = () => {
+            const method = methodInputs.find((input) => input.checked)?.value || 'shipping';
+            const pickup = method === 'store_pickup';
+            shippingFields?.classList.toggle('hidden', pickup);
+            pickupFields?.classList.toggle('hidden', !pickup);
+            shippingRequired.forEach((field) => {
+                field.required = !pickup;
+            });
+            pickupInputs.forEach((field) => {
+                field.required = pickup;
+            });
+
+            const shippingFee = pickup ? 0 : Number(feeElement?.dataset.shippingFee || 0);
+            if (feeElement) {
+                feeElement.textContent = shippingFee ? money(shippingFee) : 'Miễn phí';
+                feeElement.classList.toggle('text-emerald-600', shippingFee === 0);
+            }
+            if (feeLabel) feeLabel.textContent = pickup ? 'Nhận tại cửa hàng' : 'Phí giao SIM vật lý';
+            if (totalElement) totalElement.textContent = money(Number(totalElement.dataset.subtotal || 0) + shippingFee);
+            if (pickup) recommendByAddress();
+        };
+
+        methodInputs.forEach((input) => input.addEventListener('change', setMethod));
+        ['province', 'district', 'address_line'].forEach((name) => {
+            form?.elements.namedItem(name)?.addEventListener('input', () => {
+                if (methodInputs.find((input) => input.checked)?.value === 'store_pickup') recommendByAddress();
+            });
+        });
+
+        locationButton?.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                if (recommendation) recommendation.textContent = 'Trình duyệt này không hỗ trợ xác định vị trí. Vui lòng chọn cửa hàng theo địa chỉ.';
+                return;
+            }
+            locationButton.disabled = true;
+            if (recommendation) recommendation.textContent = 'Đang xác định cửa hàng gần vị trí hiện tại…';
+            navigator.geolocation.getCurrentPosition(({ coords }) => {
+                const toRadians = (degree) => degree * Math.PI / 180;
+                const distance = (lat, lng) => {
+                    const dLat = toRadians(lat - coords.latitude);
+                    const dLng = toRadians(lng - coords.longitude);
+                    const a = Math.sin(dLat / 2) ** 2
+                        + Math.cos(toRadians(coords.latitude)) * Math.cos(toRadians(lat)) * Math.sin(dLng / 2) ** 2;
+                    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                };
+                const ranked = stores
+                    .map((store) => ({
+                        store,
+                        distance: distance(Number(store.dataset.latitude), Number(store.dataset.longitude)),
+                    }))
+                    .filter((item) => Number.isFinite(item.distance))
+                    .sort((a, b) => a.distance - b.distance);
+                ranked.slice().reverse().forEach(({ store }) => storeList?.prepend(store));
+                const nearest = ranked[0];
+                if (nearest) {
+                    markNearest(nearest.store, `Cửa hàng gần vị trí hiện tại nhất, cách khoảng ${nearest.distance.toFixed(1)} km.`);
+                    nearest.store.querySelector('input[name="pickup_warehouse_id"]')?.click();
+                }
+                locationButton.disabled = false;
+            }, () => {
+                if (recommendation) recommendation.textContent = 'Không thể lấy vị trí. Vui lòng cho phép truy cập vị trí hoặc chọn cửa hàng theo địa chỉ.';
+                locationButton.disabled = false;
+            }, { enableHighAccuracy: false, timeout: 10000 });
+        });
+
+        setMethod();
+    });
+
     const fieldLabels = {
         name: 'họ và tên',
         email: 'địa chỉ email',
@@ -60,6 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
         message: 'nội dung',
         terms: 'điều khoản mua hàng',
         payment_method: 'phương thức thanh toán',
+        delivery_method: 'hình thức nhận SIM',
+        pickup_warehouse_id: 'cửa hàng nhận SIM',
         category_id: 'danh mục SIM',
         warehouse_id: 'kho lưu trữ',
         sku: 'mã sản phẩm',
@@ -487,6 +613,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         chat.querySelector('[data-chat-open]')?.addEventListener('click', open);
         chat.querySelector('[data-chat-close]')?.addEventListener('click', close);
+        document.querySelectorAll('[data-open-chat]').forEach((trigger) => {
+            trigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                open();
+            });
+        });
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();

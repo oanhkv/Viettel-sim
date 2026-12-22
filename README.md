@@ -31,15 +31,15 @@ Dự án tuân thủ MVC của Laravel:
 ### Website khách hàng
 
 - Trang chủ thương mại điện tử với banner động, bộ sưu tập SIM, quảng cáo, tin tức và khuyến mại.
-- Tìm kiếm/lọc SIM theo đầu số, dạng số, loại SIM, danh mục, giá và từ khóa.
+- Tìm kiếm/lọc SIM theo đầu số, dạng số, danh mục, giá, từ khóa và phân loại rõ SIM vật lý/eSIM.
 - Chi tiết SIM có chính sách gói cước dài, data, thoại, SMS, tiện ích, ứng dụng ưu đãi, cam kết, hướng dẫn và đặc quyền.
 - Giỏ hàng và checkout hiện đại, tự điền hồ sơ/địa chỉ mặc định, chỉ mở biểu mẫu khi khách muốn thay đổi.
-- Tách riêng quy trình SIM vật lý và eSIM: giao hàng, thiết bị tương thích, email nhận QR, xác minh và kích hoạt.
+- Tách riêng quy trình SIM vật lý và eSIM: giao tận nơi, nhận tại cửa hàng gần địa chỉ, thiết bị tương thích, email nhận QR, xác minh và kích hoạt.
 - Thanh toán COD, VNPAY, MoMo; có chế độ mô phỏng để thuyết trình.
-- Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ và lịch sử đơn hàng.
+- Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ, lịch sử đơn hàng và lịch sử đăng nhập theo thiết bị/IP.
 - Hội viên, điểm thưởng, quyền lợi theo hạng và lịch sử tích/điều chỉnh điểm.
 - Trung tâm thông báo đã đọc/chưa đọc, điều hướng đúng nội dung liên quan.
-- Tin tức, khuyến mại, trang hỗ trợ và cửa sổ chat trực tiếp với nhân viên.
+- Tin tức, khuyến mại và cửa sổ chat trực tiếp là kênh hỗ trợ chính trên trang bán hàng.
 - Giao diện responsive, dark/light mode và validation tiếng Việt.
 
 ### Trung tâm quản trị
@@ -48,7 +48,7 @@ Dự án tuân thủ MVC của Laravel:
 - Quản lý SIM, giá, gói cước chuẩn hóa, trạng thái, kho và lịch sử giao dịch kho.
 - Quản lý đơn hàng, thanh toán, quy trình xử lý và trả SIM về kho khi hủy.
 - Quản lý khách hàng, nhân sự, nhiều vai trò và ma trận quyền.
-- Quản lý kho, tin tức, khuyến mại, coupon, hội viên và điểm thưởng.
+- Quản lý kho, điểm nhận SIM, tọa độ/giờ phục vụ, tin tức, khuyến mại, coupon, hội viên và điểm thưởng.
 - CMS bố cục trang bán hàng, nội dung section, hình ảnh và thứ tự hiển thị.
 - Hộp thư CSKH, phân công nhân viên, trả lời chat và ghi chú nội bộ.
 - Cấu hình hệ thống, thương hiệu, SEO, tích hợp, mạng xã hội và bảo mật.

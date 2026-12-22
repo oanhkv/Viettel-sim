@@ -63,6 +63,11 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function loginHistories(): HasMany
+    {
+        return $this->hasMany(LoginHistory::class);
+    }
+
     public function managedWarehouses(): HasMany
     {
         return $this->hasMany(Warehouse::class, 'manager_id');

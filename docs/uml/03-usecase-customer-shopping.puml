@@ -34,7 +34,11 @@ rectangle "TRANG BÁN HÀNG" {
     usecase "Mua SIM" as Purchase
     usecase "Quản lý giỏ hàng" as Cart
     usecase "Kiểm tra SIM còn bán" as Availability
-    usecase "Nhập thông tin nhận hàng" as Shipping
+    usecase "Chọn cách nhận SIM vật lý" as Delivery
+    usecase "Giao SIM tận nơi" as Shipping
+    usecase "Nhận SIM tại cửa hàng" as Pickup
+    usecase "Gợi ý cửa hàng gần nhất" as NearestStore
+    usecase "Nhận QR eSIM trực tuyến" as EsimDelivery
     usecase "Áp dụng mã giảm giá" as Coupon
     usecase "Tạo đơn hàng" as CreateOrder
     usecase "Xem kết quả đặt hàng" as Result
@@ -58,7 +62,11 @@ Search .> Detail : <<include>>
 Purchase .> Cart : <<include>>
 Purchase .> CreateOrder : <<include>>
 CreateOrder .> Cart : <<include>>
-CreateOrder .> Shipping : <<include>>
+CreateOrder .> Delivery : <<include>>
+Shipping .> Delivery : <<extend>>
+Pickup .> Delivery : <<extend>>
+EsimDelivery .> Delivery : <<extend>>
+Pickup .> NearestStore : <<include>>
 CreateOrder .> Availability : <<include>>
 Coupon .> CreateOrder : <<extend>>
 CreateOrder .> ChoosePayment : <<include>>

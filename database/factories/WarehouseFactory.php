@@ -15,6 +15,12 @@ class WarehouseFactory extends Factory
             'name' => 'Kho Viettel '.fake()->city(),
             'phone' => '02'.fake()->numerify('########'),
             'address' => fake()->address(),
+            'province' => 'TP. Hồ Chí Minh',
+            'district' => 'Quận 1',
+            'latitude' => 10.7769000,
+            'longitude' => 106.7009000,
+            'opening_hours' => '08:00–20:00, Thứ Hai–Chủ nhật',
+            'is_pickup_point' => true,
             'is_active' => true,
         ];
     }

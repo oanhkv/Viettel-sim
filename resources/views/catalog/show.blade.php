@@ -43,7 +43,10 @@
                         <div class="absolute -bottom-28 -left-20 size-64 rounded-full bg-violet-500/20 blur-3xl"></div>
                         <div class="relative flex items-start justify-between gap-6">
                             <div><p class="text-sm font-black tracking-[.28em]">VIETTEL</p><p class="mt-1 text-[10px] tracking-[.2em] text-slate-500 uppercase">Kết nối số</p></div>
-                            <span class="rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-black">{{ $sim->sim_type->label() }}</span>
+                            <div class="flex flex-col items-end gap-2">
+                                <span class="rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-black">{{ $sim->sim_type->isEsim() ? 'eSIM kỹ thuật số' : 'SIM vật lý · '.$sim->sim_type->label() }}</span>
+                                <span class="inline-flex items-center gap-1.5 text-[10px] font-black text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-300"></span> Sẵn sàng kích hoạt</span>
+                            </div>
                         </div>
                         <div class="relative py-16 text-center sm:py-20">
                             <p class="text-[10px] font-black tracking-[.34em] text-slate-500 uppercase">Số thuê bao tuyển chọn</p>
@@ -56,22 +59,20 @@
                                 @endforelse
                             </div>
                         </div>
-                        <div class="relative flex items-end justify-between gap-6">
+                        <div class="relative grid grid-cols-[1fr_auto_auto] items-end gap-4">
                             <div><p class="text-[10px] tracking-widest text-slate-500 uppercase">Mã sản phẩm</p><strong class="mt-1 block text-sm">{{ $sim->sku }}</strong></div>
+                            <div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center"><p class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Nút số</p><strong class="mt-1 block text-xl">{{ $digitalRoot }}</strong></div>
                             <div class="grid size-14 place-items-center rounded-full border-4 border-brand-500/80 bg-brand-500/10 text-[10px] font-black">5G</div>
                         </div>
-                    </div>
-                    <div class="float-card absolute -right-2 top-14 hidden rounded-2xl border border-white/10 bg-white/10 p-4 shadow-xl backdrop-blur sm:block">
-                        <span class="text-xs font-black text-emerald-300">● Sẵn sàng kích hoạt</span>
-                    </div>
-                    <div class="float-card-delayed absolute -bottom-5 left-8 hidden rounded-2xl bg-white p-4 text-slate-950 shadow-xl sm:block">
-                        <p class="text-[10px] font-bold text-slate-400">TỔNG NÚT SỐ</p><strong class="mt-1 block text-2xl">{{ $digitalRoot }}</strong>
                     </div>
                 </div>
             </div>
 
             <div class="reveal reveal-delay-2">
-                <span class="eyebrow text-brand-400">{{ $sim->category->name }}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="eyebrow text-brand-400">{{ $sim->category->name }}</span>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-black text-white">{{ $sim->sim_type->isEsim() ? 'KHÔNG CẦN THẺ SIM' : 'GIAO TẬN NƠI / NHẬN TẠI CỬA HÀNG' }}</span>
+                </div>
                 <h2 class="mt-4 text-3xl leading-tight font-black tracking-[-.045em] sm:text-5xl">Một số điện thoại.<br><span class="text-brand-400">Một dấu ấn riêng.</span></h2>
                 <p class="mt-5 max-w-xl text-base leading-8 text-slate-300">{{ $sim->description }}</p>
 
@@ -102,7 +103,14 @@
                     @else
                         <button disabled class="w-full rounded-full bg-slate-700 px-6 py-4 font-black text-slate-400 sm:flex-1">SIM hiện không khả dụng</button>
                     @endif
-                    <a class="btn-secondary border-white/15 bg-white/10 py-4 text-white hover:bg-white hover:text-slate-950" href="{{ route('support.create') }}">Tư vấn miễn phí</a>
+                    <button type="button" data-open-chat class="btn-secondary border-white/15 bg-white/10 py-4 text-white hover:bg-white hover:text-slate-950">Tư vấn miễn phí</button>
+                </div>
+                <div class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm leading-6 text-slate-300">
+                    @if($sim->sim_type->isEsim())
+                        <strong class="text-white">Bạn đang chọn eSIM:</strong> thanh toán trực tuyến, xác minh chính chủ, nhận mã QR qua email và quét trên thiết bị hỗ trợ eSIM.
+                    @else
+                        <strong class="text-white">Bạn đang chọn SIM vật lý:</strong> chọn giao tận nơi hoặc nhận tại cửa hàng Viettel phù hợp ở bước thanh toán.
+                    @endif
                 </div>
                 <p class="mt-4 text-center text-xs text-slate-500 sm:text-left">🔒 Giữ số 15 phút · Thanh toán VNPAY/MoMo · Hỗ trợ đăng ký chính chủ</p>
             </div>
@@ -246,7 +254,7 @@
                         <form action="{{ route('cart.store', $sim) }}" method="POST" class="mt-6">@csrf<button class="btn-primary w-full">Chọn số này →</button></form>
                     @endif
                     <p class="mt-4 rounded-2xl bg-brand-50 p-4 text-xs leading-5 text-brand-900">Bạn đã chọn gói <strong>{{ $package?->code ?? $sim->package_name }}</strong> với mức phí <strong>{{ number_format($package?->price ?? $sim->monthly_fee) }}₫/{{ $package?->cycle_label ?? 'Tháng' }}</strong>. Phí gói cước được tách biệt với giá sở hữu SIM.</p>
-                    <a class="btn-secondary mt-3 w-full" href="{{ route('support.create') }}">Hỏi chuyên viên</a>
+                    <button type="button" data-open-chat class="btn-secondary mt-3 w-full">Hỏi chuyên viên</button>
                 </div>
                 <div class="rounded-[1.75rem] bg-brand-600 p-6 text-white"><p class="text-xs font-black tracking-widest text-brand-100 uppercase">Ưu đãi hội viên</p><h3 class="mt-3 text-xl font-black">Tích điểm và nhận giá tốt hơn.</h3><p class="mt-3 text-sm leading-6 text-brand-100">Đăng nhập để áp dụng đặc quyền hạng thành viên, mã khuyến mại và theo dõi đơn hàng.</p><a href="{{ route('login') }}" class="mt-5 inline-flex text-sm font-black underline underline-offset-4">Đăng nhập tài khoản →</a></div>
             </div>

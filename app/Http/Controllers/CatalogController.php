@@ -28,6 +28,8 @@ class CatalogController extends Controller
             ->when($request->filled('q'), fn ($query) => $query->where('phone_number', 'like', '%'.$request->string('q')->replace(['.', ' '], '')->toString().'%'))
             ->when($request->filled('prefix'), fn ($query) => $query->where('prefix', $request->string('prefix')->toString()))
             ->when($request->filled('category'), fn ($query) => $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->where('slug', $request->string('category')->toString())))
+            ->when($request->string('format')->toString() === 'physical', fn ($query) => $query->where('sim_type', '!=', SimType::Esim->value))
+            ->when($request->string('format')->toString() === 'esim', fn ($query) => $query->where('sim_type', SimType::Esim->value))
             ->when($request->filled('type'), fn ($query) => $query->where('sim_type', $request->string('type')->toString()))
             ->when($request->filled('pattern'), fn ($query) => $query->whereJsonContains('number_patterns', $request->string('pattern')->toString()))
             ->when($request->integer('min_price') > 0, fn ($query) => $query->where('price', '>=', $request->integer('min_price')))

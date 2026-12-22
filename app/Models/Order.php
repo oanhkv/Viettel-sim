@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FulfillmentType;
+use App\Enums\DeliveryMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -15,7 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'uuid', 'order_code', 'user_id', 'coupon_id', 'customer_name', 'customer_email',
-    'customer_phone', 'fulfillment_type', 'province', 'district', 'ward', 'address_line',
+    'customer_phone', 'fulfillment_type', 'delivery_method', 'province', 'district', 'ward', 'address_line',
+    'pickup_warehouse_id',
     'delivery_email', 'device_model', 'preferred_delivery_time', 'physical_sim_confirmation',
     'esim_compatible', 'activation_consent', 'identity_verification_consent', 'subtotal',
     'discount', 'shipping_fee', 'total', 'status', 'payment_method', 'payment_status',
@@ -41,6 +43,11 @@ class Order extends Model
         return $this->belongsTo(Coupon::class);
     }
 
+    public function pickupWarehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'pickup_warehouse_id');
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -56,6 +63,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'fulfillment_type' => FulfillmentType::class,
+            'delivery_method' => DeliveryMethod::class,
             'payment_method' => PaymentMethod::class,
             'payment_status' => PaymentStatus::class,
             'subtotal' => 'integer',

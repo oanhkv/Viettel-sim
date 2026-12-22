@@ -1,9 +1,10 @@
 @props(['active' => 'orders'])
 @php
     $links = [
-        ['orders', 'account.index', 'orders', 'Đơn hàng của tôi'],
+        ['orders', 'account.index', 'orders', 'Lịch sử đơn hàng'],
         ['profile', 'account.profile.edit', 'user', 'Hồ sơ cá nhân'],
         ['addresses', 'account.addresses.index', 'map-pin', 'Địa chỉ nhận hàng'],
+        ['login-history', 'account.login-history', 'shield', 'Lịch sử đăng nhập'],
         ['membership', 'account.membership', 'star', 'Hạng thành viên'],
         ['support', 'account.support.index', 'message-circle', 'Hỗ trợ & trò chuyện'],
         ['notifications', 'account.notifications.index', 'bell', 'Thông báo'],

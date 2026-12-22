@@ -189,6 +189,22 @@ entity "audit_logs" as audit_logs {
   created_at : TIMESTAMP
 }
 
+entity "login_histories" as login_histories {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK, NULL>>
+  email : VARCHAR(255)
+  status : VARCHAR(20)
+  ip_address : VARCHAR(45)
+  user_agent : TEXT
+  device : VARCHAR(60)
+  browser : VARCHAR(80)
+  platform : VARCHAR(80)
+  logged_in_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
 users ||--o{ role_user : "user_id"
 roles ||--o{ role_user : "role_id"
 users |o--o{ role_user : "assigned_by"
@@ -200,6 +216,7 @@ users |o--o{ posts : "author_id"
 users ||--o| notification_preferences : "user_id"
 users ||..o{ notifications : "notifiable"
 users |o--o{ audit_logs : "user_id"
+users |o--o{ login_histories : "user_id"
 
 note bottom of users
   role là vai trò cơ bản tương thích dữ liệu cũ.
@@ -214,5 +231,10 @@ end note
 note bottom of audit_logs
   auditable_type + auditable_id lưu đối tượng bị thay đổi
   theo cơ chế đa hình.
+end note
+
+note bottom of login_histories
+  status: success | failed | blocked
+  Dùng để khách hàng tự kiểm tra hoạt động bảo mật.
 end note
 @enduml

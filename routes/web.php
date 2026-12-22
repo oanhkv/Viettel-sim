@@ -80,6 +80,7 @@ Route::middleware('auth')->prefix('tai-khoan')->name('account.')->group(function
     Route::put('/dia-chi/{address}', [AddressController::class, 'update'])->name('addresses.update');
     Route::delete('/dia-chi/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
     Route::get('/don-hang/{order}', [AccountController::class, 'show'])->name('orders.show');
+    Route::get('/lich-su-dang-nhap', [AccountController::class, 'loginHistory'])->name('login-history');
     Route::get('/thanh-vien', [AccountController::class, 'membership'])->name('membership');
     Route::get('/ho-tro', [SupportController::class, 'index'])->name('support.index');
     Route::get('/ho-tro/{conversation}', [SupportController::class, 'show'])->name('support.show');

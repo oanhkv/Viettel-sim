@@ -28,6 +28,7 @@ rectangle "KHU VỰC TÀI KHOẢN VÀ HỖ TRỢ" {
     usecase "Đăng nhập / đăng xuất" as Login
     usecase "Cập nhật hồ sơ và\nảnh đại diện" as Profile
     usecase "Đổi mật khẩu" as Password
+    usecase "Xem lịch sử đăng nhập" as LoginHistory
     usecase "CRUD địa chỉ nhận hàng" as Address
     usecase "Xem lịch sử và\nchi tiết đơn hàng" as Orders
   }
@@ -59,6 +60,7 @@ Account .> Register : <<extend>>
 Account .> Login : <<include>>
 Account .> Profile : <<include>>
 Account .> Password : <<include>>
+Account .> LoginHistory : <<include>>
 Account .> Address : <<include>>
 Account .> Orders : <<include>>
 
@@ -70,8 +72,8 @@ Notification .> MarkRead : <<include>>
 Preference .> Deliver : <<extend>>
 Deliver --> Channel
 
+Support .> OpenChat : <<include>>
 Support .> CreateTicket : <<extend>>
-Support .> OpenChat : <<extend>>
 Support .> Conversation : <<include>>
 CreateTicket .> Conversation : <<include>>
 OpenChat .> Conversation : <<include>>

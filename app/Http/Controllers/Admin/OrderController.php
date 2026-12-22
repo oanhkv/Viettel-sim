@@ -31,7 +31,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['items.sim', 'payments', 'user']);
+        $order->load(['items.sim', 'payments', 'user', 'pickupWarehouse']);
 
         return view('admin.orders.show', ['order' => $order, 'statuses' => OrderStatus::cases()]);
     }

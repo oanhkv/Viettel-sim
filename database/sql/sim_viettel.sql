@@ -435,6 +435,43 @@ LOCK TABLES `jobs` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `login_histories`
+--
+
+DROP TABLE IF EXISTS `login_histories`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `login_histories` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `status` varchar(20) NOT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text DEFAULT NULL,
+  `device` varchar(60) DEFAULT NULL,
+  `browser` varchar(80) DEFAULT NULL,
+  `platform` varchar(80) DEFAULT NULL,
+  `logged_in_at` timestamp NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `login_histories_user_id_logged_in_at_index` (`user_id`,`logged_in_at`),
+  KEY `login_histories_email_logged_in_at_index` (`email`,`logged_in_at`),
+  KEY `login_histories_status_logged_in_at_index` (`status`,`logged_in_at`),
+  CONSTRAINT `login_histories_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `login_histories`
+--
+
+LOCK TABLES `login_histories` WRITE;
+/*!40000 ALTER TABLE `login_histories` DISABLE KEYS */;
+/*!40000 ALTER TABLE `login_histories` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `loyalty_transactions`
 --
 
@@ -528,7 +565,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -566,7 +603,8 @@ INSERT INTO `migrations` VALUES
 (26,'2026_12_21_111533_create_notification_preferences_table',1),
 (27,'2026_12_21_111534_create_notifications_table',1),
 (28,'2026_12_22_090000_create_service_packages_table',2),
-(29,'2026_12_22_090100_add_fulfillment_fields_to_orders',2);
+(29,'2026_12_22_090100_add_fulfillment_fields_to_orders',2),
+(30,'2026_12_22_120000_add_store_pickup_and_login_histories',3);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -729,10 +767,12 @@ CREATE TABLE `orders` (
   `customer_email` varchar(255) NOT NULL,
   `customer_phone` varchar(15) NOT NULL,
   `fulfillment_type` varchar(20) NOT NULL DEFAULT 'physical',
+  `delivery_method` varchar(20) NOT NULL DEFAULT 'shipping',
   `province` varchar(255) NOT NULL,
   `district` varchar(255) NOT NULL,
   `ward` varchar(255) NOT NULL,
   `address_line` varchar(255) NOT NULL,
+  `pickup_warehouse_id` bigint(20) unsigned DEFAULT NULL,
   `delivery_email` varchar(255) DEFAULT NULL,
   `device_model` varchar(255) DEFAULT NULL,
   `preferred_delivery_time` varchar(100) DEFAULT NULL,
@@ -764,7 +804,10 @@ CREATE TABLE `orders` (
   KEY `orders_payment_status_created_at_index` (`payment_status`,`created_at`),
   KEY `orders_customer_phone_created_at_index` (`customer_phone`,`created_at`),
   KEY `orders_fulfillment_type_created_at_index` (`fulfillment_type`,`created_at`),
+  KEY `orders_pickup_warehouse_id_foreign` (`pickup_warehouse_id`),
+  KEY `orders_delivery_method_created_at_index` (`delivery_method`,`created_at`),
   CONSTRAINT `orders_coupon_id_foreign` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `orders_pickup_warehouse_id_foreign` FOREIGN KEY (`pickup_warehouse_id`) REFERENCES `warehouses` (`id`) ON DELETE SET NULL,
   CONSTRAINT `orders_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -776,21 +819,21 @@ CREATE TABLE `orders` (
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
 INSERT INTO `orders` VALUES
-(1,'bfc3f7cc-2bbb-40b6-acf0-4bf75f55a763','VT2601220001',7,NULL,'Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010','physical','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,0,0,0,0,4800000,0,0,4800000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-01-21 20:45:40','2026-01-21 20:45:40','2026-01-22 20:45:40','2026-01-21 20:45:40','2026-01-21 20:45:40'),
-(2,'221dcabd-52c4-44f0-9ece-40871cc8593d','VT2602210002',8,NULL,'Em. Bế Lý','hoc.van@example.com','0998488461','physical','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,0,0,0,0,5900000,0,0,5900000,'completed','cod','paid',NULL,NULL,NULL,'2026-02-20 20:45:40','2026-02-20 20:45:40','2026-02-21 20:45:40','2026-02-20 20:45:40','2026-02-20 20:45:40'),
-(3,'00862874-6075-4f64-a2ab-4a52bf979eb3','VT2603200003',9,NULL,'Anh. Chiêm Văn','san.le@example.net','0979599953','physical','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,0,0,0,0,32000000,0,0,32000000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-03-19 20:45:40','2026-03-19 20:45:40','2026-03-20 20:45:40','2026-03-19 20:45:40','2026-03-19 20:45:40'),
-(4,'eb89518e-9778-4c3d-8276-58bf14b095a1','VT2604190004',10,NULL,'Khoa Long Khoát','nghi40@example.net','0913024739','physical','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,0,0,0,0,28500000,0,0,28500000,'completed','cod','paid',NULL,NULL,NULL,'2026-04-18 20:45:40','2026-04-18 20:45:40','2026-04-19 20:45:40','2026-04-18 20:45:40','2026-04-18 20:45:40'),
-(5,'f854c435-89f6-4ec3-ac12-f6f2bb91baef','VT2605220005',11,NULL,'Tào Diệu','ha.ai@example.com','0934237924','physical','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,0,0,0,0,2500000,0,0,2500000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-05-21 20:45:40','2026-05-21 20:45:40','2026-05-22 20:45:40','2026-05-21 20:45:40','2026-05-21 20:45:40'),
-(6,'642dc9af-702b-48bd-9705-a8c4178c3c1f','VT2606210006',12,NULL,'Tôn Đồng Phong','danh.kim@example.com','0923206921','physical','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,0,0,0,0,2900000,0,0,2900000,'completed','cod','paid',NULL,NULL,NULL,'2026-06-20 20:45:40','2026-06-20 20:45:40','2026-06-21 20:45:40','2026-06-20 20:45:40','2026-06-20 20:45:40'),
-(7,'213dac02-ad0c-4606-b433-417e91709cf4','VT2607200007',13,NULL,'Cao Bảo Điền','duyen.phi@example.com','0915162591','physical','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,0,0,0,0,1800000,0,0,1800000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-07-19 20:45:40','2026-07-19 20:45:40','2026-07-20 20:45:40','2026-07-19 20:45:40','2026-07-19 20:45:40'),
-(8,'c7909d5b-a5b0-4c90-a780-b43424a7eb93','VT2608190008',14,NULL,'Chú. Khương Huân Phú','dong.sinh@example.org','0936782255','physical','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,0,0,0,0,1600000,0,0,1600000,'completed','cod','paid',NULL,NULL,NULL,'2026-08-18 20:45:40','2026-08-18 20:45:40','2026-08-19 20:45:40','2026-08-18 20:45:40','2026-08-18 20:45:40'),
-(9,'4d4229e0-8c96-4e09-9540-1e0edf2eefe6','VT2609220009',15,NULL,'Khúc Ân Thông','nhuong.tieu@example.net','0963230385','physical','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,0,0,0,0,2200000,0,0,2200000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-09-21 20:45:40','2026-09-21 20:45:40','2026-09-22 20:45:40','2026-09-21 20:45:40','2026-09-21 20:45:40'),
-(10,'3ea09a9e-1a18-44e5-adbb-ae21a3ec3d7e','VT2610210010',16,NULL,'Chu Án','nhi.duong@example.org','0925643847','physical','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,0,0,0,0,1200000,0,0,1200000,'completed','cod','paid',NULL,NULL,NULL,'2026-10-20 20:45:40','2026-10-20 20:45:40','2026-10-21 20:45:40','2026-10-20 20:45:40','2026-10-20 20:45:40'),
-(11,'275f9c25-1a31-4989-a98d-1bafb29ef22d','VT2611200011',17,NULL,'Vi Dân','lap.lam@example.com','0906761929','physical','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,0,0,0,0,1350000,0,0,1350000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-11-19 20:45:40','2026-11-19 20:45:40','2026-11-20 20:45:40','2026-11-19 20:45:40','2026-11-19 20:45:40'),
-(12,'3eb00a19-6015-41e7-be70-342a2e7a9717','VT2612190012',18,NULL,'Cụ. Nhâm Nguyệt','pca@example.net','0929156685','physical','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,0,0,0,0,890000,0,0,890000,'completed','cod','paid',NULL,NULL,NULL,'2026-12-18 20:45:40','2026-12-18 20:45:40','2026-12-19 20:45:40','2026-12-18 20:45:40','2026-12-18 20:45:40'),
-(13,'83a93fcd-9b17-4d79-a42e-23b59cba4189','VT2612210013',7,NULL,'Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010','physical','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,0,0,0,0,650000,0,0,650000,'pending','vnpay','pending',NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-20 20:45:40','2026-12-20 20:45:40'),
-(14,'33006596-b6fa-4b44-9b7a-f05f51799ee9','VT2612200014',8,NULL,'Em. Bế Lý','hoc.van@example.com','0998488461','physical','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,0,0,0,0,550000,0,0,550000,'pending','cod','pending',NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-19 20:45:40','2026-12-19 20:45:40'),
-(15,'0ede8867-03f8-434a-b979-06579b174615','VT261222114503CQD',1,NULL,'Nguyễn Minh Quản Trị','admin@viettel-sim.vn','0981000001','physical','Hà Nội','Đống Đa','Láng Hạ','49 Huỳnh Thúc Kháng',NULL,NULL,NULL,0,0,0,0,9900000,0,0,9900000,'confirmed','vnpay','paid',NULL,NULL,NULL,'2026-12-22 04:45:18','2026-12-22 04:45:18',NULL,'2026-12-22 04:45:03','2026-12-22 04:45:18');
+(1,'bfc3f7cc-2bbb-40b6-acf0-4bf75f55a763','VT2601220001',7,NULL,'Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010','physical','shipping','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,NULL,0,0,0,0,4800000,0,0,4800000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-01-21 20:45:40','2026-01-21 20:45:40','2026-01-22 20:45:40','2026-01-21 20:45:40','2026-01-21 20:45:40'),
+(2,'221dcabd-52c4-44f0-9ece-40871cc8593d','VT2602210002',8,NULL,'Em. Bế Lý','hoc.van@example.com','0998488461','physical','shipping','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,NULL,0,0,0,0,5900000,0,0,5900000,'completed','cod','paid',NULL,NULL,NULL,'2026-02-20 20:45:40','2026-02-20 20:45:40','2026-02-21 20:45:40','2026-02-20 20:45:40','2026-02-20 20:45:40'),
+(3,'00862874-6075-4f64-a2ab-4a52bf979eb3','VT2603200003',9,NULL,'Anh. Chiêm Văn','san.le@example.net','0979599953','physical','shipping','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,NULL,0,0,0,0,32000000,0,0,32000000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-03-19 20:45:40','2026-03-19 20:45:40','2026-03-20 20:45:40','2026-03-19 20:45:40','2026-03-19 20:45:40'),
+(4,'eb89518e-9778-4c3d-8276-58bf14b095a1','VT2604190004',10,NULL,'Khoa Long Khoát','nghi40@example.net','0913024739','physical','shipping','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,NULL,0,0,0,0,28500000,0,0,28500000,'completed','cod','paid',NULL,NULL,NULL,'2026-04-18 20:45:40','2026-04-18 20:45:40','2026-04-19 20:45:40','2026-04-18 20:45:40','2026-04-18 20:45:40'),
+(5,'f854c435-89f6-4ec3-ac12-f6f2bb91baef','VT2605220005',11,NULL,'Tào Diệu','ha.ai@example.com','0934237924','physical','shipping','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,NULL,0,0,0,0,2500000,0,0,2500000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-05-21 20:45:40','2026-05-21 20:45:40','2026-05-22 20:45:40','2026-05-21 20:45:40','2026-05-21 20:45:40'),
+(6,'642dc9af-702b-48bd-9705-a8c4178c3c1f','VT2606210006',12,NULL,'Tôn Đồng Phong','danh.kim@example.com','0923206921','physical','shipping','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,NULL,0,0,0,0,2900000,0,0,2900000,'completed','cod','paid',NULL,NULL,NULL,'2026-06-20 20:45:40','2026-06-20 20:45:40','2026-06-21 20:45:40','2026-06-20 20:45:40','2026-06-20 20:45:40'),
+(7,'213dac02-ad0c-4606-b433-417e91709cf4','VT2607200007',13,NULL,'Cao Bảo Điền','duyen.phi@example.com','0915162591','physical','shipping','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,NULL,0,0,0,0,1800000,0,0,1800000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-07-19 20:45:40','2026-07-19 20:45:40','2026-07-20 20:45:40','2026-07-19 20:45:40','2026-07-19 20:45:40'),
+(8,'c7909d5b-a5b0-4c90-a780-b43424a7eb93','VT2608190008',14,NULL,'Chú. Khương Huân Phú','dong.sinh@example.org','0936782255','physical','shipping','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,NULL,0,0,0,0,1600000,0,0,1600000,'completed','cod','paid',NULL,NULL,NULL,'2026-08-18 20:45:40','2026-08-18 20:45:40','2026-08-19 20:45:40','2026-08-18 20:45:40','2026-08-18 20:45:40'),
+(9,'4d4229e0-8c96-4e09-9540-1e0edf2eefe6','VT2609220009',15,NULL,'Khúc Ân Thông','nhuong.tieu@example.net','0963230385','physical','shipping','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,NULL,0,0,0,0,2200000,0,0,2200000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-09-21 20:45:40','2026-09-21 20:45:40','2026-09-22 20:45:40','2026-09-21 20:45:40','2026-09-21 20:45:40'),
+(10,'3ea09a9e-1a18-44e5-adbb-ae21a3ec3d7e','VT2610210010',16,NULL,'Chu Án','nhi.duong@example.org','0925643847','physical','shipping','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,NULL,0,0,0,0,1200000,0,0,1200000,'completed','cod','paid',NULL,NULL,NULL,'2026-10-20 20:45:40','2026-10-20 20:45:40','2026-10-21 20:45:40','2026-10-20 20:45:40','2026-10-20 20:45:40'),
+(11,'275f9c25-1a31-4989-a98d-1bafb29ef22d','VT2611200011',17,NULL,'Vi Dân','lap.lam@example.com','0906761929','physical','shipping','Đà Nẵng','Hải Châu','Phường Hải Châu','95 Hùng Vương',NULL,NULL,NULL,NULL,0,0,0,0,1350000,0,0,1350000,'completed','vnpay','paid',NULL,NULL,NULL,'2026-11-19 20:45:40','2026-11-19 20:45:40','2026-11-20 20:45:40','2026-11-19 20:45:40','2026-11-19 20:45:40'),
+(12,'3eb00a19-6015-41e7-be70-342a2e7a9717','VT2612190012',18,NULL,'Cụ. Nhâm Nguyệt','pca@example.net','0929156685','physical','shipping','Cần Thơ','Ninh Kiều','Phường Tân An','22 Hòa Bình',NULL,NULL,NULL,NULL,0,0,0,0,890000,0,0,890000,'completed','cod','paid',NULL,NULL,NULL,'2026-12-18 20:45:40','2026-12-18 20:45:40','2026-12-19 20:45:40','2026-12-18 20:45:40','2026-12-18 20:45:40'),
+(13,'83a93fcd-9b17-4d79-a42e-23b59cba4189','VT2612210013',7,NULL,'Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010','physical','shipping','TP. Hồ Chí Minh','Quận 1','Phường Bến Nghé','123 Nguyễn Huệ',NULL,NULL,NULL,NULL,0,0,0,0,650000,0,0,650000,'pending','vnpay','pending',NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-20 20:45:40','2026-12-20 20:45:40'),
+(14,'33006596-b6fa-4b44-9b7a-f05f51799ee9','VT2612200014',8,NULL,'Em. Bế Lý','hoc.van@example.com','0998488461','physical','shipping','Hà Nội','Ba Đình','Phường Điện Biên','18 Kim Mã',NULL,NULL,NULL,NULL,0,0,0,0,550000,0,0,550000,'pending','cod','pending',NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-19 20:45:40','2026-12-19 20:45:40'),
+(15,'0ede8867-03f8-434a-b979-06579b174615','VT261222114503CQD',1,NULL,'Nguyễn Minh Quản Trị','admin@viettel-sim.vn','0981000001','physical','shipping','Hà Nội','Đống Đa','Láng Hạ','49 Huỳnh Thúc Kháng',NULL,NULL,NULL,NULL,0,0,0,0,9900000,0,0,9900000,'confirmed','vnpay','paid',NULL,NULL,NULL,'2026-12-22 04:45:18','2026-12-22 04:45:18',NULL,'2026-12-22 04:45:03','2026-12-22 04:45:18');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1382,13 +1425,15 @@ CREATE TABLE `sessions` (
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
 INSERT INTO `sessions` VALUES
-('18lwB8AvbMNpj1zh8wCbd9sRRgx2rIDbVUC2kG7b',NULL,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36','eyJfdG9rZW4iOiJhOWhMaFFkNTMyaTVMQWdjbWRQMHBtNFJUM2d6SFFpaXJ0anI4WWppIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfSwidXJsIjp7ImludGVuZGVkIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDFcL3RhaS1raG9hblwvdGhhbmgtdmllbiJ9LCJjYXJ0Ijp7InNpbV9pZHMiOlszXX19',1797924670),
+('18lwB8AvbMNpj1zh8wCbd9sRRgx2rIDbVUC2kG7b',NULL,'127.0.0.1','Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1','eyJfdG9rZW4iOiJhOWhMaFFkNTMyaTVMQWdjbWRQMHBtNFJUM2d6SFFpaXJ0anI4WWppIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9zaW0iLCJyb3V0ZSI6ImNhdGFsb2cuaW5kZXgifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJ1cmwiOnsiaW50ZW5kZWQiOiJodHRwOlwvXC8xMjcuMC4wLjE6ODAwMVwvdGFpLWtob2FuXC90aGFuaC12aWVuIn0sImNhcnQiOnsic2ltX2lkcyI6WzNdfX0=',1797926505),
 ('8S3JJy2qhcR0S6RUyHiYeNQd14seUs3ZzV6Itcw0',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiJESXhTdHFreUpzbHFnUHB4VHU2dWRjbEFiM1hxeVl1SGV0ZFNBdFIzIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9naW8taGFuZyIsInJvdXRlIjoiY2FydC5pbmRleCJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19',1797925612),
+('Ake1afUvrYZ2rIdFNNC5yCMPWmp4lsql9GxXlu63',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiI2MGRCUmJ6eW9ZYVozeHBxaFRTRFk5SUtBOEJqOG5QMk9EZDR0Y2hjIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9zaW1cLzAzNjc4OTY3ODkiLCJyb3V0ZSI6ImNhdGFsb2cuc2hvdyJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19',1797927500),
+('fhhVhOnIZ7RasGFdEVbtRf52ax0A0hPXzpeI18gD',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiJEUTZ0ZHZQUnZSa21Nekh4bkpWYnUyMEtuM1A3dEZuWW16eEZkRjJaIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9zaW0/Zm9ybWF0PWVzaW0iLCJyb3V0ZSI6ImNhdGFsb2cuaW5kZXgifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==',1797927500),
 ('Gc8jttSN6UNx30ZwBDjDN7kKIJxK1Dg5NjnjvWvI',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiJwbldUVU5ubnl1NUNKVEszS0xoZXlFamU2R1pJMFlvZnB4WHpYVm5qIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=',1797925925),
+('Gf50ea1bbta6jx280X5YBFpiUnMY61kisks2noY6',7,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36','eyJfdG9rZW4iOiJsc29abTRQRFpHWWlxWU5YM3FxbXhFSFpiTXFkTU91SDJxRGltaFhPIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9zaW1cLzA5ODg4ODY4NjgiLCJyb3V0ZSI6ImNhdGFsb2cuc2hvdyJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImNhcnQiOnsic2ltX2lkcyI6WzI0XX0sImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjo3LCJwYXNzd29yZF9oYXNoX3dlYiI6IjcwMDIyZjA3MTA0NDY2M2Q5MTI3NDEyZDEzOTM0ZjRkNDU2MjI0MWNiOGUxOGQ3NmYzNTA5MzMzNDkyNmYwZTMifQ==',1797927557),
 ('PaykCtNZlcNbByEPkcazUTjG89ymhydtNqvKF9f2',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiJsTFVVQm9odDVEeHJRbHZiZ2VLbmV3dlRVVW5sR21tOFJxaXVGellxIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC9zaW1cLzA5ODg4ODY4NjgiLCJyb3V0ZSI6ImNhdGFsb2cuc2hvdyJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19',1797925612),
 ('qVqXDy6d6GUVZZOWDZNYEmDtuM3fD570JW7iGM9x',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiJzejdqcm1XMlBmN1FZZzk0TzJHNmcxUlJ2d0taVVg5Qnc1c0xkNmVtIiwiZXJyb3IiOiJHaVx1MWVjZiBoXHUwMGUwbmcgXHUwMTExYW5nIHRyXHUxZWQxbmcuIiwiX2ZsYXNoIjp7Im5ldyI6W10sIm9sZCI6WyJlcnJvciJdfSwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC90aGFuaC10b2FuIiwicm91dGUiOiJjaGVja291dC5jcmVhdGUifX0=',1797925925),
-('XENnOJDNFLGGQX9jEd6HcsAcdYU2MNArQS7IC3aW',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiIzdWR3dDdTcVFNbzVqc1hFYUpYVkpaQUtmZHZyZEZIWUEyZWtzUEE2IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=',1797925612),
-('XX1VFhGz8yroXvTkmy3JNzXm4cllPuUPF8z2Q3vq',NULL,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36','eyJfdG9rZW4iOiJMNG1GeXYzY3o3Wlc2Z2UzZmxYMDFVanc0bmJVN3hRckVaMzVJNGNEIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxXC90aGFuaC10b2FuIiwicm91dGUiOiJjaGVja291dC5jcmVhdGUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJjYXJ0Ijp7InNpbV9pZHMiOlsyNF19fQ==',1797925685);
+('XENnOJDNFLGGQX9jEd6HcsAcdYU2MNArQS7IC3aW',NULL,'127.0.0.1','curl/8.18.0','eyJfdG9rZW4iOiIzdWR3dDdTcVFNbzVqc1hFYUpYVkpaQUtmZHZyZEZIWUEyZWtzUEE2IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAxIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=',1797925612);
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1665,7 +1710,7 @@ INSERT INTO `users` VALUES
 (4,'NV0004','Phạm Thu Kho Vận','warehouse@viettel-sim.vn','0961000004',NULL,NULL,NULL,'$2y$12$.UXMweLeGwWyiW8LgoLPaeC16EVfymortc7WkF1VWr6F13QQcGqUG','warehouse','active','Kho vận','Nhân viên kho','2025-12-22',NULL,NULL,'2026-12-21 20:45:39','2026-12-21 20:45:39'),
 (5,'NV0005','Võ Anh Tiếp Thị','marketing@viettel-sim.vn','0961000005',NULL,NULL,NULL,'$2y$12$Rf0tjITTHi7sn8wzjOJVN.lHBz5Kwp0n.sWD6XpSfwD4u0yteTi22','sales','active','Tiếp thị','Chuyên viên tiếp thị','2025-12-22',NULL,NULL,'2026-12-21 20:45:39','2026-12-21 20:45:39'),
 (6,'NV0006','Đỗ Hà Chăm Sóc','support@viettel-sim.vn','0961000006',NULL,NULL,NULL,'$2y$12$ag2QrsZ.qHNO1FXSi8b7qOZ.jEuLjO3PuZOUDU52CgXu6azgekJBm','sales','active','Chăm sóc khách hàng','Chuyên viên CSKH','2025-12-22',NULL,NULL,'2026-12-21 20:45:39','2026-12-21 20:45:39'),
-(7,'KH000001','Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010',NULL,NULL,NULL,'$2y$12$qJmiRub5xWzcnX5uvHCBO.54BspUQK3GYKgUKpNDt6KMWfJtLsPcC','customer','active',NULL,NULL,NULL,'2026-12-21 21:01:13',NULL,'2026-12-21 20:45:39','2026-12-21 21:01:13'),
+(7,'KH000001','Nguyễn Khánh Hằng','customer@viettel-sim.vn','0961000010',NULL,NULL,NULL,'$2y$12$qJmiRub5xWzcnX5uvHCBO.54BspUQK3GYKgUKpNDt6KMWfJtLsPcC','customer','active',NULL,NULL,NULL,'2026-12-22 07:53:44',NULL,'2026-12-21 20:45:39','2026-12-22 07:53:44'),
 (8,'KH975995','Em. Bế Lý','hoc.van@example.com','0998488461',NULL,NULL,'2026-12-21 20:45:39','$2y$12$dnqKSMS/f3xdBxH9kYeITuAQmRYXSTx7kqqCRmWgeEE3ZRkVphlbu','customer','active',NULL,NULL,NULL,NULL,'Yo5LtRJPgx','2026-12-21 20:45:39','2026-12-21 20:45:39'),
 (9,'KH740914','Anh. Chiêm Văn','san.le@example.net','0979599953',NULL,NULL,'2026-12-21 20:45:39','$2y$12$dnqKSMS/f3xdBxH9kYeITuAQmRYXSTx7kqqCRmWgeEE3ZRkVphlbu','customer','active',NULL,NULL,NULL,NULL,'UcTf2b5XIN','2026-12-21 20:45:39','2026-12-21 20:45:39'),
 (10,'KH254357','Khoa Long Khoát','nghi40@example.net','0913024739',NULL,NULL,'2026-12-21 20:45:39','$2y$12$dnqKSMS/f3xdBxH9kYeITuAQmRYXSTx7kqqCRmWgeEE3ZRkVphlbu','customer','active',NULL,NULL,NULL,NULL,'uk92RBte0f','2026-12-21 20:45:39','2026-12-21 20:45:39'),
@@ -1693,6 +1738,12 @@ CREATE TABLE `warehouses` (
   `name` varchar(255) NOT NULL,
   `phone` varchar(15) DEFAULT NULL,
   `address` varchar(255) NOT NULL,
+  `province` varchar(100) DEFAULT NULL,
+  `district` varchar(100) DEFAULT NULL,
+  `latitude` decimal(10,7) DEFAULT NULL,
+  `longitude` decimal(10,7) DEFAULT NULL,
+  `opening_hours` varchar(100) DEFAULT NULL,
+  `is_pickup_point` tinyint(1) NOT NULL DEFAULT 1,
   `manager_id` bigint(20) unsigned DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -1711,9 +1762,9 @@ CREATE TABLE `warehouses` (
 LOCK TABLES `warehouses` WRITE;
 /*!40000 ALTER TABLE `warehouses` DISABLE KEYS */;
 INSERT INTO `warehouses` VALUES
-(1,'KHO-HCM01','Kho trung tâm TP. Hồ Chí Minh','02862556688','285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh',2,1,'2026-12-21 20:45:40','2026-12-21 20:45:40'),
-(2,'KHO-HN01','Kho trung tâm Hà Nội','02462556688','1 Giang Văn Minh, Ba Đình, Hà Nội',1,1,'2026-12-21 20:45:40','2026-12-21 20:45:40'),
-(3,'KHO-DN01','Kho khu vực Đà Nẵng','02366255668','95 Hùng Vương, Hải Châu, Đà Nẵng',2,1,'2026-12-21 20:45:40','2026-12-21 20:45:40');
+(1,'KHO-HCM01','Cửa hàng Viettel Quận 10','02862556688','285 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh','TP. Hồ Chí Minh','Quận 10',10.7769000,106.6810000,'08:00–20:00, Thứ Hai–Chủ nhật',1,2,1,'2026-12-21 20:45:40','2026-12-22 08:22:12'),
+(2,'KHO-HN01','Cửa hàng Viettel Ba Đình','02462556688','1 Giang Văn Minh, Ba Đình, Hà Nội','Hà Nội','Ba Đình',21.0314000,105.8237000,'08:00–20:00, Thứ Hai–Chủ nhật',1,1,1,'2026-12-21 20:45:40','2026-12-22 08:22:12'),
+(3,'KHO-DN01','Cửa hàng Viettel Hải Châu','02366255668','95 Hùng Vương, Hải Châu, Đà Nẵng','Đà Nẵng','Hải Châu',16.0678000,108.2208000,'08:00–20:00, Thứ Hai–Chủ nhật',1,2,1,'2026-12-21 20:45:40','2026-12-22 08:22:12');
 /*!40000 ALTER TABLE `warehouses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1730,4 +1781,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-22 14:53:13
+-- Dump completed on 2026-12-22 15:22:21

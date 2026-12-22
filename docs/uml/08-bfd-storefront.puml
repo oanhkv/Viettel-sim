@@ -13,7 +13,7 @@ skinparam ArrowColor #64748B
 *** 1.1 Xem SIM mới và SIM nổi bật
 *** 1.2 Tìm theo số điện thoại
 *** 1.3 Lọc theo đầu số
-*** 1.4 Lọc theo loại SIM
+*** 1.4 Phân loại SIM vật lý / eSIM
 *** 1.5 Lọc theo khoảng giá
 *** 1.6 Lọc theo mẫu số đẹp
 *** 1.7 Xem chi tiết và gói cước
@@ -31,11 +31,13 @@ skinparam ArrowColor #64748B
 *** 3.5 Kiểm tra SIM còn bán
 ** 4. Đặt hàng
 *** 4.1 Nhập thông tin khách hàng
-*** 4.2 Chọn / nhập địa chỉ
-*** 4.3 Áp dụng mã giảm giá
-*** 4.4 Tính tiền và phí giao hàng
-*** 4.5 Giữ SIM tạm thời
-*** 4.6 Tạo đơn và chi tiết đơn
+*** 4.2 Chọn giao tận nơi / nhận tại cửa hàng
+*** 4.3 Gợi ý cửa hàng gần địa chỉ
+*** 4.4 Nhập địa chỉ hoặc email nhận QR
+*** 4.5 Áp dụng mã giảm giá
+*** 4.6 Tính tiền và phí giao hàng
+*** 4.7 Giữ SIM tạm thời
+*** 4.8 Tạo đơn và chi tiết đơn
 ** 5. Thanh toán
 *** 5.1 COD
 *** 5.2 Tạo yêu cầu VNPAY
@@ -49,12 +51,13 @@ skinparam ArrowColor #64748B
 *** 6.3 Đổi mật khẩu
 *** 6.4 CRUD địa chỉ
 *** 6.5 Xem đơn hàng
-*** 6.6 Xem thông báo
-*** 6.7 Thiết lập kênh thông báo
+*** 6.6 Xem lịch sử đăng nhập
+*** 6.7 Xem thông báo
+*** 6.8 Thiết lập kênh thông báo
 ** 7. Thành viên và hỗ trợ
 *** 7.1 Xem hạng và quyền lợi
 *** 7.2 Theo dõi điểm
-*** 7.3 Tạo yêu cầu hỗ trợ
-*** 7.4 Chat với người bán
+*** 7.3 Mở chat với chuyên viên
+*** 7.4 Gửi và nhận tin nhắn
 *** 7.5 Theo dõi hội thoại
 @endwbs

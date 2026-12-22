@@ -22,6 +22,7 @@ package "Tài khoản và phân quyền" {
   entity permissions
   entity permission_role
   entity addresses
+  entity login_histories
 }
 
 package "Sản phẩm, kho và bán hàng" {
@@ -63,12 +64,14 @@ roles ||--o{ permission_role : "được cấp"
 permissions ||--o{ permission_role : "gồm"
 
 users ||--o{ addresses : "sở hữu"
+users |o--o{ login_histories : "ghi nhận đăng nhập"
 users |o--o{ warehouses : "quản lý"
 users |o--o{ inventory_transactions : "thực hiện"
 users |o--o{ orders : "đặt"
 
 categories ||--o{ sims : "phân loại"
 warehouses ||--o{ sims : "lưu trữ"
+warehouses |o--o{ orders : "điểm nhận"
 service_packages |o--o{ sims : "áp dụng"
 warehouses ||--o{ inventory_transactions : "phát sinh"
 sims ||--o{ inventory_transactions : "biến động"

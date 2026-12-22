@@ -37,9 +37,19 @@ class WarehouseController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:15'],
             'address' => ['required', 'string', 'max:255'],
+            'province' => ['nullable', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'opening_hours' => ['nullable', 'string', 'max:100'],
+            'is_pickup_point' => ['nullable', 'boolean'],
             'manager_id' => ['nullable', 'exists:users,id'],
         ]);
-        Warehouse::create([...$validated, 'is_active' => true]);
+        Warehouse::create([
+            ...$validated,
+            'is_active' => true,
+            'is_pickup_point' => $request->boolean('is_pickup_point'),
+        ]);
 
         return back()->with('success', 'Đã tạo kho mới.');
     }
@@ -51,10 +61,20 @@ class WarehouseController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:15'],
             'address' => ['required', 'string', 'max:255'],
+            'province' => ['nullable', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'opening_hours' => ['nullable', 'string', 'max:100'],
+            'is_pickup_point' => ['nullable', 'boolean'],
             'manager_id' => ['nullable', 'exists:users,id'],
             'is_active' => ['nullable', 'boolean'],
         ]);
-        $warehouse->update([...$validated, 'is_active' => $request->boolean('is_active')]);
+        $warehouse->update([
+            ...$validated,
+            'is_active' => $request->boolean('is_active'),
+            'is_pickup_point' => $request->boolean('is_pickup_point'),
+        ]);
 
         return back()->with('success', 'Thông tin kho đã được cập nhật.');
     }

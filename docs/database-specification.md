@@ -163,6 +163,25 @@ Theo dõi thao tác thay đổi dữ liệu quan trọng.
 | `user_agent` | TEXT | Có |  | Trình duyệt/thiết bị |
 | `created_at` | TIMESTAMP | Không | CURRENT_TIMESTAMP | Thời điểm phát sinh |
 
+### 2.10. Bảng `login_histories`
+
+Lưu lịch sử đăng nhập phục vụ người dùng tự kiểm tra bảo mật tài khoản.
+
+| Trường | Kiểu | Null | Khóa / mặc định | Mô tả |
+|---|---|---:|---|---|
+| `id` | BIGINT UNSIGNED | Không | PK, tự tăng | Định danh lịch sử |
+| `user_id` | BIGINT UNSIGNED | Có | FK → `users.id`, SET NULL | Tài khoản liên quan |
+| `email` | VARCHAR(255) | Không | IDX cùng `logged_in_at` | Email đã dùng đăng nhập |
+| `status` | VARCHAR(20) | Không | IDX cùng `logged_in_at` | success, failed hoặc blocked |
+| `ip_address` | VARCHAR(45) | Có |  | IPv4/IPv6 |
+| `user_agent` | TEXT | Có |  | Chuỗi nhận diện trình duyệt gốc |
+| `device` | VARCHAR(60) | Có |  | Máy tính, điện thoại hoặc máy tính bảng |
+| `browser` | VARCHAR(80) | Có |  | Tên trình duyệt đã phân tích |
+| `platform` | VARCHAR(80) | Có |  | Hệ điều hành |
+| `logged_in_at` | TIMESTAMP | Không | IDX cùng `user_id` | Thời điểm thử đăng nhập |
+| `created_at` | TIMESTAMP | Có |  | Ngày tạo |
+| `updated_at` | TIMESTAMP | Có |  | Ngày cập nhật |
+
 ## 3. Nhóm sản phẩm và kho
 
 ### 3.1. Bảng `categories`
@@ -190,6 +209,12 @@ Chỉ mục: `INDEX(is_active, sort_order)`.
 | `name` | VARCHAR(255) | Không |  | Tên kho |
 | `phone` | VARCHAR(15) | Có |  | Điện thoại |
 | `address` | VARCHAR(255) | Không |  | Địa chỉ |
+| `province` | VARCHAR(100) | Có |  | Tỉnh/thành phục vụ |
+| `district` | VARCHAR(100) | Có |  | Quận/huyện phục vụ |
+| `latitude` | DECIMAL(10,7) | Có |  | Vĩ độ dùng gợi ý cửa hàng gần nhất |
+| `longitude` | DECIMAL(10,7) | Có |  | Kinh độ dùng gợi ý cửa hàng gần nhất |
+| `opening_hours` | VARCHAR(100) | Có |  | Giờ phục vụ |
+| `is_pickup_point` | BOOLEAN | Không | `true` | Cho phép khách đến nhận SIM |
 | `manager_id` | BIGINT UNSIGNED | Có | FK → `users.id`, SET NULL | Người quản lý |
 | `is_active` | BOOLEAN | Không | `true` | Trạng thái hoạt động |
 | `created_at` | TIMESTAMP | Có |  | Ngày tạo |
@@ -320,10 +345,12 @@ Chỉ mục: `INDEX(is_active, starts_at, ends_at)`.
 | `customer_email` | VARCHAR(255) | Không |  | Email người mua |
 | `customer_phone` | VARCHAR(15) | Không | IDX cùng `created_at` | Điện thoại |
 | `fulfillment_type` | VARCHAR(20) | Không | `physical`, IDX | physical, esim hoặc mixed |
+| `delivery_method` | VARCHAR(20) | Không | `shipping`, IDX | shipping, store_pickup hoặc digital |
 | `province` | VARCHAR(255) | Không |  | Tỉnh/thành |
 | `district` | VARCHAR(255) | Không |  | Quận/huyện |
 | `ward` | VARCHAR(255) | Không |  | Phường/xã |
 | `address_line` | VARCHAR(255) | Không |  | Địa chỉ chi tiết |
+| `pickup_warehouse_id` | BIGINT UNSIGNED | Có | FK → `warehouses.id`, SET NULL | Cửa hàng khách chọn đến nhận SIM |
 | `delivery_email` | VARCHAR(255) | Có |  | Email nhận QR eSIM |
 | `device_model` | VARCHAR(255) | Có |  | Thiết bị dự kiến cài eSIM |
 | `preferred_delivery_time` | VARCHAR(100) | Có |  | Khung giờ giao SIM vật lý |
@@ -353,6 +380,7 @@ Chỉ mục:
 - `INDEX(payment_status, created_at)`.
 - `INDEX(customer_phone, created_at)`.
 - `INDEX(fulfillment_type, created_at)`.
+- `INDEX(delivery_method, created_at)`.
 
 ### 4.3. Bảng `order_items`
 

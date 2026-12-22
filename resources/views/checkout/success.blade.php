@@ -4,6 +4,7 @@
 @php
     $hasEsims = $order->items->contains(fn ($item) => $item->fulfillment_type === 'esim');
     $hasPhysicalSims = $order->items->contains(fn ($item) => $item->fulfillment_type === 'physical');
+    $isStorePickup = $order->delivery_method->value === 'store_pickup';
 @endphp
 
 <div class="container-site py-12 lg:py-16">
@@ -19,7 +20,24 @@
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div class="grid gap-6">
                 @if($hasPhysicalSims)
-                    <section class="card overflow-hidden"><div class="border-b border-sky-100 bg-sky-50 p-6"><div class="flex items-center gap-3"><span class="grid size-11 place-items-center rounded-2xl bg-sky-600 text-white"><x-icon name="sim" class="size-5" /></span><div><span class="text-[10px] font-black tracking-widest text-sky-700 uppercase">SIM vật lý</span><h2 class="text-xl font-black text-slate-950">Quy trình giao hàng</h2></div></div></div><div class="grid gap-5 p-6 sm:grid-cols-4">@foreach([['1','Xác nhận','Nhân viên gọi xác nhận đơn và hồ sơ.'],['2','Đóng gói','Đối soát đúng số thuê bao đã chọn.'],['3','Giao SIM','Giao đến địa chỉ của người nhận.'],['4','Kích hoạt','Đăng ký chính chủ và bắt đầu sử dụng.']] as [$step,$title,$text])<div><span class="grid size-8 place-items-center rounded-full bg-sky-100 text-xs font-black text-sky-700">{{ $step }}</span><strong class="mt-3 block text-sm text-slate-950">{{ $title }}</strong><p class="mt-1 text-xs leading-5 text-slate-500">{{ $text }}</p></div>@endforeach</div><div class="mx-6 mb-6 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600"><strong class="text-slate-950">Địa chỉ nhận:</strong> {{ $order->address_line }}, {{ $order->ward }}, {{ $order->district }}, {{ $order->province }}@if($order->preferred_delivery_time)<br><strong class="text-slate-950">Thời gian mong muốn:</strong> {{ $order->preferred_delivery_time }}@endif</div></section>
+                    <section class="card overflow-hidden">
+                        <div class="border-b border-sky-100 bg-sky-50 p-6"><div class="flex items-center gap-3"><span class="grid size-11 place-items-center rounded-2xl bg-sky-600 text-white"><x-icon name="{{ $isStorePickup ? 'warehouse' : 'sim' }}" class="size-5" /></span><div><span class="text-[10px] font-black tracking-widest text-sky-700 uppercase">SIM vật lý</span><h2 class="text-xl font-black text-slate-950">{{ $isStorePickup ? 'Quy trình nhận tại cửa hàng' : 'Quy trình giao hàng' }}</h2></div></div></div>
+                        <div class="grid gap-5 p-6 sm:grid-cols-4">
+                            @foreach($isStorePickup
+                                ? [['1','Xác nhận','Nhân viên xác nhận đơn và giữ SIM.'],['2','Chuẩn bị','Đối soát đúng số thuê bao tại cửa hàng.'],['3','Đến cửa hàng','Mang giấy tờ chính chủ và mã đơn hàng.'],['4','Kích hoạt','Nhận SIM và được hỗ trợ kích hoạt.']]
+                                : [['1','Xác nhận','Nhân viên gọi xác nhận đơn và hồ sơ.'],['2','Đóng gói','Đối soát đúng số thuê bao đã chọn.'],['3','Giao SIM','Giao đến địa chỉ của người nhận.'],['4','Kích hoạt','Đăng ký chính chủ và bắt đầu sử dụng.']]
+                                as [$step,$title,$text])
+                                <div><span class="grid size-8 place-items-center rounded-full bg-sky-100 text-xs font-black text-sky-700">{{ $step }}</span><strong class="mt-3 block text-sm text-slate-950">{{ $title }}</strong><p class="mt-1 text-xs leading-5 text-slate-500">{{ $text }}</p></div>
+                            @endforeach
+                        </div>
+                        <div class="mx-6 mb-6 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                            @if($isStorePickup)
+                                <strong class="text-slate-950">{{ $order->pickupWarehouse?->name ?? 'Cửa hàng nhận SIM' }}</strong><br>{{ $order->pickupWarehouse?->address }}@if($order->pickupWarehouse?->opening_hours)<br><strong class="text-slate-950">Giờ phục vụ:</strong> {{ $order->pickupWarehouse->opening_hours }}@endif
+                            @else
+                                <strong class="text-slate-950">Địa chỉ nhận:</strong> {{ $order->address_line }}, {{ $order->ward }}, {{ $order->district }}, {{ $order->province }}@if($order->preferred_delivery_time)<br><strong class="text-slate-950">Thời gian mong muốn:</strong> {{ $order->preferred_delivery_time }}@endif
+                            @endif
+                        </div>
+                    </section>
                 @endif
 
                 @if($hasEsims)
@@ -30,7 +48,7 @@
             </div>
 
             <aside class="grid h-fit gap-5 lg:sticky lg:top-24">
-                <div class="card p-6"><h2 class="font-black text-slate-950">Tổng thanh toán</h2><div class="mt-5 grid gap-3 text-sm"><div class="flex justify-between"><span class="text-slate-500">Tạm tính</span><span>{{ number_format($order->subtotal) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">Giảm giá</span><span>-{{ number_format($order->discount) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">Giao hàng</span><span>{{ $order->shipping_fee ? number_format($order->shipping_fee).'₫' : 'Miễn phí' }}</span></div><div class="mt-2 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-black text-slate-950">Tổng cộng</span><strong class="text-2xl font-black text-brand-600">{{ number_format($order->total) }}₫</strong></div></div></div>
+                <div class="card p-6"><h2 class="font-black text-slate-950">Tổng thanh toán</h2><div class="mt-5 grid gap-3 text-sm"><div class="flex justify-between"><span class="text-slate-500">Tạm tính</span><span>{{ number_format($order->subtotal) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">Giảm giá</span><span>-{{ number_format($order->discount) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">{{ $isStorePickup ? 'Nhận tại cửa hàng' : 'Giao hàng' }}</span><span>{{ $order->shipping_fee ? number_format($order->shipping_fee).'₫' : 'Miễn phí' }}</span></div><div class="mt-2 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-black text-slate-950">Tổng cộng</span><strong class="text-2xl font-black text-brand-600">{{ number_format($order->total) }}₫</strong></div></div></div>
                 <div class="card p-6"><h2 class="font-black text-slate-950">Thông tin liên hệ</h2><div class="mt-4 grid gap-2 text-sm text-slate-600"><strong class="text-slate-950">{{ $order->customer_name }}</strong><p>{{ $order->customer_phone }}</p><p>{{ $order->customer_email }}</p></div></div>
                 @auth<a href="{{ route('account.orders.show', $order) }}" class="btn-primary w-full">Theo dõi đơn hàng</a>@else<a href="{{ route('home') }}" class="btn-primary w-full">Về trang chủ</a>@endauth
                 <a href="{{ route('catalog.index') }}" class="btn-secondary w-full">Tiếp tục chọn SIM</a>

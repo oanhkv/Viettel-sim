@@ -26,6 +26,7 @@ class OrderFactory extends Factory
             'customer_email' => fake()->safeEmail(),
             'customer_phone' => '09'.fake()->numerify('########'),
             'fulfillment_type' => FulfillmentType::Physical,
+            'delivery_method' => 'shipping',
             'province' => 'TP. Hồ Chí Minh',
             'district' => 'Quận 1',
             'ward' => 'Phường Bến Nghé',
