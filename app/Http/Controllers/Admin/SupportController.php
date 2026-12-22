@@ -7,6 +7,7 @@ use App\Models\SupportConversation;
 use App\Models\User;
 use App\Notifications\NewSupportMessageNotification;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,25 @@ class SupportController extends Controller
         $staff = User::query()->get()->filter(fn (User $user) => $user->hasPermission('support.reply'));
 
         return view('admin.support.show', ['conversation' => $conversation->load(['messages.user:id,name', 'assignee:id,name']), 'staff' => $staff]);
+    }
+
+    public function messages(Request $request, SupportConversation $conversation): JsonResponse
+    {
+        $conversation->messages()->where('sender_type', 'customer')->whereNull('read_at')->update(['read_at' => now()]);
+        $messages = $conversation->messages()
+            ->with('user:id,name')
+            ->where('id', '>', max(0, $request->integer('after_id')))
+            ->get()
+            ->map(fn ($message) => [
+                'id' => $message->id,
+                'sender_type' => $message->sender_type,
+                'sender_name' => $message->user?->name,
+                'message' => $message->message,
+                'is_internal' => $message->is_internal,
+                'time' => $message->created_at->format('d/m H:i'),
+            ]);
+
+        return response()->json(['messages' => $messages, 'status' => $conversation->status]);
     }
 
     public function update(Request $request, SupportConversation $conversation): RedirectResponse

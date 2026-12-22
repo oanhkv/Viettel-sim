@@ -20,10 +20,13 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Giỏ hàng đang trống.');
         }
 
+        $user = auth()->user();
+
         return view('checkout.create', [
             'items' => $cart->items(),
             'subtotal' => $cart->subtotal(),
-            'user' => auth()->user(),
+            'user' => $user,
+            'address' => $user?->addresses()->orderByDesc('is_default')->first(),
             'paymentMethods' => PaymentMethod::cases(),
         ]);
     }

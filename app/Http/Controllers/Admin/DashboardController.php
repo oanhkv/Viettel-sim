@@ -11,17 +11,19 @@ use App\Models\Order;
 use App\Models\Sim;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\ReportDataService;
 use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(ReportDataService $reports): View
     {
         $revenue = Order::query()->where('payment_status', PaymentStatus::Paid)->sum('total');
         $monthlyRevenue = Order::query()
             ->where('payment_status', PaymentStatus::Paid)
             ->where('paid_at', '>=', now()->startOfMonth())
             ->sum('total');
+        $report = $reports->build(now()->year);
 
         return view('admin.dashboard', [
             'metrics' => [
@@ -34,6 +36,7 @@ class DashboardController extends Controller
             ],
             'recentOrders' => Order::with('user:id,name')->withCount('items')->latest('id')->limit(8)->get(),
             'lowStockWarehouses' => Warehouse::withCount(['sims' => fn ($query) => $query->where('status', SimStatus::Available)])->orderBy('sims_count')->limit(5)->get(),
+            'report' => $report,
         ]);
     }
 }

@@ -154,21 +154,32 @@ class DatabaseSeeder extends Seeder
             Setting::create(['group' => 'general', 'key' => $key, 'value' => $value, 'type' => is_numeric($value) ? 'integer' : 'string', 'is_public' => true]);
         }
 
-        $soldSims = Sim::query()->with('category:id,name')->limit(6)->get();
+        $locations = [
+            ['TP. Hồ Chí Minh', 'Quận 1', 'Phường Bến Nghé', '123 Nguyễn Huệ'],
+            ['Hà Nội', 'Ba Đình', 'Phường Điện Biên', '18 Kim Mã'],
+            ['Đà Nẵng', 'Hải Châu', 'Phường Hải Châu', '95 Hùng Vương'],
+            ['Cần Thơ', 'Ninh Kiều', 'Phường Tân An', '22 Hòa Bình'],
+        ];
+        $soldSims = Sim::query()->with('category:id,name')->limit(14)->get();
         foreach ($soldSims as $index => $sim) {
             $customer = $customers[$index % $customers->count()];
-            $paid = $index < 4;
+            $paid = $index < 12;
+            $orderDate = $paid
+                ? now()->subMonths(11 - $index)->subDays($index % 4)
+                : now()->subDays($index - 11);
+            $location = $locations[$index % count($locations)];
             $order = Order::create([
-                'uuid' => Str::uuid(), 'order_code' => 'VT'.now()->subDays($index)->format('ymd').'00'.($index + 1),
+                'uuid' => Str::uuid(), 'order_code' => 'VT'.$orderDate->format('ymd').str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
                 'user_id' => $customer->id, 'customer_name' => $customer->name, 'customer_email' => $customer->email,
-                'customer_phone' => $customer->phone, 'province' => 'TP. Hồ Chí Minh', 'district' => 'Quận 1',
-                'ward' => 'Phường Bến Nghé', 'address_line' => '123 Nguyễn Huệ', 'subtotal' => $sim->price,
+                'customer_phone' => $customer->phone, 'province' => $location[0], 'district' => $location[1],
+                'ward' => $location[2], 'address_line' => $location[3], 'subtotal' => $sim->price,
                 'discount' => 0, 'shipping_fee' => 0, 'total' => $sim->price,
                 'status' => $paid ? OrderStatus::Completed : OrderStatus::Pending,
                 'payment_method' => $index % 2 === 0 ? PaymentMethod::Vnpay : PaymentMethod::Cod,
                 'payment_status' => $paid ? PaymentStatus::Paid : PaymentStatus::Pending,
-                'confirmed_at' => $paid ? now()->subDays($index) : null, 'paid_at' => $paid ? now()->subDays($index) : null,
-                'completed_at' => $paid ? now()->subDays(max(0, $index - 1)) : null,
+                'confirmed_at' => $paid ? $orderDate : null, 'paid_at' => $paid ? $orderDate : null,
+                'completed_at' => $paid ? $orderDate->copy()->addDay() : null,
+                'created_at' => $orderDate, 'updated_at' => $orderDate,
             ]);
             $order->items()->create(['sim_id' => $sim->id, 'sku' => $sim->sku, 'phone_number' => $sim->phone_number, 'category_name' => $sim->category->name, 'package_name' => $sim->package_name, 'unit_price' => $sim->price, 'quantity' => 1, 'total' => $sim->price]);
             $sim->update(['status' => $paid ? SimStatus::Sold : SimStatus::Reserved, 'reserved_until' => $paid ? null : now()->addDay()]);

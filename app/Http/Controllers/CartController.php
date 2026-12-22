@@ -29,4 +29,11 @@ class CartController extends Controller
 
         return back()->with('success', 'Đã xóa SIM khỏi giỏ hàng.');
     }
+
+    public function clear(CartService $cart): RedirectResponse
+    {
+        $cart->clear();
+
+        return redirect()->route('cart.index')->with('success', 'Đã xóa toàn bộ SIM khỏi giỏ hàng.');
+    }
 }

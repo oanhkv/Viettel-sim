@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Hệ thống thương mại điện tử SIM số Viettel chính chủ, giao hàng toàn quốc.">
     <meta name="theme-color" content="#d71920">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Viettel SIM Store')</title>
+    <script>
+        (() => {
+            const saved = localStorage.getItem('viettel-theme');
+            const dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', dark);
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -54,13 +62,14 @@
             </nav>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('catalog.index') }}" class="hidden size-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-600 md:grid" aria-label="Tìm kiếm SIM">⌕</a>
+                <a href="{{ route('catalog.index') }}" class="hidden size-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-600 md:grid" aria-label="Tìm kiếm SIM"><x-icon name="search" class="size-5" /></a>
+                <x-theme-toggle />
                 @auth
                     @if(auth()->user()->canAccessAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="hidden rounded-full bg-slate-950 px-4 py-2.5 text-xs font-black text-white hover:bg-brand-600 xl:block">Quản trị</a>
                     @endif
                     <a href="{{ route('account.notifications.index') }}" class="relative grid size-11 place-items-center rounded-full border border-slate-200 bg-white" aria-label="Thông báo">
-                        ♢
+                        <x-icon name="bell" class="size-5" />
                         @if(auth()->user()->unreadNotifications()->count())
                             <span class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand-600 text-[10px] font-black text-white">{{ min(9, auth()->user()->unreadNotifications()->count()) }}</span>
                         @endif
@@ -71,12 +80,12 @@
                 @endauth
 
                 <a href="{{ route('cart.index') }}" class="relative grid size-11 place-items-center rounded-full bg-brand-600 text-lg text-white shadow-lg shadow-brand-600/20" aria-label="Giỏ hàng">
-                    ♧
+                    <x-icon name="cart" class="size-5" />
                     <span class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-slate-950 text-[10px] font-black text-white">{{ count(session('cart.sim_ids', [])) }}</span>
                 </a>
 
                 <details class="relative lg:hidden">
-                    <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-slate-100 text-lg">☰</summary>
+                    <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-slate-100 text-lg" aria-label="Mở menu"><x-icon name="menu" class="size-5" /></summary>
                     <div class="absolute right-0 mt-3 w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl">
                         @foreach([
                             ['home', 'Trang chủ', '01'],
@@ -91,6 +100,8 @@
                         @endforeach
                         @guest
                             <a class="mt-2 block rounded-2xl bg-brand-600 px-4 py-3.5 text-center font-black text-white" href="{{ route('login') }}">Đăng nhập tài khoản</a>
+                        @else
+                            <a class="mt-2 flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3.5 font-black text-brand-700" href="{{ route('account.profile.edit') }}"><x-icon name="user" class="size-4" /> Quản lý tài khoản</a>
                         @endguest
                     </div>
                 </details>
@@ -100,10 +111,7 @@
 
     <main>@yield('content')</main>
 
-    <div class="fixed right-4 bottom-5 z-40 hidden flex-col gap-2 sm:flex">
-        <a href="https://zalo.me/18008098" target="_blank" rel="noopener" class="grid size-12 place-items-center rounded-full bg-blue-600 text-xs font-black text-white shadow-xl hover:-translate-y-1">Zalo</a>
-        <a href="{{ route('support.create') }}" class="grid size-12 place-items-center rounded-full bg-brand-600 text-lg text-white shadow-xl hover:-translate-y-1" aria-label="Yêu cầu hỗ trợ">✦</a>
-    </div>
+    <x-chat-widget />
 
     <footer id="support" class="relative mt-20 overflow-hidden bg-slate-950 text-slate-300">
         <div class="absolute -top-40 right-0 size-96 rounded-full bg-brand-600/15 blur-3xl"></div>

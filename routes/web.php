@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PageSectionController as AdminPageSectionController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\PromotionController as AdminPromotionController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SimController as AdminSimController;
@@ -16,11 +18,13 @@ use App\Http\Controllers\Admin\WarehouseController as AdminWarehouseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ChatWidgetController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
@@ -34,9 +38,16 @@ Route::get('/khuyen-mai', [PromotionController::class, 'index'])->name('promotio
 Route::get('/khuyen-mai/{promotion}', [PromotionController::class, 'show'])->name('promotions.show');
 Route::get('/ho-tro', [SupportController::class, 'create'])->name('support.create');
 Route::post('/ho-tro', [SupportController::class, 'store'])->middleware('throttle:checkout')->name('support.store');
+Route::prefix('chat')->name('chat.')->middleware('throttle:chat')->group(function (): void {
+    Route::get('/session', [ChatWidgetController::class, 'session'])->name('session');
+    Route::post('/start', [ChatWidgetController::class, 'start'])->name('start');
+    Route::get('/messages', [ChatWidgetController::class, 'messages'])->name('messages');
+    Route::post('/messages', [ChatWidgetController::class, 'send'])->name('send');
+});
 
 Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/gio-hang/{sim}', [CartController::class, 'store'])->name('cart.store');
+Route::delete('/gio-hang', [CartController::class, 'clear'])->name('cart.clear');
 Route::delete('/gio-hang/{sim}', [CartController::class, 'destroy'])->name('cart.destroy');
 
 Route::middleware('guest')->group(function (): void {
@@ -60,6 +71,13 @@ Route::post('/payments/momo/ipn', [PaymentController::class, 'momoIpn'])->name('
 
 Route::middleware('auth')->prefix('tai-khoan')->name('account.')->group(function (): void {
     Route::get('/', [AccountController::class, 'index'])->name('index');
+    Route::get('/ho-so', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/ho-so', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/mat-khau', [ProfileController::class, 'password'])->name('password.update');
+    Route::get('/dia-chi', [AddressController::class, 'index'])->name('addresses.index');
+    Route::post('/dia-chi', [AddressController::class, 'store'])->name('addresses.store');
+    Route::put('/dia-chi/{address}', [AddressController::class, 'update'])->name('addresses.update');
+    Route::delete('/dia-chi/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
     Route::get('/don-hang/{order}', [AccountController::class, 'show'])->name('orders.show');
     Route::get('/thanh-vien', [AccountController::class, 'membership'])->name('membership');
     Route::get('/ho-tro', [SupportController::class, 'index'])->name('support.index');
@@ -107,12 +125,16 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
 
     Route::get('support', [AdminSupportController::class, 'index'])->middleware('permission:support.view')->name('support.index');
     Route::get('support/{conversation}', [AdminSupportController::class, 'show'])->middleware('permission:support.view')->name('support.show');
+    Route::get('support/{conversation}/messages', [AdminSupportController::class, 'messages'])->middleware('permission:support.view')->name('support.messages');
     Route::put('support/{conversation}', [AdminSupportController::class, 'update'])->middleware('permission:support.manage')->name('support.update');
     Route::post('support/{conversation}/reply', [AdminSupportController::class, 'reply'])->middleware('permission:support.reply')->name('support.reply');
 
     Route::resource('roles', AdminRoleController::class)->except('show')
         ->middlewareFor('index', 'permission:roles.view')
         ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:roles.manage');
+
+    Route::get('reports', [AdminReportController::class, 'index'])->middleware('permission:reports.view')->name('reports.index');
+    Route::get('reports/export', [AdminReportController::class, 'export'])->middleware('permission:reports.view')->name('reports.export');
 
     Route::get('settings', [AdminSettingController::class, 'index'])->middleware('permission:settings.view')->name('settings.index');
     Route::put('settings', [AdminSettingController::class, 'update'])->middleware('permission:settings.manage')->name('settings.update');
