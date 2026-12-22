@@ -28,6 +28,10 @@ class PasswordResetController extends Controller
             'email.email' => 'Email không đúng định dạng.',
         ]);
 
+        if (config('mail.default') === 'log') {
+            return back()->withInput()->with('reset_error', 'Trang web chưa cài đặt gửi email nên chưa thể gửi liên kết. Vui lòng liên hệ quản trị viên.');
+        }
+
         try {
             Password::sendResetLink(['email' => $data['email'], 'status' => UserStatus::Active->value]);
         } catch (Throwable $exception) {
@@ -35,7 +39,7 @@ class PasswordResetController extends Controller
         }
 
         // Luôn trả về cùng một thông báo để không lộ email nào đã đăng ký.
-        return back()->with('success', 'Nếu email này đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong ít phút. Hãy kiểm tra cả thư rác.');
+        return back()->with('reset_status', 'Nếu email này đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong ít phút. Hãy kiểm tra cả thư rác.');
     }
 
     public function resetForm(Request $request, string $token): View
