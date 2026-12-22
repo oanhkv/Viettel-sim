@@ -75,7 +75,7 @@
                             <div>
                                 <label class="form-label" for="new_{{ $name }}">{{ $label }}</label>
                                 <input id="new_{{ $name }}" class="form-input" type="{{ $type }}" name="{{ $name }}" value="{{ old($name) }}" required aria-invalid="{{ $errors->has($name) ? 'true' : 'false' }}">
-                                <x-input-error :messages="$errors->get($name)" />
+                                <x-input-error :field="$name" :messages="$errors->get($name)" />
                             </div>
                         @endforeach
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_default" value="1" class="accent-brand-600" @checked(old('is_default'))> Đặt làm địa chỉ mặc định</label>

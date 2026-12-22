@@ -28,29 +28,29 @@
                             <label class="form-label" for="avatar">Ảnh đại diện</label>
                             <input id="avatar" class="block max-w-full text-sm text-slate-500 file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-bold file:text-brand-700" type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp">
                             <p class="mt-2 text-xs text-slate-400">JPG, PNG hoặc WebP, tối đa 2 MB.</p>
-                            <x-input-error :messages="$errors->get('avatar')" />
+                            <x-input-error field="avatar" :messages="$errors->get('avatar')" />
                         </div>
                     </div>
                     <div class="mt-7 grid gap-5 sm:grid-cols-2">
                         <div class="sm:col-span-2">
                             <label class="form-label" for="name">Họ và tên <span class="text-brand-600">*</span></label>
                             <input id="name" class="form-input" name="name" value="{{ old('name', $user->name) }}" required aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}">
-                            <x-input-error :messages="$errors->get('name')" />
+                            <x-input-error field="name" :messages="$errors->get('name')" />
                         </div>
                         <div>
                             <label class="form-label" for="email">Email <span class="text-brand-600">*</span></label>
                             <input id="email" class="form-input" type="email" name="email" value="{{ old('email', $user->email) }}" required aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}">
-                            <x-input-error :messages="$errors->get('email')" />
+                            <x-input-error field="email" :messages="$errors->get('email')" />
                         </div>
                         <div>
                             <label class="form-label" for="phone">Số điện thoại <span class="text-brand-600">*</span></label>
                             <input id="phone" class="form-input" name="phone" inputmode="numeric" value="{{ old('phone', $user->phone) }}" required aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}">
-                            <x-input-error :messages="$errors->get('phone')" />
+                            <x-input-error field="phone" :messages="$errors->get('phone')" />
                         </div>
                         <div>
                             <label class="form-label" for="date_of_birth">Ngày sinh</label>
                             <input id="date_of_birth" class="form-input" type="date" name="date_of_birth" max="{{ now()->toDateString() }}" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}">
-                            <x-input-error :messages="$errors->get('date_of_birth')" />
+                            <x-input-error field="date_of_birth" :messages="$errors->get('date_of_birth')" />
                         </div>
                         <div>
                             <label class="form-label">Mã khách hàng</label>
@@ -69,12 +69,12 @@
                         <div>
                             <label class="form-label" for="current_password">Mật khẩu hiện tại</label>
                             <input id="current_password" class="form-input" type="password" name="current_password" required autocomplete="current-password">
-                            <x-input-error :messages="$errors->get('current_password')" />
+                            <x-input-error field="current_password" :messages="$errors->get('current_password')" />
                         </div>
                         <div>
                             <label class="form-label" for="password">Mật khẩu mới</label>
                             <input id="password" class="form-input" type="password" name="password" required autocomplete="new-password">
-                            <x-input-error :messages="$errors->get('password')" />
+                            <x-input-error field="password" :messages="$errors->get('password')" />
                         </div>
                         <div>
                             <label class="form-label" for="password_confirmation">Xác nhận mật khẩu mới</label>

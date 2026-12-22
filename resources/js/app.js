@@ -64,9 +64,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return field.id;
     };
 
+    const serverFieldErrors = (field) => {
+        if (!field) return [];
+
+        const scope = field.form || document;
+        const fieldName = field.name || '';
+        if (fieldName) {
+            const exactErrors = [...scope.querySelectorAll(
+                `[data-field-error][data-error-field="${CSS.escape(fieldName)}"]`,
+            )];
+            if (exactErrors.length) return exactErrors;
+        }
+
+        const type = field.getAttribute('type');
+        const anchor = ['checkbox', 'radio'].includes(type) ? (field.closest('label') || field) : field;
+        const adjacentError = anchor.nextElementSibling;
+
+        return adjacentError?.matches('[data-field-error], .form-error') ? [adjacentError] : [];
+    };
+
     const clearFieldError = (field) => {
         const id = ensureFieldId(field);
         document.querySelectorAll(`[data-validation-for="${CSS.escape(id)}"]`).forEach((error) => error.remove());
+        serverFieldErrors(field).forEach((error) => error.remove());
         field.removeAttribute('aria-invalid');
     };
 
@@ -78,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
             existing.querySelector('span:last-child').textContent = message;
             return;
         }
-        if (source === 'server' && field.nextElementSibling?.classList.contains('form-error')) {
+        if (serverFieldErrors(field).length) {
             field.setAttribute('aria-invalid', 'true');
             return;
         }
