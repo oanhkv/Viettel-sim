@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -14,7 +15,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'uuid', 'order_code', 'user_id', 'coupon_id', 'customer_name', 'customer_email',
-    'customer_phone', 'province', 'district', 'ward', 'address_line', 'subtotal',
+    'customer_phone', 'fulfillment_type', 'province', 'district', 'ward', 'address_line',
+    'delivery_email', 'device_model', 'preferred_delivery_time', 'physical_sim_confirmation',
+    'esim_compatible', 'activation_consent', 'identity_verification_consent', 'subtotal',
     'discount', 'shipping_fee', 'total', 'status', 'payment_method', 'payment_status',
     'customer_note', 'admin_note', 'cancel_reason', 'confirmed_at', 'paid_at', 'completed_at',
 ])]
@@ -52,12 +55,17 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'fulfillment_type' => FulfillmentType::class,
             'payment_method' => PaymentMethod::class,
             'payment_status' => PaymentStatus::class,
             'subtotal' => 'integer',
             'discount' => 'integer',
             'shipping_fee' => 'integer',
             'total' => 'integer',
+            'physical_sim_confirmation' => 'boolean',
+            'esim_compatible' => 'boolean',
+            'activation_consent' => 'boolean',
+            'identity_verification_consent' => 'boolean',
             'confirmed_at' => 'datetime',
             'paid_at' => 'datetime',
             'completed_at' => 'datetime',

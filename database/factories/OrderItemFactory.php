@@ -21,6 +21,8 @@ class OrderItemFactory extends Factory
             'phone_number' => $sim->phone_number,
             'category_name' => 'SIM số đẹp',
             'package_name' => $sim->package_name,
+            'sim_type' => $sim->sim_type->value,
+            'fulfillment_type' => 'physical',
             'unit_price' => $sim->price,
             'quantity' => 1,
             'total' => $sim->price,

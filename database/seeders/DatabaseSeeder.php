@@ -22,6 +22,7 @@ use App\Models\Permission;
 use App\Models\Post;
 use App\Models\Promotion;
 use App\Models\Role;
+use App\Models\ServicePackage;
 use App\Models\Setting;
 use App\Models\Sim;
 use App\Models\SupportConversation;
@@ -91,6 +92,9 @@ class DatabaseSeeder extends Seeder
             ['code' => 'KHO-DN01', 'name' => 'Kho khu vực Đà Nẵng', 'phone' => '02366255668', 'address' => '95 Hùng Vương, Hải Châu, Đà Nẵng', 'manager_id' => $manager->id],
         ])->map(fn (array $data): Warehouse => Warehouse::create([...$data, 'is_active' => true]));
 
+        $this->call(ServicePackageSeeder::class);
+        $servicePackages = ServicePackage::query()->get()->keyBy('code');
+
         $numbers = [
             ['0988886868', ['Lộc phát', 'Dễ nhớ'], 9900000], ['0977777979', ['Tứ quý', 'Gánh đảo'], 12500000],
             ['0966668686', ['Tứ quý', 'Lộc phát'], 16800000], ['0868686868', ['Lộc phát', 'Dễ nhớ'], 22000000],
@@ -120,20 +124,28 @@ class DatabaseSeeder extends Seeder
                 default => $price >= 2000000 ? $categories->firstWhere('slug', 'sim-so-dep') : $categories->firstWhere('slug', 'sim-tra-truoc'),
             };
             $monthlyFee = [90000, 120000, 150000][$index % 3];
+            $packageCodes = match ($simType) {
+                SimType::Postpaid => ['N400', 'V200B', 'V160B'],
+                SimType::Data => ['SD90', 'DATA90', '5G180'],
+                SimType::Esim => ['ESIM150', '5G150', 'V120B'],
+                default => ['V120B', 'MXH120', '5G150'],
+            };
+            $servicePackage = $servicePackages[$packageCodes[$index % count($packageCodes)]];
             $sim = Sim::create([
                 'category_id' => $category->id,
                 'warehouse_id' => $warehouses[$index % $warehouses->count()]->id,
+                'service_package_id' => $servicePackage->id,
                 'sku' => 'VT-'.$phone,
                 'phone_number' => $phone,
                 'prefix' => substr($phone, 0, 3),
                 'sim_type' => $simType,
                 'number_patterns' => $patterns,
-                'package_name' => ['SD90', 'V120B', '5G150'][$index % 3],
-                'data_allowance' => ['1.5GB/ngày', '2GB/ngày', '4GB/ngày'][$index % 3],
+                'package_name' => $servicePackage->code,
+                'data_allowance' => $servicePackage->data_benefit,
                 'voice_minutes' => [0, 50, 100][$index % 3],
                 'sms_allowance' => [0, 50, 100][$index % 3],
-                'commitment_months' => $simType === SimType::Postpaid ? 12 : 0,
-                'monthly_fee' => $monthlyFee,
+                'commitment_months' => $servicePackage->commitment_months,
+                'monthly_fee' => $servicePackage->price ?: $monthlyFee,
                 'cost_price' => (int) ($price * 0.7),
                 'price' => $price,
                 'original_price' => (int) ($price * 1.12),
@@ -189,7 +201,19 @@ class DatabaseSeeder extends Seeder
                 'completed_at' => $paid ? $orderDate->copy()->addDay() : null,
                 'created_at' => $orderDate, 'updated_at' => $orderDate,
             ]);
-            $order->items()->create(['sim_id' => $sim->id, 'sku' => $sim->sku, 'phone_number' => $sim->phone_number, 'category_name' => $sim->category->name, 'package_name' => $sim->package_name, 'unit_price' => $sim->price, 'quantity' => 1, 'total' => $sim->price]);
+            $order->items()->create([
+                'sim_id' => $sim->id,
+                'sku' => $sim->sku,
+                'phone_number' => $sim->phone_number,
+                'category_name' => $sim->category->name,
+                'package_name' => $sim->package_name,
+                'sim_type' => $sim->sim_type->value,
+                'fulfillment_type' => $sim->sim_type->isEsim() ? 'esim' : 'physical',
+                'package_snapshot' => $sim->servicePackage?->snapshot(),
+                'unit_price' => $sim->price,
+                'quantity' => 1,
+                'total' => $sim->price,
+            ]);
             $sim->update(['status' => $paid ? SimStatus::Sold : SimStatus::Reserved, 'reserved_until' => $paid ? null : now()->addDay()]);
             if ($order->payment_method === PaymentMethod::Vnpay) {
                 Payment::create(['order_id' => $order->id, 'provider' => 'vnpay', 'request_id' => $order->order_code.'-SEED', 'transaction_id' => $paid ? 'VNP'.str_pad((string) $index, 8, '0', STR_PAD_LEFT) : null, 'amount' => $order->total, 'status' => $paid ? PaymentStatus::Paid : PaymentStatus::Pending, 'response_code' => $paid ? '00' : null, 'paid_at' => $paid ? $order->paid_at : null]);

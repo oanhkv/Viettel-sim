@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSimRequest;
 use App\Http\Requests\Admin\UpdateSimRequest;
 use App\Models\Category;
+use App\Models\ServicePackage;
 use App\Models\Sim;
 use App\Models\Warehouse;
 use App\Support\AuditLogger;
@@ -46,6 +47,7 @@ class SimController extends Controller
     {
         $data = $request->validated();
         $data['prefix'] = substr($data['phone_number'], 0, 3);
+        $data = $this->mergePackageData($data);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $sim = Sim::create($data);
@@ -56,7 +58,7 @@ class SimController extends Controller
 
     public function show(Sim $sim): View
     {
-        $sim->load(['category', 'warehouse', 'inventoryTransactions.performer']);
+        $sim->load(['category', 'warehouse', 'servicePackage', 'inventoryTransactions.performer']);
 
         return view('admin.sims.show', compact('sim'));
     }
@@ -71,6 +73,7 @@ class SimController extends Controller
         $oldValues = $sim->toArray();
         $data = $request->validated();
         $data['prefix'] = substr($data['phone_number'], 0, 3);
+        $data = $this->mergePackageData($data);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $sim->update($data);
@@ -97,6 +100,25 @@ class SimController extends Controller
             'simTypes' => SimType::cases(),
             'statuses' => SimStatus::cases(),
             'patterns' => ['Tam hoa', 'Tứ quý', 'Ngũ quý', 'Lộc phát', 'Thần tài', 'Tiến lên', 'Gánh đảo', 'Dễ nhớ'],
+            'servicePackages' => ServicePackage::query()->where('is_active', true)->orderBy('price')->get(),
         ];
+    }
+
+    /** @param array<string, mixed> $data
+     *  @return array<string, mixed>
+     */
+    private function mergePackageData(array $data): array
+    {
+        if (empty($data['service_package_id'])) {
+            return $data;
+        }
+
+        $package = ServicePackage::query()->findOrFail($data['service_package_id']);
+        $data['package_name'] = $package->code;
+        $data['data_allowance'] = $package->data_benefit;
+        $data['commitment_months'] = $package->commitment_months;
+        $data['monthly_fee'] = $package->price;
+
+        return $data;
     }
 }

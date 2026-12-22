@@ -28,7 +28,7 @@ class CartService
         }
 
         return Sim::query()
-            ->with(['category:id,name', 'warehouse:id,name'])
+            ->with(['category:id,name', 'warehouse:id,name', 'servicePackage'])
             ->whereIn('id', $ids)
             ->orderByRaw('CASE id '.collect($ids)->map(fn (int $id, int $position): string => "WHEN {$id} THEN {$position}")->implode(' ').' END')
             ->get();

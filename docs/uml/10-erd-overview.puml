@@ -1,0 +1,106 @@
+@startuml
+title ERD TỔNG QUÁT – CÁC THỰC THỂ NGHIỆP VỤ CHÍNH
+
+left to right direction
+hide circle
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam ArrowColor #64748B
+skinparam entityBorderColor #64748B
+skinparam entityBackgroundColor #FFFFFF
+skinparam packageBorderColor #CBD5E1
+skinparam packageBackgroundColor #F8FAFC
+
+package "Tài khoản và phân quyền" {
+  entity users
+  entity roles
+  entity role_user
+  entity permissions
+  entity permission_role
+  entity addresses
+}
+
+package "Sản phẩm, kho và bán hàng" {
+  entity categories
+  entity warehouses
+  entity service_packages
+  entity sims
+  entity inventory_transactions
+  entity coupons
+  entity orders
+  entity order_items
+  entity payments
+}
+
+package "Thành viên thân thiết" {
+  entity membership_tiers
+  entity customer_memberships
+  entity loyalty_transactions
+}
+
+package "Nội dung và tiếp thị" {
+  entity posts
+  entity promotions
+  entity page_sections
+  entity settings
+}
+
+package "Hỗ trợ và thông báo" {
+  entity support_conversations
+  entity support_messages
+  entity notification_preferences
+  entity notifications
+  entity audit_logs
+}
+
+users ||--o{ role_user : "được gán"
+roles ||--o{ role_user : "gồm"
+roles ||--o{ permission_role : "được cấp"
+permissions ||--o{ permission_role : "gồm"
+
+users ||--o{ addresses : "sở hữu"
+users |o--o{ warehouses : "quản lý"
+users |o--o{ inventory_transactions : "thực hiện"
+users |o--o{ orders : "đặt"
+
+categories ||--o{ sims : "phân loại"
+warehouses ||--o{ sims : "lưu trữ"
+service_packages |o--o{ sims : "áp dụng"
+warehouses ||--o{ inventory_transactions : "phát sinh"
+sims ||--o{ inventory_transactions : "biến động"
+sims |o--o{ order_items : "được bán"
+
+coupons |o--o{ orders : "áp dụng"
+orders ||--|{ order_items : "gồm"
+orders ||--o{ payments : "thanh toán"
+
+users ||--o| customer_memberships : "có"
+membership_tiers ||--o{ customer_memberships : "xếp hạng"
+customer_memberships ||--o{ loyalty_transactions : "phát sinh"
+users ||--o{ loyalty_transactions : "nhận / dùng điểm"
+orders |o--o{ loyalty_transactions : "tạo điểm"
+
+users |o--o{ posts : "viết"
+users |o--o{ support_conversations : "yêu cầu"
+users |o--o{ support_conversations : "được phân công"
+support_conversations ||--o{ support_messages : "gồm"
+users |o--o{ support_messages : "gửi"
+
+users ||--o| notification_preferences : "cấu hình"
+users ||..o{ notifications : "nhận (polymorphic)"
+users |o--o{ audit_logs : "thực hiện"
+
+note bottom of promotions
+  promotions liên kết coupon / hạng thành viên
+  bằng mã nghiệp vụ, không dùng khóa ngoại vật lý.
+end note
+
+note bottom of notifications
+  Bảng polymorphic của Laravel:
+  notifiable_type + notifiable_id.
+end note
+@enduml

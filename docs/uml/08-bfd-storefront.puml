@@ -1,0 +1,60 @@
+@startwbs
+title BFD – KHỐI BÁN HÀNG VÀ KHÁCH HÀNG
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #64748B
+
+* KÊNH BÁN HÀNG VÀ KHÁCH HÀNG
+** 1. Khám phá SIM
+*** 1.1 Xem SIM mới và SIM nổi bật
+*** 1.2 Tìm theo số điện thoại
+*** 1.3 Lọc theo đầu số
+*** 1.4 Lọc theo loại SIM
+*** 1.5 Lọc theo khoảng giá
+*** 1.6 Lọc theo mẫu số đẹp
+*** 1.7 Xem chi tiết và gói cước
+** 2. Nội dung tiếp thị
+*** 2.1 Banner và khối nội dung động
+*** 2.2 Tin tức
+*** 2.3 Chi tiết bài viết
+*** 2.4 Chương trình khuyến mại
+*** 2.5 Chi tiết khuyến mại
+** 3. Giỏ hàng
+*** 3.1 Thêm SIM
+*** 3.2 Xem giỏ
+*** 3.3 Xóa một SIM
+*** 3.4 Xóa toàn bộ
+*** 3.5 Kiểm tra SIM còn bán
+** 4. Đặt hàng
+*** 4.1 Nhập thông tin khách hàng
+*** 4.2 Chọn / nhập địa chỉ
+*** 4.3 Áp dụng mã giảm giá
+*** 4.4 Tính tiền và phí giao hàng
+*** 4.5 Giữ SIM tạm thời
+*** 4.6 Tạo đơn và chi tiết đơn
+** 5. Thanh toán
+*** 5.1 COD
+*** 5.2 Tạo yêu cầu VNPAY
+*** 5.3 Tạo yêu cầu MoMo
+*** 5.4 Xác minh chữ ký callback
+*** 5.5 Cập nhật đơn và xuất kho
+*** 5.6 Thông báo kết quả
+** 6. Tài khoản cá nhân
+*** 6.1 Đăng ký và đăng nhập
+*** 6.2 Hồ sơ và ảnh đại diện
+*** 6.3 Đổi mật khẩu
+*** 6.4 CRUD địa chỉ
+*** 6.5 Xem đơn hàng
+*** 6.6 Xem thông báo
+*** 6.7 Thiết lập kênh thông báo
+** 7. Thành viên và hỗ trợ
+*** 7.1 Xem hạng và quyền lợi
+*** 7.2 Theo dõi điểm
+*** 7.3 Tạo yêu cầu hỗ trợ
+*** 7.4 Chat với người bán
+*** 7.5 Theo dõi hội thoại
+@endwbs

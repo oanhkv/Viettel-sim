@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'category_id', 'warehouse_id', 'sku', 'phone_number', 'prefix', 'sim_type',
+    'category_id', 'warehouse_id', 'service_package_id', 'sku', 'phone_number', 'prefix', 'sim_type',
     'number_patterns', 'package_name', 'data_allowance', 'voice_minutes',
     'sms_allowance', 'commitment_months', 'monthly_fee', 'cost_price', 'price',
     'original_price', 'iccid', 'status', 'reserved_until', 'is_featured',
@@ -37,6 +37,11 @@ class Sim extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    public function servicePackage(): BelongsTo
+    {
+        return $this->belongsTo(ServicePackage::class);
     }
 
     public function orderItems(): HasMany

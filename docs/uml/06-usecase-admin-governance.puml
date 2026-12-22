@@ -1,0 +1,83 @@
+@startuml
+title USE CASE CHI TIẾT – PHÂN QUYỀN, NỘI DUNG VÀ CHĂM SÓC KHÁCH HÀNG
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #475569
+skinparam actorBorderColor #334155
+skinparam actorBackgroundColor #F8FAFC
+skinparam usecaseBorderColor #64748B
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+actor "Quản trị tối cao" as SuperAdmin
+actor "Quản trị hệ thống" as SystemAdmin
+actor "Nhân viên tiếp thị" as Marketing
+actor "Nhân viên CSKH" as CustomerService
+
+rectangle "QUẢN TRỊ HỆ THỐNG VÀ TRẢI NGHIỆM" {
+  package "Người dùng và phân quyền" {
+    usecase "Quản trị an toàn hệ thống" as IAMModule
+    usecase "Quản lý khách hàng,\nnhân viên" as Users
+    usecase "CRUD vai trò" as Roles
+    usecase "Gán permission\ncho vai trò" as Permissions
+    usecase "Gán vai trò\ncho tài khoản" as AssignRole
+    usecase "Xem nhật ký hoạt động" as Audit
+    usecase "Cấu hình hệ thống" as Settings
+  }
+
+  package "Nội dung và tiếp thị" {
+    usecase "Quản trị nội dung" as CMSModule
+    usecase "CRUD tin tức" as Posts
+    usecase "CRUD khuyến mại" as Promotions
+    usecase "Cấu hình bố cục\ntrang bán hàng" as PageSections
+  }
+
+  package "Khách hàng và hỗ trợ" {
+    usecase "Quản trị quan hệ khách hàng" as CRMModule
+    usecase "Quản lý hạng thành viên" as Tiers
+    usecase "Điều chỉnh điểm" as Points
+    usecase "Tiếp nhận / phân công\nhội thoại" as AssignSupport
+    usecase "Chat / phản hồi khách hàng" as Reply
+    usecase "Nhận thông báo quản trị" as Notification
+  }
+}
+
+SuperAdmin --> IAMModule
+SuperAdmin --> CMSModule
+SuperAdmin --> CRMModule
+SystemAdmin --> IAMModule
+Marketing --> CMSModule
+CustomerService --> CRMModule
+
+IAMModule .> Users : <<include>>
+IAMModule .> Roles : <<include>>
+IAMModule .> Settings : <<include>>
+IAMModule .> Audit : <<include>>
+
+Roles .> Permissions : <<include>>
+Users .> AssignRole : <<extend>>
+
+CMSModule .> Posts : <<include>>
+CMSModule .> Promotions : <<include>>
+CMSModule .> PageSections : <<include>>
+
+CRMModule .> Tiers : <<include>>
+CRMModule .> Points : <<include>>
+CRMModule .> AssignSupport : <<include>>
+CRMModule .> Reply : <<include>>
+CRMModule .> Notification : <<include>>
+Tiers .> Points : <<extend>>
+AssignSupport .> Reply : <<include>>
+Reply .> Notification : <<extend>>
+
+note bottom of Permissions
+  Middleware kiểm tra permission cho từng route.
+  Sidebar chỉ hiển thị module tài khoản được phép truy cập.
+end note
+@enduml

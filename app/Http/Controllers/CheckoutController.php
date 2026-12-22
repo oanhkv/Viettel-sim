@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateOrderAction;
+use App\Enums\FulfillmentType;
 use App\Enums\PaymentMethod;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\Order;
@@ -22,12 +23,28 @@ class CheckoutController extends Controller
 
         $user = auth()->user();
 
+        $items = $cart->items();
+        $subtotal = (int) $items->sum('price');
+        $hasEsims = $items->contains(fn ($sim): bool => $sim->sim_type->isEsim());
+        $hasPhysicalSims = $items->contains(fn ($sim): bool => ! $sim->sim_type->isEsim());
+        $fulfillmentType = match (true) {
+            $hasEsims && $hasPhysicalSims => FulfillmentType::Mixed,
+            $hasEsims => FulfillmentType::Esim,
+            default => FulfillmentType::Physical,
+        };
+        $address = $user?->addresses()->orderByDesc('is_default')->latest('id')->first();
+
         return view('checkout.create', [
-            'items' => $cart->items(),
-            'subtotal' => $cart->subtotal(),
+            'items' => $items,
+            'subtotal' => $subtotal,
             'user' => $user,
-            'address' => $user?->addresses()->orderByDesc('is_default')->first(),
-            'paymentMethods' => PaymentMethod::cases(),
+            'address' => $address,
+            'hasEsims' => $hasEsims,
+            'hasPhysicalSims' => $hasPhysicalSims,
+            'fulfillmentType' => $fulfillmentType,
+            'shippingFee' => $hasPhysicalSims && $subtotal < 1000000 ? 30000 : 0,
+            'paymentMethods' => collect(PaymentMethod::cases())
+                ->reject(fn (PaymentMethod $method): bool => $hasEsims && $method === PaymentMethod::Cod),
         ]);
     }
 

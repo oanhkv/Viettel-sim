@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\OrderStatus;
+use App\Enums\FulfillmentType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
@@ -24,10 +25,13 @@ class OrderFactory extends Factory
             'customer_name' => fake()->name(),
             'customer_email' => fake()->safeEmail(),
             'customer_phone' => '09'.fake()->numerify('########'),
+            'fulfillment_type' => FulfillmentType::Physical,
             'province' => 'TP. Hồ Chí Minh',
             'district' => 'Quận 1',
             'ward' => 'Phường Bến Nghé',
             'address_line' => fake()->streetAddress(),
+            'physical_sim_confirmation' => true,
+            'identity_verification_consent' => true,
             'subtotal' => $subtotal,
             'discount' => 0,
             'shipping_fee' => 0,

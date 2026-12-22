@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\SimStatus;
 use App\Enums\SimType;
 use App\Models\Category;
+use App\Models\ServicePackage;
 use App\Models\Sim;
 use App\Models\Warehouse;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,6 +22,7 @@ class SimFactory extends Factory
         return [
             'category_id' => Category::factory(),
             'warehouse_id' => Warehouse::factory(),
+            'service_package_id' => ServicePackage::factory(),
             'sku' => 'VT-'.$phone,
             'phone_number' => $phone,
             'prefix' => $prefix,

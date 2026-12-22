@@ -32,8 +32,9 @@ Dự án tuân thủ MVC của Laravel:
 
 - Trang chủ thương mại điện tử với banner động, bộ sưu tập SIM, quảng cáo, tin tức và khuyến mại.
 - Tìm kiếm/lọc SIM theo đầu số, dạng số, loại SIM, danh mục, giá và từ khóa.
-- Chi tiết SIM, gói cước, data, thoại, phí tháng và sản phẩm liên quan.
-- Giỏ hàng, checkout, coupon, phí giao hàng và kiểm tra trạng thái SIM theo thời gian thực.
+- Chi tiết SIM có chính sách gói cước dài, data, thoại, SMS, tiện ích, ứng dụng ưu đãi, cam kết, hướng dẫn và đặc quyền.
+- Giỏ hàng và checkout hiện đại, tự điền hồ sơ/địa chỉ mặc định, chỉ mở biểu mẫu khi khách muốn thay đổi.
+- Tách riêng quy trình SIM vật lý và eSIM: giao hàng, thiết bị tương thích, email nhận QR, xác minh và kích hoạt.
 - Thanh toán COD, VNPAY, MoMo; có chế độ mô phỏng để thuyết trình.
 - Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ và lịch sử đơn hàng.
 - Hội viên, điểm thưởng, quyền lợi theo hạng và lịch sử tích/điều chỉnh điểm.
@@ -44,7 +45,7 @@ Dự án tuân thủ MVC của Laravel:
 ### Trung tâm quản trị
 
 - Dashboard doanh thu, đơn hàng, tồn kho, biểu đồ và báo cáo theo thời gian.
-- Quản lý SIM, giá, gói cước, trạng thái, kho và lịch sử giao dịch kho.
+- Quản lý SIM, giá, gói cước chuẩn hóa, trạng thái, kho và lịch sử giao dịch kho.
 - Quản lý đơn hàng, thanh toán, quy trình xử lý và trả SIM về kho khi hủy.
 - Quản lý khách hàng, nhân sự, nhiều vai trò và ma trận quyền.
 - Quản lý kho, tin tức, khuyến mại, coupon, hội viên và điểm thưởng.
@@ -198,7 +199,7 @@ File đã đóng gói:
 database/sql/sim_viettel.sql
 ```
 
-File gồm 34 bảng, khóa chính, khóa ngoại, chỉ mục và dữ liệu demo hoàn chỉnh.
+File gồm 35 bảng, khóa chính, khóa ngoại, chỉ mục và dữ liệu demo hoàn chỉnh.
 
 1. Mở phpMyAdmin.
 2. Chọn **Import/Nhập**.
@@ -468,6 +469,9 @@ database/
 ├── migrations/
 ├── seeders/
 └── sql/sim_viettel.sql              # Gói database MySQL/MariaDB
+docs/
+├── uml/                             # Mã PlantUML và SVG đã sinh
+└── database-specification.md        # Từ điển dữ liệu đầy đủ
 resources/views/
 ├── account/                         # Tài khoản, hội viên, thông báo, hỗ trợ
 ├── admin/                           # Các module quản trị
@@ -486,6 +490,8 @@ tests/Feature/                       # Kiểm thử nghiệp vụ và phân quy�
 ## 17. Tài liệu dự án
 
 - Phân tích, use case, kiến trúc và ERD: [`docs/PHAN_TICH_THIET_KE.md`](docs/PHAN_TICH_THIET_KE.md)
+- Bộ mã PlantUML MVC, Use Case, BFD và ERD: [`docs/uml/README.md`](docs/uml/README.md)
+- Đặc tả chi tiết toàn bộ bảng và quan hệ CSDL: [`docs/database-specification.md`](docs/database-specification.md)
 - Tài liệu REST API: [`docs/API.md`](docs/API.md)
 - Hướng dẫn file SQL: [`database/sql/README.md`](database/sql/README.md)
 

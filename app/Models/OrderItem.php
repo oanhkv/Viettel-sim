@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['order_id', 'sim_id', 'sku', 'phone_number', 'category_name', 'package_name', 'unit_price', 'quantity', 'total'])]
+#[Fillable([
+    'order_id', 'sim_id', 'sku', 'phone_number', 'category_name', 'package_name',
+    'sim_type', 'fulfillment_type', 'package_snapshot', 'unit_price', 'quantity', 'total',
+])]
 class OrderItem extends Model
 {
     /** @use HasFactory<OrderItemFactory> */
@@ -26,6 +29,11 @@ class OrderItem extends Model
 
     protected function casts(): array
     {
-        return ['unit_price' => 'integer', 'quantity' => 'integer', 'total' => 'integer'];
+        return [
+            'package_snapshot' => 'array',
+            'unit_price' => 'integer',
+            'quantity' => 'integer',
+            'total' => 'integer',
+        ];
     }
 }

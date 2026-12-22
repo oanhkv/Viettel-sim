@@ -1,0 +1,71 @@
+@startwbs
+title BFD – KHỐI QUẢN TRỊ VÀ VẬN HÀNH
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #64748B
+
+* QUẢN TRỊ VÀ VẬN HÀNH
+** 1. Dashboard và báo cáo
+*** 1.1 Doanh số, doanh thu, lợi nhuận
+*** 1.2 Đơn hàng theo trạng thái
+*** 1.3 Doanh thu theo loại SIM
+*** 1.4 Doanh thu theo kho
+*** 1.5 Doanh thu theo khu vực
+*** 1.6 SIM bán chạy
+*** 1.7 Hiệu suất chăm sóc khách hàng
+*** 1.8 Lọc quý / năm / khoảng ngày
+*** 1.9 Xuất CSV
+** 2. SIM và kho
+*** 2.1 CRUD SIM
+*** 2.2 Danh mục và gói cước
+*** 2.3 Giá và trạng thái bán
+*** 2.4 CRUD kho
+*** 2.5 Phân công quản lý kho
+*** 2.6 Biến động kho
+** 3. Đơn hàng và thanh toán
+*** 3.1 Tra cứu đơn hàng
+*** 3.2 Xem chi tiết đơn
+*** 3.3 Cập nhật trạng thái
+*** 3.4 Theo dõi giao dịch
+*** 3.5 Gửi thông báo khách hàng
+*** 3.6 Ghi chú và lý do hủy
+** 4. Người dùng và thành viên
+*** 4.1 Quản lý khách hàng
+*** 4.2 Quản lý nhân sự
+*** 4.3 Khóa / mở tài khoản
+*** 4.4 Gán vai trò
+*** 4.5 Quản lý hạng thành viên
+*** 4.6 Điều chỉnh điểm
+** 5. Nội dung và tiếp thị
+*** 5.1 CRUD bài viết
+*** 5.2 Lập lịch xuất bản
+*** 5.3 CRUD khuyến mại
+*** 5.4 Điều kiện và đối tượng khuyến mại
+*** 5.5 CRUD khối nội dung trang
+*** 5.6 Sắp xếp và hẹn lịch hiển thị
+** 6. Chăm sóc khách hàng
+*** 6.1 Danh sách hội thoại
+*** 6.2 Phân công nhân viên
+*** 6.3 Cập nhật ưu tiên / trạng thái
+*** 6.4 Chat trực tiếp
+*** 6.5 Ghi chú nội bộ
+*** 6.6 Nhận thông báo tin mới
+** 7. Phân quyền và cấu hình
+*** 7.1 CRUD vai trò
+*** 7.2 Gán permission theo module
+*** 7.3 Ẩn module không có quyền
+*** 7.4 Cấu hình website
+*** 7.5 Cấu hình liên hệ và vận chuyển
+*** 7.6 Cấu hình thanh toán
+*** 7.7 Nhật ký hoạt động
+** 8. Tích hợp
+*** 8.1 REST API danh mục
+*** 8.2 REST API SIM
+*** 8.3 REST API tạo đơn
+*** 8.4 VNPAY / MoMo
+*** 8.5 Email / SMS / Zalo mở rộng
+@endwbs

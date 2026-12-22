@@ -22,7 +22,7 @@ class CatalogController extends Controller
         $sort = $sorts[$request->string('sort')->toString()] ?? $sorts['newest'];
 
         $sims = Sim::query()
-            ->with(['category:id,name,slug', 'warehouse:id,name'])
+            ->with(['category:id,name,slug', 'warehouse:id,name', 'servicePackage'])
             ->where('status', SimStatus::Available)
             ->where('is_active', true)
             ->when($request->filled('q'), fn ($query) => $query->where('phone_number', 'like', '%'.$request->string('q')->replace(['.', ' '], '')->toString().'%'))
@@ -49,10 +49,10 @@ class CatalogController extends Controller
     public function show(Sim $sim): View
     {
         abort_unless($sim->is_active, 404);
-        $sim->load(['category:id,name,slug', 'warehouse:id,name']);
+        $sim->load(['category:id,name,slug', 'warehouse:id,name', 'servicePackage']);
 
         $relatedSims = Sim::query()
-            ->with('category:id,name')
+            ->with(['category:id,name', 'servicePackage'])
             ->where('status', SimStatus::Available)
             ->where('is_active', true)
             ->where('category_id', $sim->category_id)

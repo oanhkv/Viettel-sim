@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\FulfillmentType;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -29,7 +30,7 @@ class CreateOrderAction
     {
         $order = DB::transaction(function () use ($data, $simIds, $user): Order {
             $sims = Sim::query()
-                ->with('category:id,name')
+                ->with(['category:id,name', 'servicePackage'])
                 ->whereIn('id', $simIds)
                 ->lockForUpdate()
                 ->get();
@@ -47,7 +48,14 @@ class CreateOrderAction
             $subtotal = (int) $sims->sum('price');
             $coupon = $this->findCoupon($data['coupon_code'] ?? null, $subtotal);
             $discount = $coupon?->discountFor($subtotal) ?? 0;
-            $shippingFee = $subtotal >= 1000000 ? 0 : 30000;
+            $hasEsims = $sims->contains(fn (Sim $sim): bool => $sim->sim_type->isEsim());
+            $hasPhysicalSims = $sims->contains(fn (Sim $sim): bool => ! $sim->sim_type->isEsim());
+            $fulfillmentType = match (true) {
+                $hasEsims && $hasPhysicalSims => FulfillmentType::Mixed,
+                $hasEsims => FulfillmentType::Esim,
+                default => FulfillmentType::Physical,
+            };
+            $shippingFee = $hasPhysicalSims && $subtotal < 1000000 ? 30000 : 0;
             $paymentMethod = PaymentMethod::from($data['payment_method']);
 
             $order = Order::create([
@@ -58,10 +66,18 @@ class CreateOrderAction
                 'customer_name' => $data['customer_name'],
                 'customer_email' => $data['customer_email'],
                 'customer_phone' => $data['customer_phone'],
-                'province' => $data['province'],
-                'district' => $data['district'],
-                'ward' => $data['ward'],
-                'address_line' => $data['address_line'],
+                'fulfillment_type' => $fulfillmentType,
+                'province' => $data['province'] ?? '',
+                'district' => $data['district'] ?? '',
+                'ward' => $data['ward'] ?? '',
+                'address_line' => $data['address_line'] ?? '',
+                'delivery_email' => $data['delivery_email'] ?? $data['customer_email'],
+                'device_model' => $data['device_model'] ?? null,
+                'preferred_delivery_time' => $data['preferred_delivery_time'] ?? null,
+                'physical_sim_confirmation' => (bool) ($data['physical_sim_confirmation'] ?? false),
+                'esim_compatible' => (bool) ($data['esim_compatible'] ?? false),
+                'activation_consent' => (bool) ($data['activation_consent'] ?? false),
+                'identity_verification_consent' => (bool) ($data['identity_verification_consent'] ?? false),
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'shipping_fee' => $shippingFee,
@@ -79,6 +95,18 @@ class CreateOrderAction
                     'phone_number' => $sim->phone_number,
                     'category_name' => $sim->category->name,
                     'package_name' => $sim->package_name,
+                    'sim_type' => $sim->sim_type->value,
+                    'fulfillment_type' => $sim->sim_type->isEsim()
+                        ? FulfillmentType::Esim->value
+                        : FulfillmentType::Physical->value,
+                    'package_snapshot' => $sim->servicePackage?->snapshot() ?? [
+                        'code' => $sim->package_name,
+                        'price' => $sim->monthly_fee,
+                        'data_benefit' => $sim->data_allowance,
+                        'offnet_benefit' => $sim->voice_minutes.' phút/tháng',
+                        'sms_benefit' => $sim->sms_allowance.' SMS/tháng',
+                        'commitment_months' => $sim->commitment_months,
+                    ],
                     'unit_price' => $sim->price,
                     'quantity' => 1,
                     'total' => $sim->price,

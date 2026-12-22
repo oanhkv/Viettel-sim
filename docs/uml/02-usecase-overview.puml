@@ -1,0 +1,100 @@
+@startuml
+title USE CASE TỔNG QUÁT – HỆ THỐNG KINH DOANH SIM VIETTEL
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam ArrowColor #475569
+skinparam actorBorderColor #334155
+skinparam actorBackgroundColor #F8FAFC
+skinparam usecaseBorderColor #64748B
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+actor "Nhân viên" as Staff
+actor "Quản lý" as Manager
+actor "Quản trị hệ thống" as Admin
+actor "VNPAY / MoMo" as PaymentGateway
+actor "Dịch vụ thông báo\nEmail / SMS / Zalo" as NotificationGateway
+
+Customer --|> Guest
+Manager --|> Staff
+Admin --|> Manager
+
+rectangle "VIETTEL SIM STORE" {
+  package "Kênh bán hàng" {
+    usecase "Xem và tìm kiếm SIM" as UC_Browse
+    usecase "Xem tin tức,\nkhuyến mại" as UC_Content
+    usecase "Quản lý giỏ hàng" as UC_Cart
+    usecase "Đặt hàng" as UC_Order
+    usecase "Thanh toán" as UC_Payment
+  }
+
+  package "Tài khoản khách hàng" {
+    usecase "Đăng ký / đăng nhập" as UC_Auth
+    usecase "Quản lý hồ sơ,\nđịa chỉ, mật khẩu" as UC_Profile
+    usecase "Theo dõi đơn hàng" as UC_Track
+    usecase "Thành viên và tích điểm" as UC_Loyalty
+    usecase "Nhận và đọc thông báo" as UC_Notify
+    usecase "Chat / yêu cầu hỗ trợ" as UC_Support
+  }
+
+  package "Quản trị vận hành" {
+    usecase "Dashboard và báo cáo" as UC_Report
+    usecase "Quản lý SIM và kho" as UC_Inventory
+    usecase "Quản lý đơn hàng,\nthanh toán" as UC_OrderAdmin
+    usecase "Quản lý khách hàng,\nnhân sự" as UC_UserAdmin
+    usecase "Quản lý nội dung,\ntin tức, khuyến mại" as UC_CMS
+    usecase "Chăm sóc khách hàng" as UC_Care
+  }
+
+  package "Quản trị hệ thống" {
+    usecase "Quản lý vai trò\nvà quyền hạn" as UC_RBAC
+    usecase "Cấu hình hệ thống" as UC_Setting
+    usecase "Theo dõi nhật ký\nvà thông báo quản trị" as UC_Audit
+  }
+}
+
+Guest --> UC_Browse
+Guest --> UC_Content
+Guest --> UC_Cart
+Guest --> UC_Order
+Guest --> UC_Payment
+Guest --> UC_Auth
+Guest --> UC_Support
+
+Customer --> UC_Profile
+Customer --> UC_Track
+Customer --> UC_Loyalty
+Customer --> UC_Notify
+Customer --> UC_Support
+
+Staff --> UC_OrderAdmin
+Staff --> UC_Inventory
+Staff --> UC_Care
+
+Manager --> UC_Report
+Manager --> UC_UserAdmin
+Manager --> UC_CMS
+
+Admin --> UC_RBAC
+Admin --> UC_Setting
+Admin --> UC_Audit
+
+UC_Order .> UC_Cart : <<include>>
+UC_Order .> UC_Payment : <<include>>
+
+PaymentGateway --> UC_Payment
+NotificationGateway --> UC_Notify
+
+note right of UC_RBAC
+  Menu và chức năng quản trị chỉ hiển thị
+  khi tài khoản có permission tương ứng.
+end note
+@enduml

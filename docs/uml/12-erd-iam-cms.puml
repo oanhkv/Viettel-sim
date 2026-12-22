@@ -1,0 +1,218 @@
+@startuml
+title ERD CHI TIẾT – TÀI KHOẢN, PHÂN QUYỀN, CMS VÀ THÔNG BÁO
+
+left to right direction
+hide circle
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam ArrowColor #64748B
+skinparam entityBorderColor #64748B
+skinparam entityBackgroundColor #FFFFFF
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(20) <<UK, NULL>>
+  name : VARCHAR(255)
+  email : VARCHAR(255) <<UK>>
+  email_verified_at : TIMESTAMP
+  phone : VARCHAR(15) <<UK, NULL>>
+  avatar : VARCHAR(255)
+  date_of_birth : DATE
+  password : VARCHAR(255)
+  role : VARCHAR(20)
+  status : VARCHAR(20)
+  department : VARCHAR(255)
+  position : VARCHAR(255)
+  hired_at : DATE
+  last_login_at : TIMESTAMP
+  remember_token : VARCHAR(100)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "roles" as roles {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  slug : VARCHAR(50) <<UK>>
+  description : TEXT
+  is_system : BOOLEAN
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "role_user" as role_user {
+  * role_id : BIGINT <<PK, FK>>
+  * user_id : BIGINT <<PK, FK>>
+  --
+  assigned_by : BIGINT <<FK, NULL>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "permissions" as permissions {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  slug : VARCHAR(100) <<UK>>
+  module : VARCHAR(50)
+  description : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "permission_role" as permission_role {
+  * permission_id : BIGINT <<PK, FK>>
+  * role_id : BIGINT <<PK, FK>>
+}
+
+entity "posts" as posts {
+  * id : BIGINT <<PK>>
+  --
+  author_id : BIGINT <<FK, NULL>>
+  title : VARCHAR(255)
+  slug : VARCHAR(255) <<UK>>
+  category : VARCHAR(80)
+  excerpt : TEXT
+  content : LONGTEXT
+  cover_image : VARCHAR(255)
+  status : VARCHAR(20)
+  is_featured : BOOLEAN
+  views : BIGINT UNSIGNED
+  seo_title : VARCHAR(255)
+  seo_description : TEXT
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "promotions" as promotions {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR(255)
+  slug : VARCHAR(255) <<UK>>
+  badge : VARCHAR(50)
+  description : TEXT
+  banner_image : VARCHAR(255)
+  discount_type : VARCHAR(20)
+  discount_value : DECIMAL(12,2)
+  coupon_code : VARCHAR(30)
+  target_type : VARCHAR(30)
+  target_value : VARCHAR(255)
+  minimum_tier_slug : VARCHAR(30)
+  rules : JSON
+  starts_at : TIMESTAMP
+  ends_at : TIMESTAMP
+  is_featured : BOOLEAN
+  is_active : BOOLEAN
+  sort_order : SMALLINT UNSIGNED
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "page_sections" as page_sections {
+  * id : BIGINT <<PK>>
+  --
+  page : VARCHAR(50)
+  type : VARCHAR(40)
+  name : VARCHAR(255)
+  title : VARCHAR(255)
+  subtitle : VARCHAR(255)
+  content : JSON
+  image : VARCHAR(255)
+  link_text : VARCHAR(255)
+  link_url : VARCHAR(255)
+  settings : JSON
+  audience : VARCHAR(30)
+  starts_at : TIMESTAMP
+  ends_at : TIMESTAMP
+  sort_order : SMALLINT UNSIGNED
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "settings" as settings {
+  * id : BIGINT <<PK>>
+  --
+  group : VARCHAR(40)
+  key : VARCHAR(255) <<UK>>
+  value : TEXT
+  type : VARCHAR(20)
+  is_public : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "notification_preferences" as notification_preferences {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK, UK>>
+  in_app : BOOLEAN
+  email : BOOLEAN
+  sms : BOOLEAN
+  zalo : BOOLEAN
+  categories : JSON
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "notifications" as notifications {
+  * id : CHAR(36) <<PK>>
+  --
+  type : VARCHAR(255)
+  notifiable_type : VARCHAR(255)
+  notifiable_id : BIGINT
+  data : TEXT
+  read_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "audit_logs" as audit_logs {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK, NULL>>
+  action : VARCHAR(50)
+  auditable_type : VARCHAR(255)
+  auditable_id : BIGINT UNSIGNED
+  old_values : JSON
+  new_values : JSON
+  ip_address : VARCHAR(45)
+  user_agent : TEXT
+  created_at : TIMESTAMP
+}
+
+users ||--o{ role_user : "user_id"
+roles ||--o{ role_user : "role_id"
+users |o--o{ role_user : "assigned_by"
+
+roles ||--o{ permission_role : "role_id"
+permissions ||--o{ permission_role : "permission_id"
+
+users |o--o{ posts : "author_id"
+users ||--o| notification_preferences : "user_id"
+users ||..o{ notifications : "notifiable"
+users |o--o{ audit_logs : "user_id"
+
+note bottom of users
+  role là vai trò cơ bản tương thích dữ liệu cũ.
+  roles + role_user + permissions là RBAC chi tiết.
+end note
+
+note bottom of promotions
+  coupon_code và minimum_tier_slug là liên kết logic,
+  không có ràng buộc FK trong CSDL.
+end note
+
+note bottom of audit_logs
+  auditable_type + auditable_id lưu đối tượng bị thay đổi
+  theo cơ chế đa hình.
+end note
+@enduml

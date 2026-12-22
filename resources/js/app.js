@@ -11,6 +11,36 @@ document.addEventListener('DOMContentLoaded', () => {
         window.setTimeout(() => element.remove(), 5000);
     });
 
+    document.querySelectorAll('[data-contact-toggle]').forEach((toggle) => {
+        const form = toggle.closest('form');
+        if (!form) return;
+        const summaries = [...form.querySelectorAll('[data-contact-summary]')];
+        const fieldGroups = [...form.querySelectorAll('[data-contact-fields]')];
+        const fields = fieldGroups.flatMap((group) => [...group.querySelectorAll('input, select, textarea')]);
+
+        fields.forEach((field) => {
+            field.dataset.savedValue = field.value;
+        });
+
+        const setEditing = (editing, reset = false) => {
+            fieldGroups.forEach((group) => group.classList.toggle('hidden', !editing));
+            summaries.forEach((summary) => summary.classList.toggle('hidden', editing));
+            toggle.textContent = editing ? 'Dùng lại thông tin đã lưu' : 'Thay đổi thông tin';
+
+            if (reset) {
+                fields.forEach((field) => {
+                    field.value = field.dataset.savedValue ?? '';
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            }
+        };
+
+        toggle.addEventListener('click', () => {
+            const editing = fieldGroups.some((group) => !group.classList.contains('hidden'));
+            setEditing(!editing, editing);
+        });
+    });
+
     const fieldLabels = {
         name: 'họ và tên',
         email: 'địa chỉ email',

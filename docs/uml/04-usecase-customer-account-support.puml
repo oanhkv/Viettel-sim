@@ -1,0 +1,92 @@
+@startuml
+title USE CASE CHI TIẾT – TÀI KHOẢN, THÀNH VIÊN, THÔNG BÁO VÀ HỖ TRỢ
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #475569
+skinparam actorBorderColor #334155
+skinparam actorBackgroundColor #F8FAFC
+skinparam usecaseBorderColor #64748B
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+actor "Nhân viên CSKH" as SupportStaff
+actor "Dịch vụ Email /\nSMS / Zalo" as Channel
+Customer --|> Guest
+
+rectangle "KHU VỰC TÀI KHOẢN VÀ HỖ TRỢ" {
+  package "Xác thực và hồ sơ" {
+    usecase "Sử dụng tài khoản" as Account
+    usecase "Đăng ký" as Register
+    usecase "Đăng nhập / đăng xuất" as Login
+    usecase "Cập nhật hồ sơ và\nảnh đại diện" as Profile
+    usecase "Đổi mật khẩu" as Password
+    usecase "CRUD địa chỉ nhận hàng" as Address
+    usecase "Xem lịch sử và\nchi tiết đơn hàng" as Orders
+  }
+
+  package "Thành viên và thông báo" {
+    usecase "Duy trì quan hệ khách hàng" as Retention
+    usecase "Xem hạng, điểm và\nquyền lợi thành viên" as Membership
+    usecase "Xem thông báo\nđã đọc / chưa đọc" as Notification
+    usecase "Đánh dấu đã đọc" as MarkRead
+    usecase "Thiết lập kênh\nvà nhóm thông báo" as Preference
+    usecase "Nhận thông báo đa kênh" as Deliver
+  }
+
+  package "Chăm sóc khách hàng" {
+    usecase "Yêu cầu hỗ trợ" as Support
+    usecase "Tạo yêu cầu hỗ trợ" as CreateTicket
+    usecase "Mở cửa sổ chat" as OpenChat
+    usecase "Gửi và nhận tin nhắn" as Message
+    usecase "Theo dõi hội thoại" as Conversation
+    usecase "Phản hồi khách hàng" as StaffReply
+  }
+}
+
+Guest --> Account
+Guest --> Support
+Customer --> Retention
+
+Account .> Register : <<extend>>
+Account .> Login : <<include>>
+Account .> Profile : <<include>>
+Account .> Password : <<include>>
+Account .> Address : <<include>>
+Account .> Orders : <<include>>
+
+Retention .> Membership : <<include>>
+Retention .> Notification : <<include>>
+Retention .> Preference : <<include>>
+
+Notification .> MarkRead : <<include>>
+Preference .> Deliver : <<extend>>
+Deliver --> Channel
+
+Support .> CreateTicket : <<extend>>
+Support .> OpenChat : <<extend>>
+Support .> Conversation : <<include>>
+CreateTicket .> Conversation : <<include>>
+OpenChat .> Conversation : <<include>>
+Conversation .> Message : <<include>>
+SupportStaff --> StaffReply
+StaffReply .> Message : <<include>>
+
+note bottom of Membership
+  Hạng mẫu: Thành viên, Bạc, Vàng,
+  VIP Kim cương; được tính từ chi tiêu
+  và số đơn đã thanh toán.
+end note
+
+note bottom of Conversation
+  Khách vãng lai được nhận diện bằng phiên chat;
+  khách đăng nhập liên kết trực tiếp với user_id.
+end note
+@enduml

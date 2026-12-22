@@ -18,7 +18,7 @@ class SimController extends Controller
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
 
         $sims = Sim::query()
-            ->with(['category:id,name,slug', 'warehouse:id,name'])
+            ->with(['category:id,name,slug', 'warehouse:id,name', 'servicePackage'])
             ->where('status', SimStatus::Available)
             ->where('is_active', true)
             ->when($request->filled('q'), fn ($query) => $query->where('phone_number', 'like', '%'.$request->string('q')->replace(['.', ' '], '')->toString().'%'))
@@ -35,6 +35,6 @@ class SimController extends Controller
     {
         abort_unless($sim->is_active && $sim->status === SimStatus::Available, 404);
 
-        return new SimResource($sim->load(['category:id,name,slug', 'warehouse:id,name']));
+        return new SimResource($sim->load(['category:id,name,slug', 'warehouse:id,name', 'servicePackage']));
     }
 }

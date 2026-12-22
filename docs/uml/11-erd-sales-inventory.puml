@@ -1,0 +1,270 @@
+@startuml
+title ERD CHI TIẾT – SẢN PHẨM, KHO, ĐƠN HÀNG VÀ THANH TOÁN
+
+left to right direction
+hide circle
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam ArrowColor #64748B
+skinparam entityBorderColor #64748B
+skinparam entityBackgroundColor #FFFFFF
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(20) <<UK>>
+  name : VARCHAR(255)
+  email : VARCHAR(255) <<UK>>
+  phone : VARCHAR(15) <<UK>>
+  role : VARCHAR(20)
+  status : VARCHAR(20)
+}
+
+entity "categories" as categories {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  slug : VARCHAR(255) <<UK>>
+  description : TEXT
+  icon : VARCHAR(255)
+  is_active : BOOLEAN
+  sort_order : SMALLINT UNSIGNED
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "warehouses" as warehouses {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(20) <<UK>>
+  name : VARCHAR(255)
+  phone : VARCHAR(15)
+  address : VARCHAR(255)
+  manager_id : BIGINT <<FK, NULL>>
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "service_packages" as service_packages {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(30) <<UK>>
+  name : VARCHAR(255)
+  eligible_sim_type : VARCHAR(20)
+  price : BIGINT UNSIGNED
+  billing_cycle : VARCHAR(30)
+  cycle_label : VARCHAR(50)
+  data_benefit : VARCHAR(255)
+  onnet_benefit : VARCHAR(255)
+  offnet_benefit : VARCHAR(255)
+  sms_benefit : VARCHAR(255)
+  utilities : JSON
+  free_data_apps : JSON
+  promotion_duration_months : SMALLINT UNSIGNED
+  minimum_commitment_fee : BIGINT UNSIGNED
+  commitment_months : SMALLINT UNSIGNED
+  policy_items : JSON
+  usage_instructions : JSON
+  priority_privileges : JSON
+  renewal_instruction : TEXT
+  balance_check_instruction : TEXT
+  activation_note : TEXT
+  is_active : BOOLEAN
+}
+
+entity "sims" as sims {
+  * id : BIGINT <<PK>>
+  --
+  category_id : BIGINT <<FK>>
+  warehouse_id : BIGINT <<FK>>
+  service_package_id : BIGINT <<FK, NULL>>
+  sku : VARCHAR(40) <<UK>>
+  phone_number : VARCHAR(10) <<UK>>
+  prefix : VARCHAR(4)
+  sim_type : VARCHAR(20)
+  number_patterns : JSON
+  package_name : VARCHAR(255)
+  data_allowance : VARCHAR(255)
+  voice_minutes : INT UNSIGNED
+  sms_allowance : INT UNSIGNED
+  commitment_months : SMALLINT UNSIGNED
+  monthly_fee : BIGINT UNSIGNED
+  cost_price : BIGINT UNSIGNED
+  price : BIGINT UNSIGNED
+  original_price : BIGINT UNSIGNED
+  iccid : VARCHAR(20) <<UK, NULL>>
+  status : VARCHAR(20)
+  reserved_until : TIMESTAMP
+  is_featured : BOOLEAN
+  is_active : BOOLEAN
+  description : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  deleted_at : TIMESTAMP
+}
+
+entity "inventory_transactions" as inventory_transactions {
+  * id : BIGINT <<PK>>
+  --
+  warehouse_id : BIGINT <<FK>>
+  sim_id : BIGINT <<FK>>
+  performed_by : BIGINT <<FK, NULL>>
+  type : VARCHAR(20)
+  quantity : SMALLINT
+  reference_type : VARCHAR(255)
+  reference_id : BIGINT UNSIGNED
+  note : TEXT
+  created_at : TIMESTAMP
+}
+
+entity "coupons" as coupons {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(30) <<UK>>
+  name : VARCHAR(255)
+  discount_type : VARCHAR(20)
+  discount_value : DECIMAL(12,2)
+  minimum_order : BIGINT UNSIGNED
+  maximum_discount : BIGINT UNSIGNED
+  usage_limit : INT UNSIGNED
+  used_count : INT UNSIGNED
+  starts_at : TIMESTAMP
+  ends_at : TIMESTAMP
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "addresses" as addresses {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  recipient_name : VARCHAR(255)
+  phone : VARCHAR(15)
+  province : VARCHAR(255)
+  district : VARCHAR(255)
+  ward : VARCHAR(255)
+  address_line : VARCHAR(255)
+  is_default : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "orders" as orders {
+  * id : BIGINT <<PK>>
+  --
+  uuid : CHAR(36) <<UK>>
+  order_code : VARCHAR(20) <<UK>>
+  user_id : BIGINT <<FK, NULL>>
+  coupon_id : BIGINT <<FK, NULL>>
+  customer_name : VARCHAR(255)
+  customer_email : VARCHAR(255)
+  customer_phone : VARCHAR(15)
+  fulfillment_type : VARCHAR(20)
+  province : VARCHAR(255)
+  district : VARCHAR(255)
+  ward : VARCHAR(255)
+  address_line : VARCHAR(255)
+  delivery_email : VARCHAR(255)
+  device_model : VARCHAR(255)
+  preferred_delivery_time : VARCHAR(100)
+  physical_sim_confirmation : BOOLEAN
+  esim_compatible : BOOLEAN
+  activation_consent : BOOLEAN
+  identity_verification_consent : BOOLEAN
+  subtotal : BIGINT UNSIGNED
+  discount : BIGINT UNSIGNED
+  shipping_fee : BIGINT UNSIGNED
+  total : BIGINT UNSIGNED
+  status : VARCHAR(20)
+  payment_method : VARCHAR(20)
+  payment_status : VARCHAR(20)
+  customer_note : TEXT
+  admin_note : TEXT
+  cancel_reason : TEXT
+  confirmed_at : TIMESTAMP
+  paid_at : TIMESTAMP
+  completed_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * id : BIGINT <<PK>>
+  --
+  order_id : BIGINT <<FK>>
+  sim_id : BIGINT <<FK, NULL>>
+  sku : VARCHAR(40)
+  phone_number : VARCHAR(10)
+  category_name : VARCHAR(255)
+  package_name : VARCHAR(255)
+  sim_type : VARCHAR(20)
+  fulfillment_type : VARCHAR(20)
+  package_snapshot : JSON
+  unit_price : BIGINT UNSIGNED
+  quantity : SMALLINT UNSIGNED
+  total : BIGINT UNSIGNED
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  --
+  UK (order_id, sim_id)
+}
+
+entity "payments" as payments {
+  * id : BIGINT <<PK>>
+  --
+  order_id : BIGINT <<FK>>
+  provider : VARCHAR(20)
+  request_id : VARCHAR(255) <<UK>>
+  transaction_id : VARCHAR(255)
+  amount : BIGINT UNSIGNED
+  status : VARCHAR(20)
+  response_code : VARCHAR(255)
+  request_payload : JSON
+  response_payload : JSON
+  paid_at : TIMESTAMP
+  webhook_received_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+users |o--o{ warehouses : "manager_id"
+users |o--o{ inventory_transactions : "performed_by"
+users |o--o{ orders : "user_id"
+users ||--o{ addresses : "user_id"
+
+categories ||--o{ sims : "category_id"
+warehouses ||--o{ sims : "warehouse_id"
+service_packages |o--o{ sims : "service_package_id"
+warehouses ||--o{ inventory_transactions : "warehouse_id"
+sims ||--o{ inventory_transactions : "sim_id"
+
+coupons |o--o{ orders : "coupon_id"
+orders ||--|{ order_items : "order_id"
+sims |o--o{ order_items : "sim_id"
+orders ||--o{ payments : "order_id"
+
+note bottom of inventory_transactions
+  type: import | reserve | release | sale | adjustment
+  reference_type + reference_id là tham chiếu đa hình logic.
+end note
+
+note bottom of orders
+  status: pending | confirmed | processing |
+  shipping | completed | cancelled
+
+  payment_method: cod | vnpay | momo
+  payment_status: pending | paid | failed | refunded
+  fulfillment_type: physical | esim | mixed
+end note
+
+note bottom of sims
+  sim_type: prepaid | postpaid | data | esim
+  status: available | reserved | sold | inactive
+end note
+@enduml

@@ -1,0 +1,141 @@
+@startuml
+title ERD CHI TIẾT – THÀNH VIÊN, CHĂM SÓC KHÁCH HÀNG VÀ HỘI THOẠI
+
+left to right direction
+hide circle
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam ArrowColor #64748B
+skinparam entityBorderColor #64748B
+skinparam entityBackgroundColor #FFFFFF
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  code : VARCHAR(20) <<UK>>
+  name : VARCHAR(255)
+  email : VARCHAR(255) <<UK>>
+  phone : VARCHAR(15) <<UK>>
+  role : VARCHAR(20)
+  status : VARCHAR(20)
+}
+
+entity "orders" as orders {
+  * id : BIGINT <<PK>>
+  --
+  order_code : VARCHAR(20) <<UK>>
+  user_id : BIGINT <<FK, NULL>>
+  total : BIGINT UNSIGNED
+  status : VARCHAR(20)
+  payment_status : VARCHAR(20)
+  paid_at : TIMESTAMP
+}
+
+entity "membership_tiers" as membership_tiers {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  slug : VARCHAR(30) <<UK>>
+  rank : SMALLINT UNSIGNED <<UK>>
+  minimum_spend : BIGINT UNSIGNED
+  minimum_orders : INT UNSIGNED
+  point_multiplier : DECIMAL(4,2)
+  discount_percent : DECIMAL(5,2)
+  free_shipping : BOOLEAN
+  priority_support : BOOLEAN
+  benefits : JSON
+  color : VARCHAR(20)
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "customer_memberships" as customer_memberships {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK, UK>>
+  membership_tier_id : BIGINT <<FK>>
+  points : INT
+  lifetime_spend : BIGINT UNSIGNED
+  yearly_spend : BIGINT UNSIGNED
+  total_orders : INT UNSIGNED
+  joined_at : TIMESTAMP
+  upgraded_at : TIMESTAMP
+  expires_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "loyalty_transactions" as loyalty_transactions {
+  * id : BIGINT <<PK>>
+  --
+  customer_membership_id : BIGINT <<FK>>
+  user_id : BIGINT <<FK>>
+  order_id : BIGINT <<FK, NULL>>
+  type : VARCHAR(20)
+  points : INT
+  balance_after : INT
+  description : VARCHAR(255)
+  metadata : JSON
+  created_at : TIMESTAMP
+}
+
+entity "support_conversations" as support_conversations {
+  * id : BIGINT <<PK>>
+  --
+  uuid : CHAR(36) <<UK>>
+  user_id : BIGINT <<FK, NULL>>
+  assigned_to : BIGINT <<FK, NULL>>
+  subject : VARCHAR(255)
+  customer_name : VARCHAR(255)
+  customer_email : VARCHAR(255)
+  customer_phone : VARCHAR(15)
+  channel : VARCHAR(20)
+  status : VARCHAR(20)
+  priority : VARCHAR(20)
+  last_message_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "support_messages" as support_messages {
+  * id : BIGINT <<PK>>
+  --
+  support_conversation_id : BIGINT <<FK>>
+  user_id : BIGINT <<FK, NULL>>
+  sender_type : VARCHAR(20)
+  message : TEXT
+  attachments : JSON
+  is_internal : BOOLEAN
+  read_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+users |o--o{ orders : "user_id"
+users ||--o| customer_memberships : "user_id"
+membership_tiers ||--o{ customer_memberships : "membership_tier_id"
+customer_memberships ||--o{ loyalty_transactions : "customer_membership_id"
+users ||--o{ loyalty_transactions : "user_id"
+orders |o--o{ loyalty_transactions : "order_id"
+
+users |o--o{ support_conversations : "khách hàng: user_id"
+users |o--o{ support_conversations : "nhân viên: assigned_to"
+support_conversations ||--o{ support_messages : "support_conversation_id"
+users |o--o{ support_messages : "user_id"
+
+note bottom of membership_tiers
+  Hạng mẫu: Thành viên, Bạc, Vàng, VIP Kim cương.
+  Quyền lợi gồm hệ số điểm, giảm giá,
+  miễn phí giao hàng và hỗ trợ ưu tiên.
+end note
+
+note bottom of support_messages
+  sender_type phân biệt customer / staff / bot.
+  is_internal=true là ghi chú chỉ nhân viên nhìn thấy.
+end note
+@enduml

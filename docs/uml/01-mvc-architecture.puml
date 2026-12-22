@@ -1,0 +1,130 @@
+@startuml
+title KIẾN TRÚC MVC CỦA HỆ THỐNG VIETTEL SIM STORE
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam ArrowColor #475569
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+skinparam componentBorderColor #64748B
+skinparam componentBackgroundColor #FFFFFF
+skinparam databaseBorderColor #DC2626
+skinparam databaseBackgroundColor #FEF2F2
+skinparam actorBorderColor #334155
+skinparam actorBackgroundColor #F8FAFC
+
+actor "Người dùng\nTrình duyệt" as Browser
+actor "Ứng dụng bên ngoài\n/API Client" as ApiClient
+
+rectangle "WEB SERVER\nApache / Nginx" as WebServer #F1F5F9
+
+package "LARAVEL 13 APPLICATION" {
+  component "Front Controller\npublic/index.php" as FrontController
+  component "Router\nroutes/web.php\nroutes/api.php" as Router
+  component "Middleware\nAuth · Permission · CSRF\nThrottle · Session" as Middleware
+
+  package "CONTROLLER\napp/Http/Controllers" #EFF6FF {
+    component "Storefront Controllers\nHome · Catalog · Cart\nCheckout · Account" as StoreController
+    component "Admin Controllers\nSIM · Order · User · CMS\nReport · Support · Role" as AdminController
+    component "API Controllers\nApi/V1" as ApiController
+    component "Payment Controller\nReturn URL · IPN" as PaymentController
+  }
+
+  package "BUSINESS / APPLICATION LAYER" #FFF7ED {
+    component "Form Requests\nXác thực dữ liệu đầu vào" as Requests
+    component "Actions\nCreateOrder\nCompletePayment\nUpdateOrderStatus" as Actions
+    component "Services\nCart · Loyalty · Report\nNotification · Permission" as Services
+    component "Payment Gateways\nVNPAY · MoMo" as Gateways
+  }
+
+  package "MODEL\napp/Models" #F0FDF4 {
+    component "Eloquent Models\nUser · SIM · Order · Payment\nRole · Post · Membership..." as Models
+    component "Relationships / Scopes\nCasts / Enums / Policies" as DomainRules
+  }
+
+  package "VIEW\nresources/views" #FAF5FF {
+    component "Blade Layouts\nlayouts/app · layouts/admin" as Layouts
+    component "Blade Pages\nTrang bán hàng · Tài khoản\nTrang quản trị" as Views
+    component "UI Components\nForm error · Notification\nChat · Theme · SIM card" as Components
+  }
+
+  component "JSON Response\nAPI Resource" as JsonResponse
+  component "Queue / Notification\nEmail · In-app · Jobs" as Async
+}
+
+database "MySQL / MariaDB\nCSDL sim_viettel" as DB
+cloud "VNPAY" as VNPAY
+cloud "MoMo" as MOMO
+cloud "Email / SMS / Zalo\n(kênh mở rộng)" as Channels
+
+Browser --> WebServer : HTTP/HTTPS request
+ApiClient --> WebServer : REST API / JSON
+WebServer --> FrontController
+FrontController --> Router
+Router --> Middleware
+
+Middleware --> StoreController : storefront route
+Middleware --> AdminController : admin route + permission
+Middleware --> ApiController : /api/v1
+Middleware --> PaymentController : callback / IPN
+
+StoreController --> Requests
+AdminController --> Requests
+ApiController --> Requests
+
+StoreController --> Actions
+AdminController --> Actions
+ApiController --> Actions
+PaymentController --> Actions
+
+Actions --> Services
+Actions --> Models
+Services --> Models
+Services --> Gateways
+Models --> DomainRules
+Models --> DB : Eloquent ORM / SQL
+
+StoreController --> Views
+AdminController --> Views
+Views --> Layouts
+Views --> Components
+Views --> Browser : HTML + CSS + JavaScript
+
+ApiController --> JsonResponse
+JsonResponse --> ApiClient : JSON
+
+Gateways --> VNPAY : HTTPS API
+Gateways --> MOMO : HTTPS API
+VNPAY --> PaymentController : Return / IPN
+MOMO --> PaymentController : Redirect / IPN
+
+Services --> Async
+Async --> Channels
+
+note bottom of Models
+  Model quản lý dữ liệu và quan hệ nghiệp vụ.
+  Không chứa mã trình bày giao diện.
+end note
+
+note bottom of StoreController
+  Controller nhận request, điều phối xử lý,
+  sau đó trả về Blade View hoặc JSON.
+end note
+
+note bottom of Views
+  View chỉ hiển thị dữ liệu và tương tác UI;
+  không truy vấn CSDL trực tiếp.
+end note
+
+legend bottom
+  |= Tầng |= Trách nhiệm |
+  | Controller | Tiếp nhận request và điều phối |
+  | Model | Dữ liệu, quan hệ và quy tắc miền |
+  | View | Hiển thị giao diện Blade |
+  | Service/Action | Tách nghiệp vụ phức tạp khỏi Controller |
+endlegend
+@enduml

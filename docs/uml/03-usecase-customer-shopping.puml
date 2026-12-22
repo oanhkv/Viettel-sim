@@ -1,0 +1,83 @@
+@startuml
+title USE CASE CHI TIẾT – TÌM SIM, GIỎ HÀNG, ĐẶT HÀNG VÀ THANH TOÁN
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #475569
+skinparam actorBorderColor #334155
+skinparam actorBackgroundColor #F8FAFC
+skinparam usecaseBorderColor #64748B
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+actor "VNPAY" as VNPAY
+actor "MoMo" as MoMo
+Customer --|> Guest
+
+rectangle "TRANG BÁN HÀNG" {
+  package "Khám phá sản phẩm" {
+    usecase "Khám phá và chọn SIM" as Browse
+    usecase "Xem trang chủ" as Home
+    usecase "Tìm kiếm và lọc SIM" as Search
+    usecase "Xem chi tiết SIM" as Detail
+    usecase "Xem tin tức và\nkhuyến mại" as Content
+  }
+
+  package "Giỏ hàng và đặt hàng" {
+    usecase "Mua SIM" as Purchase
+    usecase "Quản lý giỏ hàng" as Cart
+    usecase "Kiểm tra SIM còn bán" as Availability
+    usecase "Nhập thông tin nhận hàng" as Shipping
+    usecase "Áp dụng mã giảm giá" as Coupon
+    usecase "Tạo đơn hàng" as CreateOrder
+    usecase "Xem kết quả đặt hàng" as Result
+  }
+
+  package "Thanh toán" {
+    usecase "Chọn phương thức thanh toán" as ChoosePayment
+    usecase "Thanh toán COD" as COD
+    usecase "Thanh toán qua VNPAY" as PayVNPAY
+    usecase "Thanh toán qua MoMo" as PayMoMo
+  }
+}
+
+Guest --> Browse
+Guest --> Purchase
+
+Browse .> Home : <<include>>
+Browse .> Search : <<include>>
+Browse .> Content : <<include>>
+Search .> Detail : <<include>>
+Purchase .> Cart : <<include>>
+Purchase .> CreateOrder : <<include>>
+CreateOrder .> Cart : <<include>>
+CreateOrder .> Shipping : <<include>>
+CreateOrder .> Availability : <<include>>
+Coupon .> CreateOrder : <<extend>>
+CreateOrder .> ChoosePayment : <<include>>
+CreateOrder .> Result : <<include>>
+
+COD .> ChoosePayment : <<extend>>
+PayVNPAY .> ChoosePayment : <<extend>>
+PayMoMo .> ChoosePayment : <<extend>>
+
+VNPAY --> PayVNPAY
+MoMo --> PayMoMo
+
+note bottom of Availability
+  SIM phải active và có trạng thái available.
+  Khi tạo đơn, hệ thống chuyển sang reserved.
+end note
+
+note bottom of PayVNPAY
+  Kiểm tra chữ ký, mã yêu cầu và số tiền
+  trước khi xác nhận đơn đã thanh toán.
+end note
+@enduml

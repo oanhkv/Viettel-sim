@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\SimStatus;
+use App\Enums\SimType;
+use App\Models\Address;
 use App\Models\Category;
 use App\Models\Sim;
+use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -30,9 +33,12 @@ class CheckoutControllerTest extends TestCase
             'ward' => 'Phường Bến Nghé',
             'address_line' => '123 Nguyễn Huệ',
             'payment_method' => 'cod',
+            'physical_sim_confirmation' => '1',
+            'identity_verification_consent' => '1',
             'terms' => '1',
         ]);
 
+        $response->assertSessionHasNoErrors();
         $response->assertRedirect();
         $this->assertDatabaseHas('orders', [
             'customer_email' => 'an@example.com',
@@ -49,7 +55,129 @@ class CheckoutControllerTest extends TestCase
     {
         $response = $this->withSession(['cart.sim_ids' => [999]])->post(route('checkout.store'), []);
 
-        $response->assertInvalid(['customer_name', 'customer_email', 'customer_phone', 'province', 'district', 'ward', 'address_line', 'payment_method', 'terms']);
+        $response->assertInvalid(['customer_name', 'customer_email', 'customer_phone', 'province', 'district', 'ward', 'address_line', 'physical_sim_confirmation', 'identity_verification_consent', 'payment_method', 'terms']);
         $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_authenticated_checkout_prefills_profile_and_default_address(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Nguyễn Khánh Hằng',
+            'email' => 'hang@example.com',
+            'phone' => '0961000010',
+        ]);
+        Address::factory()->for($user)->create([
+            'recipient_name' => 'Nguyễn Khánh Hằng',
+            'phone' => '0961000010',
+            'province' => 'Hà Nội',
+            'district' => 'Ba Đình',
+            'ward' => 'Điện Biên',
+            'address_line' => '18 Kim Mã',
+            'is_default' => true,
+        ]);
+        $sim = Sim::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->withSession(['cart.sim_ids' => [$sim->id]])
+            ->get(route('checkout.create'));
+
+        $response->assertOk()
+            ->assertSee('Thông tin mặc định')
+            ->assertSee('Nguyễn Khánh Hằng')
+            ->assertSee('18 Kim Mã')
+            ->assertSee('Thay đổi thông tin');
+    }
+
+    public function test_esim_checkout_does_not_require_postal_address_and_has_no_shipping_fee(): void
+    {
+        $sim = Sim::factory()->create([
+            'sim_type' => SimType::Esim,
+            'price' => 350000,
+        ]);
+
+        $response = $this->withSession(['cart.sim_ids' => [$sim->id]])->post(route('checkout.store'), [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'delivery_email' => 'esim@example.com',
+            'device_model' => 'iPhone 15 Pro',
+            'esim_compatible' => '1',
+            'activation_consent' => '1',
+            'identity_verification_consent' => '1',
+            'payment_method' => 'vnpay',
+            'terms' => '1',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+        $this->assertDatabaseHas('orders', [
+            'customer_email' => 'an@example.com',
+            'fulfillment_type' => 'esim',
+            'delivery_email' => 'esim@example.com',
+            'device_model' => 'iPhone 15 Pro',
+            'shipping_fee' => 0,
+            'total' => 350000,
+        ]);
+        $this->assertDatabaseHas('order_items', [
+            'sim_id' => $sim->id,
+            'sim_type' => SimType::Esim->value,
+            'fulfillment_type' => 'esim',
+        ]);
+    }
+
+    public function test_esim_checkout_requires_compatibility_confirmation_and_online_payment(): void
+    {
+        $sim = Sim::factory()->create(['sim_type' => SimType::Esim]);
+
+        $response = $this->withSession(['cart.sim_ids' => [$sim->id]])->post(route('checkout.store'), [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'payment_method' => 'cod',
+            'identity_verification_consent' => '1',
+            'terms' => '1',
+        ]);
+
+        $response->assertInvalid([
+            'delivery_email',
+            'device_model',
+            'esim_compatible',
+            'activation_consent',
+            'payment_method',
+        ]);
+    }
+
+    public function test_mixed_order_charges_physical_shipping_and_records_both_fulfillment_types(): void
+    {
+        $physical = Sim::factory()->create(['sim_type' => SimType::Prepaid, 'price' => 200000]);
+        $esim = Sim::factory()->create(['sim_type' => SimType::Esim, 'price' => 250000]);
+
+        $response = $this->withSession(['cart.sim_ids' => [$physical->id, $esim->id]])->post(route('checkout.store'), [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'province' => 'TP. Hồ Chí Minh',
+            'district' => 'Quận 1',
+            'ward' => 'Bến Nghé',
+            'address_line' => '123 Nguyễn Huệ',
+            'physical_sim_confirmation' => '1',
+            'delivery_email' => 'esim@example.com',
+            'device_model' => 'Samsung Galaxy S25',
+            'esim_compatible' => '1',
+            'activation_consent' => '1',
+            'identity_verification_consent' => '1',
+            'payment_method' => 'momo',
+            'terms' => '1',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('orders', [
+            'fulfillment_type' => 'mixed',
+            'subtotal' => 450000,
+            'shipping_fee' => 30000,
+            'total' => 480000,
+        ]);
+        $this->assertDatabaseHas('order_items', ['sim_id' => $physical->id, 'fulfillment_type' => 'physical']);
+        $this->assertDatabaseHas('order_items', ['sim_id' => $esim->id, 'fulfillment_type' => 'esim']);
     }
 }

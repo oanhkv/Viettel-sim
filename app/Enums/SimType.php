@@ -18,4 +18,9 @@ enum SimType: string
             self::Esim => 'eSIM',
         };
     }
+
+    public function isEsim(): bool
+    {
+        return $this === self::Esim;
+    }
 }

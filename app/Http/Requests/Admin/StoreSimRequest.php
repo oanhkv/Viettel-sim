@@ -22,6 +22,7 @@ class StoreSimRequest extends FormRequest
             'sku' => ['required', 'string', 'max:40', 'unique:sims,sku'],
             'phone_number' => ['required', 'regex:/^(03[2-9]|086|09[6-8])[0-9]{7}$/', 'unique:sims,phone_number'],
             'sim_type' => ['required', Rule::enum(SimType::class)],
+            'service_package_id' => ['nullable', 'exists:service_packages,id'],
             'number_patterns' => ['nullable', 'array'],
             'number_patterns.*' => ['string', 'max:50'],
             'package_name' => ['nullable', 'string', 'max:100'],
