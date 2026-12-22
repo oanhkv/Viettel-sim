@@ -22,7 +22,7 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
         $this->get(route('login'))->assertSee(route('password.request'));
         $this->get(route('password.request'))->assertOk();
-        $this->post(route('password.email'), ['email' => $user->email])->assertSessionHas('success');
+        $this->post(route('password.email'), ['email' => $user->email])->assertSessionHas('reset_status');
 
         $url = null;
         Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) use ($user, &$url): bool {
@@ -50,12 +50,20 @@ class PasswordResetTest extends TestCase
         $messages = collect(['khong-co@example.com', $locked->email, $active->email])->map(function (string $email) {
             $this->post(route('password.email'), ['email' => $email])->assertSessionHasNoErrors();
 
-            return session('success');
+            return session('reset_status');
         });
 
         $this->assertCount(1, $messages->unique());
         Notification::assertNotSentTo($locked, ResetPasswordNotification::class);
         Notification::assertCount(1);
+    }
+
+    public function test_missing_mail_setup_is_reported(): void
+    {
+        config(['mail.default' => 'log']);
+        $this->from(route('password.request'))->followingRedirects()
+            ->post(route('password.email'), ['email' => 'ai-do@example.com'])
+            ->assertSee('chưa cài đặt gửi email');
     }
 
     public function test_expired_link_and_weak_password_are_rejected(): void
