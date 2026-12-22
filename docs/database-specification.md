@@ -363,7 +363,7 @@ Chỉ mục: `INDEX(is_active, starts_at, ends_at)`.
 | `shipping_fee` | BIGINT UNSIGNED | Không | `0` | Phí giao |
 | `total` | BIGINT UNSIGNED | Không |  | Tổng thanh toán |
 | `status` | VARCHAR(20) | Không | `pending`, IDX | Trạng thái xử lý đơn |
-| `payment_method` | VARCHAR(20) | Không |  | cod, vnpay hoặc momo |
+| `payment_method` | VARCHAR(20) | Không |  | cod, store, vnpay hoặc momo |
 | `payment_status` | VARCHAR(20) | Không | `pending`, IDX | pending, paid, failed, refunded |
 | `customer_note` | TEXT | Có |  | Ghi chú khách |
 | `admin_note` | TEXT | Có |  | Ghi chú nội bộ |

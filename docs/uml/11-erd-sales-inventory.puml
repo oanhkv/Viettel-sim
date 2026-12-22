@@ -267,7 +267,7 @@ note bottom of orders
   status: pending | confirmed | processing |
   shipping | completed | cancelled
 
-  payment_method: cod | vnpay | momo
+  payment_method: cod | store | vnpay | momo
   payment_status: pending | paid | failed | refunded
   fulfillment_type: physical | esim | mixed
   delivery_method: shipping | store_pickup | digital

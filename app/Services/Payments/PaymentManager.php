@@ -20,7 +20,9 @@ class PaymentManager
         return match ($method) {
             PaymentMethod::Vnpay => $this->vnpay,
             PaymentMethod::Momo => $this->momo,
-            PaymentMethod::Cod => throw new InvalidArgumentException('COD không sử dụng cổng thanh toán trực tuyến.'),
+            PaymentMethod::Cod, PaymentMethod::Store => throw new InvalidArgumentException(
+                'Phương thức thanh toán ngoại tuyến không sử dụng cổng thanh toán trực tuyến.'
+            ),
         };
     }
 }

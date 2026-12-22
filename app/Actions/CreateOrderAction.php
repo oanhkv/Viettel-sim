@@ -122,7 +122,7 @@ class CreateOrderAction
 
                 $sim->update([
                     'status' => SimStatus::Reserved,
-                    'reserved_until' => $paymentMethod === PaymentMethod::Cod ? now()->addDay() : now()->addMinutes(15),
+                    'reserved_until' => $paymentMethod->isOffline() ? now()->addDay() : now()->addMinutes(15),
                 ]);
 
                 InventoryTransaction::create([
@@ -141,7 +141,7 @@ class CreateOrderAction
                 $coupon->increment('used_count');
             }
 
-            if ($paymentMethod !== PaymentMethod::Cod) {
+            if (! $paymentMethod->isOffline()) {
                 Payment::create([
                     'order_id' => $order->id,
                     'provider' => $paymentMethod->value,

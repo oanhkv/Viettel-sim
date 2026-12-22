@@ -4,8 +4,12 @@
 @php
     $hasSavedContact = (bool) ($user && $address);
     $showContactForm = ! $hasSavedContact || $errors->hasAny(['customer_name','customer_phone','customer_email','province','district','ward','address_line']);
-    $defaultPayment = $hasEsims ? 'vnpay' : 'cod';
     $defaultDeliveryMethod = $hasPhysicalSims ? old('delivery_method', 'shipping') : 'digital';
+    $defaultPayment = old('payment_method', match (true) {
+        $hasEsims => 'vnpay',
+        $defaultDeliveryMethod === 'store_pickup' => 'store',
+        default => 'cod',
+    });
     $visibleShippingFee = $defaultDeliveryMethod === 'shipping' ? $shippingFee : 0;
     $total = $subtotal + $visibleShippingFee;
 @endphp
@@ -133,10 +137,37 @@
             </section>
 
             <section class="card p-6 sm:p-8">
-                <div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-2xl bg-brand-600 font-black text-white">{{ $hasPhysicalSims && $hasEsims ? '5' : '4' }}</span><div><h2 class="text-xl font-black text-slate-950">Phương thức thanh toán</h2><p class="mt-1 text-sm text-slate-500">{{ $hasEsims ? 'eSIM cần thanh toán trực tuyến trước khi phát hành QR.' : 'Chọn thanh toán khi nhận hoặc qua cổng trực tuyến.' }}</p></div></div>
+                <div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-2xl bg-brand-600 font-black text-white">{{ $hasPhysicalSims && $hasEsims ? '5' : '4' }}</span><div><h2 class="text-xl font-black text-slate-950">Phương thức thanh toán</h2><p class="mt-1 text-sm text-slate-500" data-payment-hint>{{ $hasEsims ? 'eSIM cần thanh toán trực tuyến trước khi phát hành QR.' : ($defaultDeliveryMethod === 'store_pickup' ? 'Thanh toán tại cửa hàng được chọn mặc định; bạn cũng có thể trả trước trực tuyến.' : 'Chọn thanh toán khi nhận hàng hoặc thanh toán trực tuyến.') }}</p></div></div>
                 <div class="mt-6 grid gap-3">
                     @foreach($paymentMethods as $method)
-                        <label class="group flex cursor-pointer items-center gap-4 rounded-2xl border border-slate-200 p-4 hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/50"><input type="radio" name="payment_method" value="{{ $method->value }}" @checked(old('payment_method',$defaultPayment)===$method->value) class="size-4 accent-brand-600" required><span class="grid size-12 place-items-center rounded-2xl {{ $method->value==='momo' ? 'bg-pink-100 text-pink-700' : ($method->value==='vnpay' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700') }} font-black">{{ $method->value==='momo' ? 'M' : ($method->value==='vnpay' ? 'V' : '₫') }}</span><span class="grow"><strong class="block text-slate-950">{{ $method->label() }}</strong><small class="mt-1 block text-slate-500">{{ $method->value==='cod' ? 'Thanh toán khi nhận SIM vật lý' : 'Chuyển tới cổng thanh toán bảo mật' }}</small></span><span class="grid size-6 place-items-center rounded-full border border-slate-200 text-transparent group-has-[:checked]:border-brand-600 group-has-[:checked]:bg-brand-600 group-has-[:checked]:text-white">✓</span></label>
+                        @php
+                            $availability = match ($method) {
+                                \App\Enums\PaymentMethod::Cod => 'shipping',
+                                \App\Enums\PaymentMethod::Store => 'store_pickup',
+                                default => 'all',
+                            };
+                            $availableInitially = $availability === 'all' || $availability === $defaultDeliveryMethod;
+                            $description = match ($method) {
+                                \App\Enums\PaymentMethod::Cod => 'Thanh toán cho nhân viên giao nhận khi nhận SIM.',
+                                \App\Enums\PaymentMethod::Store => 'Thanh toán trực tiếp tại quầy sau khi kiểm tra SIM và hồ sơ.',
+                                default => 'Thanh toán trước qua cổng bảo mật; xác nhận giao dịch ngay.',
+                            };
+                        @endphp
+                        <label
+                            class="group {{ $availableInitially ? '' : 'hidden' }} flex cursor-pointer items-center gap-4 rounded-2xl border border-slate-200 p-4 hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/50"
+                            data-payment-option="{{ $availability }}"
+                        >
+                            <input type="radio" name="payment_method" value="{{ $method->value }}" @checked($defaultPayment === $method->value && $availableInitially) @disabled(! $availableInitially) class="size-4 accent-brand-600" required>
+                            <span class="grid size-12 place-items-center rounded-2xl {{ $method === \App\Enums\PaymentMethod::Momo ? 'bg-pink-100 text-pink-700' : ($method === \App\Enums\PaymentMethod::Vnpay ? 'bg-blue-100 text-blue-700' : ($method === \App\Enums\PaymentMethod::Store ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')) }} font-black">
+                                @if($method === \App\Enums\PaymentMethod::Store)
+                                    <x-icon name="warehouse" class="size-5" />
+                                @else
+                                    {{ $method === \App\Enums\PaymentMethod::Momo ? 'M' : ($method === \App\Enums\PaymentMethod::Vnpay ? 'V' : '₫') }}
+                                @endif
+                            </span>
+                            <span class="grow"><strong class="block text-slate-950">{{ $method->label() }}</strong><small class="mt-1 block text-slate-500">{{ $description }}</small></span>
+                            <span class="grid size-6 place-items-center rounded-full border border-slate-200 text-transparent group-has-[:checked]:border-brand-600 group-has-[:checked]:bg-brand-600 group-has-[:checked]:text-white">✓</span>
+                        </label>
                     @endforeach
                 </div>
                 <x-input-error field="payment_method" :messages="$errors->get('payment_method')" />
@@ -155,7 +186,7 @@
                 <div class="mt-5 grid gap-3 border-t border-slate-100 pt-5 text-sm"><div class="flex justify-between"><span class="text-slate-500">Tạm tính</span><strong>{{ number_format($subtotal) }}₫</strong></div>@if($hasPhysicalSims)<div class="flex justify-between"><span class="text-slate-500" data-delivery-fee-label>{{ $defaultDeliveryMethod === 'store_pickup' ? 'Nhận tại cửa hàng' : 'Phí giao SIM vật lý' }}</span><strong class="{{ $visibleShippingFee ? '' : 'text-emerald-600' }}" data-delivery-fee data-shipping-fee="{{ $shippingFee }}">{{ $visibleShippingFee ? number_format($visibleShippingFee).'₫' : 'Miễn phí' }}</strong></div>@endif @if($hasEsims)<div class="flex justify-between"><span class="text-slate-500">Phát hành QR eSIM</span><strong class="text-emerald-600">Miễn phí</strong></div>@endif<div class="flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-black text-slate-950">Tổng cộng</span><strong class="text-3xl font-black text-brand-600" data-checkout-total data-subtotal="{{ $subtotal }}">{{ number_format($total) }}₫</strong></div></div>
                 <p class="mt-2 text-right text-[11px] leading-5 text-slate-400">Mã ưu đãi hợp lệ sẽ được trừ khi tạo đơn. Phí gói cước định kỳ được hiển thị riêng trên từng sản phẩm.</p>
                 <label class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-500"><input type="checkbox" name="terms" value="1" class="mt-1 size-4 accent-brand-600" @checked(old('terms')) required>Tôi đồng ý với điều khoản mua hàng, chính sách bảo mật và xác nhận thông tin cung cấp là chính xác.</label><x-input-error field="terms" :messages="$errors->get('terms')" />
-                <button class="btn-primary mt-5 w-full py-4" type="submit"><x-icon name="lock" class="size-4" /> {{ $hasEsims ? 'Đặt hàng và thanh toán' : 'Xác nhận đặt hàng' }}</button>
+                <button class="btn-primary mt-5 w-full py-4" type="submit" data-checkout-submit><x-icon name="lock" class="size-4" /> <span data-checkout-submit-label>{{ $hasEsims ? 'Đặt hàng và thanh toán' : ($defaultDeliveryMethod === 'store_pickup' ? 'Đặt SIM và nhận tại cửa hàng' : 'Xác nhận đặt hàng') }}</span></button>
                 <a class="btn-secondary mt-3 w-full" href="{{ route('cart.index') }}">Quay lại giỏ hàng</a>
                 <p class="mt-4 flex items-center justify-center gap-1 text-center text-[11px] text-slate-400"><x-icon name="shield" class="size-3.5" /> Thông tin được mã hóa và bảo mật</p>
             </div>

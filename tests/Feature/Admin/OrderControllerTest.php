@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\SimStatus;
 use App\Models\Category;
 use App\Models\Order;
@@ -67,5 +68,27 @@ class OrderControllerTest extends TestCase
             'quantity' => 1,
             'reference_id' => $order->id,
         ]);
+    }
+
+    public function test_completing_store_payment_marks_order_as_paid(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $order = Order::factory()->create([
+            'user_id' => null,
+            'status' => OrderStatus::Confirmed,
+            'payment_method' => PaymentMethod::Store,
+            'payment_status' => PaymentStatus::Pending,
+            'paid_at' => null,
+        ]);
+
+        $this->actingAs($admin)->put(route('admin.orders.update', $order), [
+            'status' => OrderStatus::Completed->value,
+            'admin_note' => 'Khách đã nhận SIM và thanh toán tại quầy.',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::Completed, $order->status);
+        $this->assertSame(PaymentStatus::Paid, $order->payment_status);
+        $this->assertNotNull($order->paid_at);
     }
 }

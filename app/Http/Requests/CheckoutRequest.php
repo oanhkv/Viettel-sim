@@ -31,6 +31,22 @@ class CheckoutRequest extends FormRequest
         $deliveryMethod = $this->string('delivery_method', DeliveryMethod::Shipping->value)->toString();
         $shipsToAddress = $hasPhysicalSims && $deliveryMethod === DeliveryMethod::Shipping->value;
         $picksUpAtStore = $hasPhysicalSims && $deliveryMethod === DeliveryMethod::StorePickup->value;
+        $allowedPaymentMethods = match (true) {
+            $hasEsims => [
+                PaymentMethod::Vnpay->value,
+                PaymentMethod::Momo->value,
+            ],
+            $picksUpAtStore => [
+                PaymentMethod::Store->value,
+                PaymentMethod::Vnpay->value,
+                PaymentMethod::Momo->value,
+            ],
+            default => [
+                PaymentMethod::Cod->value,
+                PaymentMethod::Vnpay->value,
+                PaymentMethod::Momo->value,
+            ],
+        };
 
         return [
             'customer_name' => ['required', 'string', 'max:100'],
@@ -58,11 +74,7 @@ class CheckoutRequest extends FormRequest
             'activation_consent' => $hasEsims ? ['required', 'accepted'] : ['nullable'],
             'identity_verification_consent' => ['accepted'],
             'coupon_code' => ['nullable', 'string', 'max:30'],
-            'payment_method' => [
-                'required',
-                Rule::enum(PaymentMethod::class),
-                Rule::notIn($hasEsims ? [PaymentMethod::Cod->value] : []),
-            ],
+            'payment_method' => ['required', Rule::in($allowedPaymentMethods)],
             'customer_note' => ['nullable', 'string', 'max:1000'],
             'terms' => ['accepted'],
         ];
@@ -90,9 +102,22 @@ class CheckoutRequest extends FormRequest
             'activation_consent.accepted' => 'Vui lòng đồng ý nhận và cài đặt mã QR eSIM theo hướng dẫn.',
             'identity_verification_consent.accepted' => 'Bạn cần đồng ý xác minh thông tin thuê bao chính chủ.',
             'payment_method.required' => 'Vui lòng chọn phương thức thanh toán.',
-            'payment_method.not_in' => 'Đơn hàng có eSIM cần được thanh toán trực tuyến qua VNPAY hoặc MoMo trước khi kích hoạt.',
+            'payment_method.in' => $this->paymentMethodMessage(),
             'terms.accepted' => 'Bạn cần đồng ý với điều khoản mua hàng.',
         ];
+    }
+
+    private function paymentMethodMessage(): string
+    {
+        [$hasPhysicalSims, $hasEsims] = $this->cartFlags();
+        $picksUpAtStore = $hasPhysicalSims
+            && $this->string('delivery_method')->toString() === DeliveryMethod::StorePickup->value;
+
+        return match (true) {
+            $hasEsims => 'Đơn hàng có eSIM chỉ hỗ trợ thanh toán trực tuyến qua VNPAY hoặc MoMo.',
+            $picksUpAtStore => 'Khi nhận tại cửa hàng, vui lòng chọn thanh toán tại cửa hàng, VNPAY hoặc MoMo.',
+            default => 'Khi giao tận nơi, vui lòng chọn thanh toán khi nhận hàng, VNPAY hoặc MoMo.',
+        };
     }
 
     /** @return array{bool, bool} */

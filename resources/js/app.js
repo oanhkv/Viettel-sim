@@ -55,6 +55,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const feeElement = form?.querySelector('[data-delivery-fee]');
         const feeLabel = form?.querySelector('[data-delivery-fee-label]');
         const totalElement = form?.querySelector('[data-checkout-total]');
+        const paymentOptions = [...(form?.querySelectorAll('[data-payment-option]') || [])];
+        const paymentInputs = [...(form?.querySelectorAll('input[name="payment_method"]') || [])];
+        const paymentHint = form?.querySelector('[data-payment-hint]');
+        const submitLabel = form?.querySelector('[data-checkout-submit-label]');
+        const onlineOnly = !paymentInputs.some((input) => ['cod', 'store'].includes(input.value));
 
         const normalize = (value = '') => value
             .normalize('NFD')
@@ -116,10 +121,46 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (feeLabel) feeLabel.textContent = pickup ? 'Nhận tại cửa hàng' : 'Phí giao SIM vật lý';
             if (totalElement) totalElement.textContent = money(Number(totalElement.dataset.subtotal || 0) + shippingFee);
+
+            paymentOptions.forEach((option) => {
+                const availableFor = option.dataset.paymentOption;
+                const visible = availableFor === 'all'
+                    || availableFor === (pickup ? 'store_pickup' : 'shipping');
+                const input = option.querySelector('input[name="payment_method"]');
+
+                option.classList.toggle('hidden', !visible);
+                if (input) {
+                    input.disabled = !visible;
+                    if (!visible) input.checked = false;
+                }
+            });
+
+            if (!paymentInputs.some((input) => input.checked && !input.disabled)) {
+                const preferredValue = pickup ? 'store' : 'cod';
+                const preferred = paymentInputs.find((input) => input.value === preferredValue && !input.disabled)
+                    || paymentInputs.find((input) => !input.disabled);
+                if (preferred) preferred.checked = true;
+            }
+
+            const selectedPayment = paymentInputs.find((input) => input.checked && !input.disabled)?.value;
+            if (paymentHint) {
+                paymentHint.textContent = onlineOnly
+                    ? 'Đơn hàng có eSIM cần thanh toán trực tuyến trước khi phát hành mã QR.'
+                    : (pickup
+                        ? 'Thanh toán tại cửa hàng được chọn mặc định; bạn cũng có thể trả trước qua VNPAY hoặc MoMo.'
+                        : 'Chọn thanh toán khi nhận hàng hoặc thanh toán trực tuyến.');
+            }
+            if (submitLabel) {
+                submitLabel.textContent = ['vnpay', 'momo'].includes(selectedPayment)
+                    ? 'Đặt hàng và thanh toán'
+                    : (pickup ? 'Đặt SIM và nhận tại cửa hàng' : 'Xác nhận đặt hàng');
+            }
+
             if (pickup) recommendByAddress();
         };
 
         methodInputs.forEach((input) => input.addEventListener('change', setMethod));
+        paymentInputs.forEach((input) => input.addEventListener('change', setMethod));
         ['province', 'district', 'address_line'].forEach((name) => {
             form?.elements.namedItem(name)?.addEventListener('input', () => {
                 if (methodInputs.find((input) => input.checked)?.value === 'store_pickup') recommendByAddress();

@@ -8,6 +8,7 @@ use App\Enums\SimStatus;
 use App\Enums\SimType;
 use App\Models\Address;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Sim;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -145,6 +146,19 @@ class CheckoutControllerTest extends TestCase
             'activation_consent',
             'payment_method',
         ]);
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])->post(route('checkout.store'), [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'delivery_email' => 'esim@example.com',
+            'device_model' => 'iPhone 15 Pro',
+            'esim_compatible' => '1',
+            'activation_consent' => '1',
+            'identity_verification_consent' => '1',
+            'payment_method' => 'store',
+            'terms' => '1',
+        ])->assertInvalid(['payment_method']);
     }
 
     public function test_mixed_order_charges_physical_shipping_and_records_both_fulfillment_types(): void
@@ -190,7 +204,7 @@ class CheckoutControllerTest extends TestCase
             'customer_email' => 'an@example.com',
             'customer_phone' => '0987654321',
             'delivery_method' => 'store_pickup',
-            'payment_method' => 'cod',
+            'payment_method' => 'store',
             'physical_sim_confirmation' => '1',
             'identity_verification_consent' => '1',
             'terms' => '1',
@@ -208,8 +222,75 @@ class CheckoutControllerTest extends TestCase
         $this->assertDatabaseHas('orders', [
             'delivery_method' => 'store_pickup',
             'pickup_warehouse_id' => $store->id,
+            'payment_method' => 'store',
+            'payment_status' => 'pending',
             'shipping_fee' => 0,
             'total' => 350000,
+        ]);
+        $order = Order::query()->where('pickup_warehouse_id', $store->id)->firstOrFail();
+        $this->assertDatabaseMissing('payments', ['order_id' => $order->id]);
+    }
+
+    public function test_store_pickup_rejects_cod_and_shipping_rejects_store_payment(): void
+    {
+        $store = Warehouse::factory()->create(['is_pickup_point' => true, 'is_active' => true]);
+        $sim = Sim::factory()->for($store)->create(['sim_type' => SimType::Prepaid]);
+        $basePayload = [
+            'customer_name' => 'Nguyễn Văn An',
+            'customer_email' => 'an@example.com',
+            'customer_phone' => '0987654321',
+            'physical_sim_confirmation' => '1',
+            'identity_verification_consent' => '1',
+            'terms' => '1',
+        ];
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])
+            ->post(route('checkout.store'), [
+                ...$basePayload,
+                'delivery_method' => 'store_pickup',
+                'pickup_warehouse_id' => $store->id,
+                'payment_method' => 'cod',
+            ])
+            ->assertInvalid(['payment_method']);
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])
+            ->post(route('checkout.store'), [
+                ...$basePayload,
+                'delivery_method' => 'shipping',
+                'province' => 'Hà Nội',
+                'district' => 'Ba Đình',
+                'ward' => 'Điện Biên',
+                'address_line' => '18 Kim Mã',
+                'payment_method' => 'store',
+            ])
+            ->assertInvalid(['payment_method']);
+    }
+
+    public function test_store_pickup_can_be_prepaid_online(): void
+    {
+        $store = Warehouse::factory()->create(['is_pickup_point' => true, 'is_active' => true]);
+        $sim = Sim::factory()->for($store)->create(['sim_type' => SimType::Prepaid, 'price' => 450000]);
+
+        $this->withSession(['cart.sim_ids' => [$sim->id]])
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Nguyễn Văn An',
+                'customer_email' => 'an@example.com',
+                'customer_phone' => '0987654321',
+                'delivery_method' => 'store_pickup',
+                'pickup_warehouse_id' => $store->id,
+                'payment_method' => 'vnpay',
+                'physical_sim_confirmation' => '1',
+                'identity_verification_consent' => '1',
+                'terms' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $order = Order::query()->where('pickup_warehouse_id', $store->id)->firstOrFail();
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'provider' => 'vnpay',
+            'amount' => 450000,
         ]);
     }
 

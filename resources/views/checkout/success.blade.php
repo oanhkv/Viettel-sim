@@ -5,6 +5,7 @@
     $hasEsims = $order->items->contains(fn ($item) => $item->fulfillment_type === 'esim');
     $hasPhysicalSims = $order->items->contains(fn ($item) => $item->fulfillment_type === 'physical');
     $isStorePickup = $order->delivery_method->value === 'store_pickup';
+    $paysAtStore = $order->payment_method === \App\Enums\PaymentMethod::Store;
 @endphp
 
 <div class="container-site py-12 lg:py-16">
@@ -37,6 +38,13 @@
                                 <strong class="text-slate-950">Địa chỉ nhận:</strong> {{ $order->address_line }}, {{ $order->ward }}, {{ $order->district }}, {{ $order->province }}@if($order->preferred_delivery_time)<br><strong class="text-slate-950">Thời gian mong muốn:</strong> {{ $order->preferred_delivery_time }}@endif
                             @endif
                         </div>
+                        @if($paysAtStore)
+                            <div class="mx-6 mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
+                                <strong>Thanh toán tại cửa hàng khi nhận SIM.</strong>
+                                SIM được giữ trong 24 giờ. Vui lòng mang CCCD/giấy tờ chính chủ và cung cấp mã đơn
+                                <strong>{{ $order->order_code }}</strong> tại quầy.
+                            </div>
+                        @endif
                     </section>
                 @endif
 
@@ -48,7 +56,7 @@
             </div>
 
             <aside class="grid h-fit gap-5 lg:sticky lg:top-24">
-                <div class="card p-6"><h2 class="font-black text-slate-950">Tổng thanh toán</h2><div class="mt-5 grid gap-3 text-sm"><div class="flex justify-between"><span class="text-slate-500">Tạm tính</span><span>{{ number_format($order->subtotal) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">Giảm giá</span><span>-{{ number_format($order->discount) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">{{ $isStorePickup ? 'Nhận tại cửa hàng' : 'Giao hàng' }}</span><span>{{ $order->shipping_fee ? number_format($order->shipping_fee).'₫' : 'Miễn phí' }}</span></div><div class="mt-2 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-black text-slate-950">Tổng cộng</span><strong class="text-2xl font-black text-brand-600">{{ number_format($order->total) }}₫</strong></div></div></div>
+                <div class="card p-6"><h2 class="font-black text-slate-950">Tổng thanh toán</h2><div class="mt-5 grid gap-3 text-sm"><div class="flex justify-between"><span class="text-slate-500">Tạm tính</span><span>{{ number_format($order->subtotal) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">Giảm giá</span><span>-{{ number_format($order->discount) }}₫</span></div><div class="flex justify-between"><span class="text-slate-500">{{ $isStorePickup ? 'Nhận tại cửa hàng' : 'Giao hàng' }}</span><span>{{ $order->shipping_fee ? number_format($order->shipping_fee).'₫' : 'Miễn phí' }}</span></div><div class="flex justify-between"><span class="text-slate-500">Phương thức</span><strong class="text-right text-slate-950">{{ $order->payment_method->label() }}</strong></div><div class="mt-2 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-black text-slate-950">Tổng cộng</span><strong class="text-2xl font-black text-brand-600">{{ number_format($order->total) }}₫</strong></div></div></div>
                 <div class="card p-6"><h2 class="font-black text-slate-950">Thông tin liên hệ</h2><div class="mt-4 grid gap-2 text-sm text-slate-600"><strong class="text-slate-950">{{ $order->customer_name }}</strong><p>{{ $order->customer_phone }}</p><p>{{ $order->customer_email }}</p></div></div>
                 @auth<a href="{{ route('account.orders.show', $order) }}" class="btn-primary w-full">Theo dõi đơn hàng</a>@else<a href="{{ route('home') }}" class="btn-primary w-full">Về trang chủ</a>@endauth
                 <a href="{{ route('catalog.index') }}" class="btn-secondary w-full">Tiếp tục chọn SIM</a>

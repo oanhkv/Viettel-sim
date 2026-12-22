@@ -46,7 +46,8 @@ rectangle "TRANG BÁN HÀNG" {
 
   package "Thanh toán" {
     usecase "Chọn phương thức thanh toán" as ChoosePayment
-    usecase "Thanh toán COD" as COD
+    usecase "COD khi giao tận nơi" as COD
+    usecase "Thanh toán tại cửa hàng" as PayAtStore
     usecase "Thanh toán qua VNPAY" as PayVNPAY
     usecase "Thanh toán qua MoMo" as PayMoMo
   }
@@ -73,6 +74,7 @@ CreateOrder .> ChoosePayment : <<include>>
 CreateOrder .> Result : <<include>>
 
 COD .> ChoosePayment : <<extend>>
+PayAtStore .> ChoosePayment : <<extend>>
 PayVNPAY .> ChoosePayment : <<extend>>
 PayMoMo .> ChoosePayment : <<extend>>
 
@@ -87,5 +89,10 @@ end note
 note bottom of PayVNPAY
   Kiểm tra chữ ký, mã yêu cầu và số tiền
   trước khi xác nhận đơn đã thanh toán.
+end note
+
+note bottom of PayAtStore
+  Chỉ áp dụng khi nhận SIM vật lý tại cửa hàng.
+  Khách cũng có thể trả trước bằng VNPAY/MoMo.
 end note
 @enduml

@@ -14,7 +14,7 @@ Website thương mại điện tử kinh doanh SIM số Viettel được xây d�
 | Cơ sở dữ liệu | MySQL 8.x hoặc MariaDB 10.6+; tương thích XAMPP/phpMyAdmin; hỗ trợ SQLite |
 | API | REST API v1, JSON Resource, validation và rate limiting |
 | Phân quyền | RBAC nhiều-nhiều: User ↔ Role ↔ Permission |
-| Thanh toán | COD, VNPAY HMAC-SHA512, MoMo HMAC-SHA256, chế độ demo |
+| Thanh toán | COD khi giao tận nơi, thanh toán tại cửa hàng, VNPAY HMAC-SHA512, MoMo HMAC-SHA256, chế độ demo |
 | Thông báo | Database Notification, trung tâm thông báo khách hàng và quản trị |
 | Kiểm thử | PHPUnit Feature/Unit tests |
 | Bảo mật | CSRF, hash mật khẩu, validation, transaction, row lock, signed URL, middleware RBAC |
@@ -35,7 +35,7 @@ Dự án tuân thủ MVC của Laravel:
 - Chi tiết SIM có chính sách gói cước dài, data, thoại, SMS, tiện ích, ứng dụng ưu đãi, cam kết, hướng dẫn và đặc quyền.
 - Giỏ hàng và checkout hiện đại, tự điền hồ sơ/địa chỉ mặc định, chỉ mở biểu mẫu khi khách muốn thay đổi.
 - Tách riêng quy trình SIM vật lý và eSIM: giao tận nơi, nhận tại cửa hàng gần địa chỉ, thiết bị tương thích, email nhận QR, xác minh và kích hoạt.
-- Thanh toán COD, VNPAY, MoMo; có chế độ mô phỏng để thuyết trình.
+- Thanh toán theo cách nhận SIM: COD khi giao tận nơi; thanh toán tại quầy hoặc trả trước VNPAY/MoMo khi nhận tại cửa hàng; eSIM chỉ thanh toán trực tuyến.
 - Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ, lịch sử đơn hàng và lịch sử đăng nhập theo thiết bị/IP.
 - Hội viên, điểm thưởng, quyền lợi theo hạng và lịch sử tích/điều chỉnh điểm.
 - Trung tâm thông báo đã đọc/chưa đọc, điều hướng đúng nội dung liên quan.

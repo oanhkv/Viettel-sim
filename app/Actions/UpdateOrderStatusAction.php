@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
-use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\SimStatus;
 use App\Models\InventoryTransaction;
@@ -41,10 +40,10 @@ class UpdateOrderStatusAction
                 'cancel_reason' => $status === OrderStatus::Cancelled
                     ? ($adminNote ?: 'Đơn hàng được hủy bởi nhân viên quản trị.')
                     : $lockedOrder->cancel_reason,
-                'payment_status' => $status === OrderStatus::Completed && $lockedOrder->payment_method === PaymentMethod::Cod
+                'payment_status' => $status === OrderStatus::Completed && $lockedOrder->payment_method->isOffline()
                     ? PaymentStatus::Paid
                     : $lockedOrder->payment_status,
-                'paid_at' => $status === OrderStatus::Completed && $lockedOrder->payment_method === PaymentMethod::Cod
+                'paid_at' => $status === OrderStatus::Completed && $lockedOrder->payment_method->isOffline()
                     ? ($lockedOrder->paid_at ?? now())
                     : $lockedOrder->paid_at,
             ]);

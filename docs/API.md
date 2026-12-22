@@ -123,7 +123,10 @@ Response thành công: HTTP `201 Created`.
 }
 ```
 
-- COD có thể không có `payment_url`.
+- `cod` và `store` không có `payment_url`.
+- `delivery_method=shipping` cho phép `cod`, `vnpay`, `momo`.
+- `delivery_method=store_pickup` cho phép `store`, `vnpay`, `momo` và yêu cầu `pickup_warehouse_id`.
+- Đơn có eSIM chỉ cho phép `vnpay` hoặc `momo`.
 - Với `PAYMENT_DEMO_MODE=true`, `payment_url` là signed URL nội bộ tới màn hình mô phỏng.
 
 ## 6. Mã lỗi
@@ -146,7 +149,7 @@ Response thành công: HTTP `201 Created`.
 4. Tính giá, coupon và phí vận chuyển ở máy chủ.
 5. Tạo `orders` và snapshot SIM trong `order_items`.
 6. Chuyển SIM sang `reserved` và ghi lịch sử kho.
-7. Tạo payment nếu không phải COD.
+7. Tạo payment nếu là VNPAY/MoMo; COD và thanh toán tại cửa hàng là phương thức ngoại tuyến.
 8. Commit; nếu lỗi thì rollback toàn bộ.
 
 Thiết kế này ngăn hai khách hàng mua cùng một SIM trong cùng thời điểm.

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\CreateOrderAction;
-use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\CreateOrderRequest;
 use App\Http\Resources\OrderResource;
@@ -19,7 +18,7 @@ class OrderController extends Controller
         $order = $createOrder->handle($validated, $validated['sim_ids'], $request->user());
         $paymentUrl = null;
 
-        if ($order->payment_method !== PaymentMethod::Cod) {
+        if (! $order->payment_method->isOffline()) {
             $payment = $order->payments->firstOrFail();
             $paymentUrl = config('services.payment_demo_mode')
                 ? URL::temporarySignedRoute('payments.demo.show', now()->addMinutes(15), ['payment' => $payment->request_id])

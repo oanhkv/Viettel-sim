@@ -40,11 +40,12 @@ skinparam ArrowColor #64748B
 *** 4.8 Tạo đơn và chi tiết đơn
 ** 5. Thanh toán
 *** 5.1 COD
-*** 5.2 Tạo yêu cầu VNPAY
-*** 5.3 Tạo yêu cầu MoMo
-*** 5.4 Xác minh chữ ký callback
-*** 5.5 Cập nhật đơn và xuất kho
-*** 5.6 Thông báo kết quả
+*** 5.2 Thanh toán tại cửa hàng
+*** 5.3 Tạo yêu cầu VNPAY
+*** 5.4 Tạo yêu cầu MoMo
+*** 5.5 Xác minh chữ ký callback
+*** 5.6 Cập nhật đơn và xuất kho
+*** 5.7 Thông báo kết quả
 ** 6. Tài khoản cá nhân
 *** 6.1 Đăng ký và đăng nhập
 *** 6.2 Hồ sơ và ảnh đại diện

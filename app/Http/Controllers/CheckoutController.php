@@ -56,7 +56,7 @@ class CheckoutController extends Controller
                 ->orderBy('name')
                 ->get(),
             'paymentMethods' => collect(PaymentMethod::cases())
-                ->reject(fn (PaymentMethod $method): bool => $hasEsims && $method === PaymentMethod::Cod),
+                ->reject(fn (PaymentMethod $method): bool => $hasEsims && $method->isOffline()),
         ]);
     }
 
@@ -73,7 +73,7 @@ class CheckoutController extends Controller
         $order = $createOrder->handle($request->validated(), $cart->ids(), $request->user());
         $cart->clear();
 
-        if ($order->payment_method === PaymentMethod::Cod) {
+        if ($order->payment_method->isOffline()) {
             return redirect()->route('orders.success', $order);
         }
 

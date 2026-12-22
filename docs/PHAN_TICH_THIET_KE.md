@@ -32,7 +32,7 @@ Hệ thống vì vậy được thiết kế như một nền tảng thương m�
 
 ### 1.4. Phạm vi
 
-**Trong phạm vi:** SIM trả trước, trả sau, Data, eSIM; website khách hàng; trang quản trị; RBAC; kho; đơn hàng; COD/VNPAY/MoMo; CMS; tin tức; khuyến mại; loyalty; thông báo; CSKH; API catalog/tạo đơn; dữ liệu mẫu.
+**Trong phạm vi:** SIM trả trước, trả sau, Data, eSIM; website khách hàng; trang quản trị; RBAC; kho; đơn hàng; COD/thanh toán tại cửa hàng/VNPAY/MoMo; CMS; tin tức; khuyến mại; loyalty; thông báo; CSKH; API catalog/tạo đơn; dữ liệu mẫu.
 
 **Ngoài phạm vi bản đồ án:** kết nối trực tiếp hệ thống kích hoạt thuê bao Viettel, eKYC CCCD thật, gửi SMS/Zalo production khi chưa có credential, đối soát ngân hàng theo lô và ứng dụng mobile native.
 
@@ -65,7 +65,7 @@ Các module có permission riêng: dashboard, orders, sims, warehouses, users, n
 - Tìm số; lọc đầu số, loại, dạng số, danh mục, khoảng giá; sắp xếp kết quả.
 - Xem chi tiết SIM, gói cước và SIM liên quan.
 - Giỏ hàng theo session.
-- Checkout cho thành viên hoặc khách vãng lai, coupon, phí vận chuyển, COD/VNPAY/MoMo.
+- Checkout cho thành viên hoặc khách vãng lai, coupon, phí vận chuyển, COD khi giao tận nơi, thanh toán tại cửa hàng, VNPAY/MoMo.
 - Xem lịch sử và chi tiết đơn hàng.
 - Xem tin tức và chương trình khuyến mại.
 - Xem hạng hội viên, quyền lợi, tiến độ nâng hạng, số điểm và lịch sử điểm.
@@ -130,7 +130,7 @@ flowchart LR
     Admin --> RBAC[Vai trò và quyền]
     Admin --> Settings[Cấu hình hệ thống]
 
-    Checkout --> Payment[COD / VNPAY / MoMo]
+    Checkout --> Payment[COD / tại cửa hàng / VNPAY / MoMo]
     Payment --> OrderManage
     OrderManage --> Loyalty
     OrderManage --> Notifications
@@ -144,7 +144,7 @@ flowchart LR
 4. `CreateOrderAction` mở transaction và khóa SIM bằng `lockForUpdate()`.
 5. Hệ thống kiểm tra availability, tính tiền, tạo order và snapshot `order_items`.
 6. SIM chuyển `reserved`; tạo `inventory_transactions` loại `reserve`.
-7. COD hoàn thành bước đặt; VNPAY/MoMo tạo payment và URL.
+7. COD hoặc thanh toán tại cửa hàng hoàn thành bước đặt; VNPAY/MoMo tạo payment và URL.
 8. Callback hợp lệ gọi `CompletePaymentAction`.
 9. Payment chuyển `paid`, SIM chuyển `sold`, kho ghi `sale`.
 10. Hệ thống gửi thông báo và `LoyaltyService` cộng điểm/nâng hạng đúng một lần.
