@@ -220,7 +220,7 @@ class DatabaseSeeder extends Seeder
                 'package_name' => $sim->package_name,
                 'sim_type' => $sim->sim_type->value,
                 'fulfillment_type' => $sim->sim_type->isEsim() ? 'esim' : 'physical',
-                'package_snapshot' => $sim->servicePackage?->snapshot(),
+                'package_snapshot' => $sim->loadMissing('servicePackage')->servicePackage?->snapshot(),
                 'unit_price' => $sim->price,
                 'quantity' => 1,
                 'total' => $sim->price,
