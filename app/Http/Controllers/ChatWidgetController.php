@@ -77,7 +77,9 @@ class ChatWidgetController extends Controller
             ->where('is_internal', false)
             ->when($afterId, fn ($query) => $query->where('id', '>', $afterId))
             ->get();
-        $conversation->messages()->where('sender_type', 'staff')->whereNull('read_at')->update(['read_at' => now()]);
+        if ($request->boolean('mark_read', true)) {
+            $conversation->messages()->where('sender_type', 'staff')->whereNull('read_at')->update(['read_at' => now()]);
+        }
 
         return response()->json([
             'messages' => $messages->map(fn ($message) => $this->messagePayload($message))->values(),
@@ -141,6 +143,10 @@ class ChatWidgetController extends Controller
             'uuid' => $conversation->uuid,
             'subject' => $conversation->subject,
             'status' => $conversation->status,
+            'unread_count' => $conversation->messages()
+                ->where('sender_type', 'staff')
+                ->whereNull('read_at')
+                ->count(),
             'messages' => $conversation->messages()->where('is_internal', false)->get()
                 ->map(fn ($message) => $this->messagePayload($message))->values(),
         ];

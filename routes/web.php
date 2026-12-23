@@ -141,6 +141,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
     Route::get('support/{conversation}/messages', [AdminSupportController::class, 'messages'])->middleware('permission:support.view')->name('support.messages');
     Route::put('support/{conversation}', [AdminSupportController::class, 'update'])->middleware('permission:support.manage')->name('support.update');
     Route::post('support/{conversation}/reply', [AdminSupportController::class, 'reply'])->middleware('permission:support.reply')->name('support.reply');
+    Route::post('support/{conversation}/password-reset', [AdminSupportController::class, 'sendPasswordReset'])
+        ->middleware(['permission:users.update', 'permission:support.reply', 'throttle:password-reset'])
+        ->name('support.password-reset');
 
     Route::resource('roles', AdminRoleController::class)->except('show')
         ->middlewareFor('index', 'permission:roles.view')
