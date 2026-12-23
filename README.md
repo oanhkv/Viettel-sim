@@ -37,6 +37,7 @@ Dự án tuân thủ MVC của Laravel:
 - Tách riêng quy trình SIM vật lý và eSIM: giao tận nơi, nhận tại cửa hàng gần địa chỉ, thiết bị tương thích, email nhận QR, xác minh và kích hoạt.
 - Thanh toán theo cách nhận SIM: COD khi giao tận nơi; thanh toán tại quầy hoặc trả trước VNPAY/MoMo khi nhận tại cửa hàng; eSIM chỉ thanh toán trực tuyến.
 - Đăng ký, đăng nhập, hồ sơ, ảnh đại diện, đổi mật khẩu, sổ địa chỉ, lịch sử đơn hàng và lịch sử đăng nhập theo thiết bị/IP.
+- Quên mật khẩu qua liên kết email dùng một lần; có luồng chat/phiếu hỗ trợ khi khách không còn truy cập email.
 - Hội viên, điểm thưởng, quyền lợi theo hạng và lịch sử tích/điều chỉnh điểm.
 - Trung tâm thông báo đã đọc/chưa đọc, điều hướng đúng nội dung liên quan.
 - Tin tức, khuyến mại và cửa sổ chat trực tiếp là kênh hỗ trợ chính trên trang bán hàng.
@@ -51,6 +52,7 @@ Dự án tuân thủ MVC của Laravel:
 - Quản lý kho, điểm nhận SIM, tọa độ/giờ phục vụ, tin tức, khuyến mại, coupon, hội viên và điểm thưởng.
 - CMS bố cục trang bán hàng, nội dung section, hình ảnh và thứ tự hiển thị.
 - Hộp thư CSKH, phân công nhân viên, trả lời chat và ghi chú nội bộ.
+- Hỗ trợ quản trị viên tạo/gửi liên kết khôi phục sau khi xác minh khách hàng; không xem hoặc gửi lại mật khẩu cũ.
 - Cấu hình hệ thống, thương hiệu, SEO, tích hợp, mạng xã hội và bảo mật.
 - Xuất báo cáo kinh doanh và lưu nhật ký thao tác quan trọng.
 
@@ -322,6 +324,39 @@ Dữ liệu mẫu chính:
 Mã giảm giá mẫu: `VIETTEL100`, `SO10`.
 
 > Các mật khẩu trên chỉ dành cho môi trường demo. Phải đổi hoặc xóa tài khoản mẫu trước khi triển khai thật.
+
+### Cấu hình email cho chức năng quên mật khẩu
+
+Mặc định dự án dùng `MAIL_MAILER=log`, vì vậy email thật chưa được gửi. Trong môi trường này, quản trị viên có quyền `users.update` có thể xác minh khách hàng rồi tạo liên kết khôi phục dùng một lần tại **Quản trị → Người dùng** hoặc ngay trong hội thoại hỗ trợ.
+
+Để tự động gửi liên kết qua Gmail SMTP, cấu hình `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD="google-app-password"
+MAIL_FROM_ADDRESS="your-email@gmail.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Sau đó xóa cache cấu hình:
+
+```bash
+php artisan optimize:clear
+```
+
+Gmail yêu cầu bật xác minh hai bước và tạo **Mật khẩu ứng dụng**; không dùng mật khẩu đăng nhập Gmail thông thường. Không commit thông tin SMTP thật lên Git.
+
+Quy trình bảo mật:
+
+1. Khách nhập email tại `/quen-mat-khau`.
+2. Liên kết đặt lại có thời hạn 60 phút và chỉ dùng được một lần.
+3. Nếu khách mất quyền truy cập email, nhân viên xác minh qua chat/điện thoại rồi cấp liên kết một lần.
+4. Hệ thống ghi nhật ký người tạo liên kết nhưng không ghi token hoặc URL bí mật.
+5. Sau khi đổi mật khẩu thành công, các phiên đăng nhập cũ bị đăng xuất.
 
 ## 11. Thanh toán VNPAY/MoMo
 

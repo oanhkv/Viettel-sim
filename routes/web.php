@@ -118,6 +118,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
 
     Route::get('users', [AdminUserController::class, 'index'])->middleware('permission:users.view')->name('users.index');
     Route::put('users/{user}', [AdminUserController::class, 'update'])->middleware('permission:users.update')->name('users.update');
+    Route::post('users/{user}/password-reset', [AdminUserController::class, 'passwordReset'])
+        ->middleware(['permission:users.update', 'throttle:password-reset'])
+        ->name('users.password-reset');
 
     Route::resource('posts', AdminPostController::class)->except('show')
         ->middlewareFor(['index'], 'permission:news.view')

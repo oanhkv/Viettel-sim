@@ -15,7 +15,18 @@ class SupportController extends Controller
 {
     public function create(Request $request): View
     {
-        return view('support.create', ['user' => $request->user()]);
+        $isPasswordRecovery = $request->string('topic')->toString() === 'password-recovery';
+
+        return view('support.create', [
+            'user' => $request->user(),
+            'defaults' => [
+                'subject' => $isPasswordRecovery ? 'Hỗ trợ khôi phục tài khoản' : '',
+                'message' => $isPasswordRecovery
+                    ? 'Tôi quên mật khẩu hoặc không còn truy cập được email đăng ký. Vui lòng hướng dẫn tôi xác minh tài khoản và nhận liên kết đặt lại mật khẩu.'
+                    : '',
+            ],
+            'isPasswordRecovery' => $isPasswordRecovery,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
