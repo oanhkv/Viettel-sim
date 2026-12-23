@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\SupportConversation;
 use App\Models\User;
 use App\Notifications\NewSupportMessageNotification;
+use App\Services\PasswordRecoveryService;
+use App\Support\AuditLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,13 +27,7 @@ class SupportController extends Controller
     {
         $conversation->messages()->where('sender_type', 'customer')->whereNull('read_at')->update(['read_at' => now()]);
         $staff = User::query()->get()->filter(fn (User $user) => $user->hasPermission('support.reply'));
-        $matchedUser = User::query()
-            ->where('email', $conversation->customer_email)
-            ->when(
-                $conversation->customer_phone,
-                fn ($query) => $query->orWhere('phone', $conversation->customer_phone)
-            )
-            ->first();
+        $matchedUser = $this->matchedUserFor($conversation);
 
         return view('admin.support.show', [
             'conversation' => $conversation->load(['messages.user:id,name', 'assignee:id,name']),
@@ -76,5 +73,66 @@ class SupportController extends Controller
         }
 
         return back()->with('success', $request->boolean('is_internal') ? 'Đã lưu ghi chú nội bộ.' : 'Đã gửi phản hồi cho khách hàng.');
+    }
+
+    public function sendPasswordReset(
+        Request $request,
+        SupportConversation $conversation,
+        PasswordRecoveryService $passwordRecovery,
+        AuditLogger $auditLogger
+    ): RedirectResponse {
+        $user = $this->matchedUserFor($conversation);
+
+        abort_unless($user, 422, 'Không tìm thấy tài khoản khớp với email hoặc số điện thoại của khách hàng.');
+        abort_unless(
+            $user->status === UserStatus::Active,
+            422,
+            'Chỉ có thể khôi phục mật khẩu cho tài khoản đang hoạt động.'
+        );
+
+        $recovery = $passwordRecovery->createLink($user);
+        $minutes = (int) config('auth.passwords.users.expire');
+        $message = $conversation->messages()->create([
+            'user_id' => $request->user()->id,
+            'sender_type' => 'staff',
+            'message' => implode("\n\n", [
+                "Xin chào {$conversation->customer_name}, tài khoản của bạn đã được xác minh.",
+                "Vui lòng mở liên kết dưới đây để tự tạo mật khẩu mới. Liên kết có hiệu lực {$minutes} phút và chỉ dùng được một lần:",
+                $recovery['url'],
+                'Không chia sẻ liên kết này, mật khẩu hoặc mã OTP cho bất kỳ ai.',
+            ]),
+        ]);
+        $conversation->update([
+            'assigned_to' => $conversation->assigned_to ?: $request->user()->id,
+            'status' => 'pending',
+            'last_message_at' => now(),
+        ]);
+
+        $auditLogger->log(
+            $request,
+            'password_reset_link_sent_via_support',
+            $user,
+            newValues: [
+                'delivery' => 'support_chat',
+                'conversation_id' => $conversation->id,
+                'message_id' => $message->id,
+            ]
+        );
+
+        return back()->with(
+            'success',
+            'Đã gửi liên kết đặt lại mật khẩu vào cuộc trò chuyện. Khách hàng không cần đăng nhập để nhận liên kết.'
+        );
+    }
+
+    private function matchedUserFor(SupportConversation $conversation): ?User
+    {
+        return User::query()
+            ->where('email', $conversation->customer_email)
+            ->when(
+                $conversation->customer_phone,
+                fn ($query) => $query->orWhere('phone', $conversation->customer_phone)
+            )
+            ->first();
     }
 }

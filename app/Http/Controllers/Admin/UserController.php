@@ -7,14 +7,12 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
-use App\Notifications\ResetPasswordNotification;
+use App\Services\PasswordRecoveryService;
 use App\Support\AuditLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
-use Throwable;
 
 class UserController extends Controller
 {
@@ -58,29 +56,20 @@ class UserController extends Controller
         return back()->with('success', 'Thông tin tài khoản đã được cập nhật.');
     }
 
-    public function passwordReset(Request $request, User $user, AuditLogger $auditLogger): RedirectResponse
-    {
+    public function passwordReset(
+        Request $request,
+        User $user,
+        AuditLogger $auditLogger,
+        PasswordRecoveryService $passwordRecovery
+    ): RedirectResponse {
         abort_unless(
             $user->status === UserStatus::Active,
             422,
             'Chỉ có thể khôi phục mật khẩu cho tài khoản đang hoạt động.'
         );
 
-        $token = Password::broker()->createToken($user);
-        $url = rtrim((string) config('app.url'), '/').route('password.reset', [
-            'token' => $token,
-            'email' => $user->email,
-        ], false);
-        $delivery = 'secure_copy';
-
-        if (config('mail.default') !== 'log') {
-            try {
-                $user->notify(new ResetPasswordNotification($token));
-                $delivery = 'email';
-            } catch (Throwable $exception) {
-                report($exception);
-            }
-        }
+        $recovery = $passwordRecovery->createLink($user);
+        $delivery = $passwordRecovery->sendEmail($user, $recovery['token']) ? 'email' : 'secure_copy';
 
         $auditLogger->log(
             $request,
@@ -95,7 +84,7 @@ class UserController extends Controller
 
         return back()
             ->with('success', 'Đã tạo liên kết khôi phục một lần. Chỉ gửi liên kết này sau khi đã xác minh đúng chủ tài khoản.')
-            ->with('admin_password_reset_url', $url)
+            ->with('admin_password_reset_url', $recovery['url'])
             ->with('admin_password_reset_user', $user->only(['name', 'email', 'phone']));
     }
 }

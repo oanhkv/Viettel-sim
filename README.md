@@ -354,9 +354,10 @@ Quy trình bảo mật:
 
 1. Khách nhập email tại `/quen-mat-khau`.
 2. Liên kết đặt lại có thời hạn 60 phút và chỉ dùng được một lần.
-3. Nếu khách mất quyền truy cập email, nhân viên xác minh qua chat/điện thoại rồi cấp liên kết một lần.
-4. Hệ thống ghi nhật ký người tạo liên kết nhưng không ghi token hoặc URL bí mật.
-5. Sau khi đổi mật khẩu thành công, các phiên đăng nhập cũ bị đăng xuất.
+3. Nếu khách mất quyền truy cập email, nhân viên xác minh qua chat/điện thoại rồi gửi liên kết một lần trực tiếp vào cửa sổ chat.
+4. Khách chưa đăng nhập vẫn đọc được phản hồi trên cùng trình duyệt đã gửi yêu cầu; hệ thống hiển thị số tin chưa đọc và nút mở liên kết khôi phục.
+5. Hệ thống ghi nhật ký người tạo liên kết nhưng không ghi token hoặc URL bí mật.
+6. Sau khi đổi mật khẩu thành công, các phiên đăng nhập cũ bị đăng xuất.
 
 ## 11. Thanh toán VNPAY/MoMo
 

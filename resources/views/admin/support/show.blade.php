@@ -93,16 +93,16 @@
                 <h3 class="mt-2 font-black text-slate-950">{{ $matchedUser->name }}</h3>
                 <p class="mt-1 break-all text-xs text-slate-500">{{ $matchedUser->email }} · {{ $matchedUser->phone }}</p>
                 <p class="mt-3 text-xs leading-5 text-slate-500">
-                    Sau khi xác minh đúng chủ tài khoản, hãy cấp liên kết đặt lại mật khẩu dùng một lần. Không gửi lại mật khẩu cũ.
+                    Sau khi xác minh đúng chủ tài khoản, hệ thống sẽ gửi liên kết dùng một lần ngay vào cửa sổ chat này. Khách hàng không cần đăng nhập để đọc.
                 </p>
-                <form class="mt-4" action="{{ route('admin.users.password-reset', $matchedUser) }}" method="POST">
+                <form class="mt-4" action="{{ route('admin.support.password-reset', $conversation) }}" method="POST">
                     @csrf
                     <button
                         class="btn-primary w-full justify-center"
                         @disabled($matchedUser->status !== \App\Enums\UserStatus::Active)
-                        onclick="return confirm('Bạn đã xác minh đúng chủ tài khoản và muốn tạo liên kết đặt lại mật khẩu?')"
+                        onclick="return confirm('Bạn đã xác minh đúng chủ tài khoản và muốn gửi liên kết đặt lại mật khẩu vào cuộc trò chuyện này?')"
                     >
-                        <x-icon name="lock" class="size-4" /> Tạo liên kết khôi phục
+                        <x-icon name="send" class="size-4" /> Gửi liên kết qua chat
                     </button>
                 </form>
             </div>

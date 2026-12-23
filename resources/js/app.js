@@ -552,9 +552,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const contact = chat.querySelector('[data-chat-contact]');
         const errorElement = chat.querySelector('[data-chat-error]');
         const submit = form.querySelector('button[type="submit"]');
+        const unreadBadge = chat.querySelector('[data-chat-unread]');
         let active = false;
         let initialized = false;
+        let sessionPromise;
         let lastId = 0;
+        let unreadCount = 0;
         let pollTimer;
 
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -577,6 +580,33 @@ document.addEventListener('DOMContentLoaded', () => {
             return body;
         };
 
+        const setUnreadCount = (count) => {
+            unreadCount = Math.max(0, Number(count) || 0);
+            if (!unreadBadge) return;
+            unreadBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+            unreadBadge.classList.toggle('hidden', unreadCount === 0);
+        };
+
+        const appendLinkedText = (element, value) => {
+            const parts = String(value || '').split(/(https?:\/\/[^\s]+)/g);
+            parts.forEach((part) => {
+                if (!part) return;
+                if (/^https?:\/\//.test(part)) {
+                    const link = document.createElement('a');
+                    link.href = part;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.className = 'font-bold underline underline-offset-2';
+                    link.textContent = part.includes('/dat-lai-mat-khau/')
+                        ? 'Mở liên kết đặt lại mật khẩu'
+                        : part;
+                    element.appendChild(link);
+                    return;
+                }
+                element.appendChild(document.createTextNode(part));
+            });
+        };
+
         const appendMessage = (message) => {
             if (messagesElement.querySelector(`[data-message-id="${message.id}"]`)) return;
             const row = document.createElement('div');
@@ -585,7 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const bubble = document.createElement('div');
             bubble.className = 'chat-message-bubble';
             const text = document.createElement('p');
-            text.textContent = message.message;
+            appendLinkedText(text, message.message);
             const time = document.createElement('small');
             time.textContent = message.time || '';
             bubble.append(text, time);
@@ -597,6 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const renderConversation = (conversation) => {
             messagesElement.innerHTML = '';
+            lastId = 0;
             const greeting = {
                 id: 'welcome',
                 sender_type: 'staff',
@@ -607,6 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
             (conversation?.messages || []).forEach(appendMessage);
             active = Boolean(conversation);
             contact?.classList.toggle('hidden', active);
+            setUnreadCount(conversation?.unread_count || 0);
         };
 
         const showError = (message = '') => {
@@ -618,38 +650,60 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const data = await request(chat.dataset.sessionUrl);
                 renderConversation(data.conversation);
+                return data;
             } catch (error) {
                 renderConversation(null);
                 showError(error.message);
+                return null;
             }
         };
 
+        const ensureSession = async () => {
+            if (initialized) return null;
+            sessionPromise ||= loadSession();
+            const data = await sessionPromise;
+            initialized = true;
+            return data;
+        };
+
         const poll = async () => {
-            if (!active || panel.getAttribute('aria-hidden') === 'true') return;
+            if (!active) return;
             try {
-                const data = await request(`${chat.dataset.messagesUrl}?after_id=${lastId}`);
-                (data.messages || []).forEach(appendMessage);
+                const isOpen = panel.getAttribute('aria-hidden') === 'false';
+                const data = await request(`${chat.dataset.messagesUrl}?after_id=${lastId}&mark_read=${isOpen ? '1' : '0'}`);
+                const messages = data.messages || [];
+                messages.forEach(appendMessage);
+                if (isOpen) {
+                    setUnreadCount(0);
+                } else {
+                    setUnreadCount(unreadCount + messages.filter((message) => message.sender_type === 'staff').length);
+                }
             } catch {
                 // Giữ cửa sổ chat hoạt động; lần thăm dò kế tiếp sẽ thử lại.
+            }
+        };
+
+        const startPolling = () => {
+            clearInterval(pollTimer);
+            if (active) {
+                pollTimer = window.setInterval(poll, 4000);
             }
         };
 
         const open = async () => {
             panel.classList.add('is-open');
             panel.setAttribute('aria-hidden', 'false');
-            if (!initialized) {
-                initialized = true;
-                await loadSession();
-            }
-            clearInterval(pollTimer);
-            pollTimer = window.setInterval(poll, 4000);
+            await ensureSession();
+            await poll();
+            setUnreadCount(0);
+            startPolling();
             window.setTimeout(() => form.querySelector('textarea')?.focus(), 150);
         };
 
         const close = () => {
             panel.classList.remove('is-open');
             panel.setAttribute('aria-hidden', 'true');
-            clearInterval(pollTimer);
+            startPolling();
         };
 
         chat.querySelector('[data-chat-open]')?.addEventListener('click', open);
@@ -688,10 +742,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 contact?.classList.add('hidden');
                 form.querySelector('textarea').value = '';
                 await poll();
+                startPolling();
             } catch (error) {
                 showError(error.message);
             } finally {
                 submit.disabled = false;
+            }
+        });
+
+        ensureSession().then((data) => {
+            startPolling();
+            if (data?.conversation?.unread_count > 0 && chat.dataset.autoOpenRecovery === '1') {
+                open();
             }
         });
     }
