@@ -657,6 +657,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-open-chat]').forEach((trigger) => {
             trigger.addEventListener('click', (event) => {
                 event.preventDefault();
+                const preset = trigger.dataset.chatMessage;
+                const textarea = form.querySelector('textarea[name="message"]');
+                if (preset && textarea && !textarea.value.trim()) {
+                    textarea.value = preset;
+                }
                 open();
             });
         });

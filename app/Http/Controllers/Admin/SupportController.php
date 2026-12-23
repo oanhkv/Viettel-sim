@@ -24,8 +24,19 @@ class SupportController extends Controller
     {
         $conversation->messages()->where('sender_type', 'customer')->whereNull('read_at')->update(['read_at' => now()]);
         $staff = User::query()->get()->filter(fn (User $user) => $user->hasPermission('support.reply'));
+        $matchedUser = User::query()
+            ->where('email', $conversation->customer_email)
+            ->when(
+                $conversation->customer_phone,
+                fn ($query) => $query->orWhere('phone', $conversation->customer_phone)
+            )
+            ->first();
 
-        return view('admin.support.show', ['conversation' => $conversation->load(['messages.user:id,name', 'assignee:id,name']), 'staff' => $staff]);
+        return view('admin.support.show', [
+            'conversation' => $conversation->load(['messages.user:id,name', 'assignee:id,name']),
+            'staff' => $staff,
+            'matchedUser' => $matchedUser,
+        ]);
     }
 
     public function messages(Request $request, SupportConversation $conversation): JsonResponse
